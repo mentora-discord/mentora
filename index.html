@@ -788,40 +788,45 @@ function aiBrain(text,u){
     return "Nos formules :\n• Gratuit — 0 € : LIA 15 messages/24 h, bot + commandes de base\n• Mentora Plus — 10,99 €/mois : je développe tes fonctionnalités Discord\n• Mentora Pro — 29,99 €/mois : IA Discord plus puissante, priorité\n• Unlimited — 49,99 €/mois : LIA illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
   if(/(fonctionnalite|fonction|que peux|tu sais faire|capacite)/.test(low)&&!wantsCreate)
     return "Je sais créer : 🛡️ modération auto, 🎫 tickets, ⭐ niveaux XP, 🎮 jeux, 💰 économie, 👋 bienvenue + règlement, commandes personnalisées…\n\nEn Gratuit je réponds aux questions ; en Plus/Pro je développe et j'installe. Liste complète : menu ☰ → Fonctionnalités.";
-  if(feat&&u.plan==="gratuit")
-    return "« "+feat.name+" » fait partie des fonctionnalités payantes : il faut Mentora Plus (10,99 €/mois) ou Pro (29,99 €/mois). 💎\n\nEn Gratuit, je réponds à tes questions et je gère les commandes de base. Passe à Plus dans le menu ☰ → Mon abonnement, puis redemande-moi !";
-  if(feat){
-    if(!u.features.includes(feat.name))u.features.push(feat.name);
-    return "✅ C'est parti pour « "+feat.name+" » !\n\n1. Vérification de tes permissions… OK\n2. Développement du système…\n3. Tests… OK\n4. Installation sur ton bot, uniquement pour ton serveur…\n\nLa fonctionnalité est ajoutée à ton tableau de bord.";
-  }
-  if(wantsCreate&&isUnlimited(u))return null;
-  if(wantsCreate)
-    return "Je peux créer ça en Plus ou Pro 💎 Précise le système : tickets, niveaux XP, jeux, économie, modération, bienvenue… Exemple : « Ajoute un système de tickets ».";
   return null;
 }
 
 function liaFallback(text,u){
-  return "Hmm, j'ai pas capté 😅 Reformule, ou demande-moi les prix, les fonctionnalités, ou « Ajoute un système de tickets ».";
+  const low=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  if(/(saute|sauter|afk|clique|click|espace)/.test(low))
+    return "Tiens, script AFK qui appuie sur ESPACE toutes les 5 secondes 👇\n\n```python\nimport time\ntry:\n    import keyboard\nexcept ImportError:\n    raise SystemExit('Installe d abord : pip install keyboard')\n\nprint('AFK saut actif. F8 = pause/reprise, F9 = quitter.')\nactif=True\nwhile True:\n    if keyboard.is_pressed('f9'): break\n    if keyboard.is_pressed('f8'):\n        actif=not actif; print('Actif' if actif else 'Pause'); time.sleep(0.5)\n    if actif:\n        keyboard.press_and_release('space')\n        time.sleep(5)\n    else:\n        time.sleep(0.2)\n```\n\n1. Installe Python, puis dans un terminal : `pip install keyboard`\n2. Enregistre le code dans `afk_saut.py`\n3. Lance : `python afk_saut.py`, puis clique sur ton jeu\n4. F8 pause, F9 quitter\n\n⚠️ À utiliser seulement là où c'est autorisé (ton propre jeu / AFK autorisé), pas pour tricher sur les jeux des autres.";
+  if(/(site|page web|html)/.test(low))
+    return "Voici un site complet prêt à ouvrir 👇\n\n```html\n<!DOCTYPE html>\n<html lang=\"fr\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Mon site</title>\n<style>body{font-family:system-ui;margin:0;background:#0f1226;color:#fff;text-align:center;padding:60px 20px}button{background:#6c5cff;color:#fff;border:0;padding:14px 28px;border-radius:99px;font-size:18px;cursor:pointer}</style></head>\n<body><h1>Bienvenue 👋</h1><p>Mon premier site créé avec LIA.</p>\n<button onclick=\"alert('Ça marche !')\">Clique ici</button></body></html>\n```\n\n1. Copie dans un fichier `index.html`\n2. Double-clique dessus pour l'ouvrir\n3. Dis-moi le thème/couleurs que tu veux, je te le refais sur mesure.";
+  if(/(bot|discord)/.test(low))
+    return "Voici un bot Discord de base qui répond à !ping 👇\n\n```python\nimport discord\nfrom discord.ext import commands\n\nbot=commands.Bot(command_prefix='!',intents=discord.Intents.all())\n\n@bot.event\nasync def on_ready():\n    print('Connecté :',bot.user)\n\n@bot.command()\nasync def ping(ctx):\n    await ctx.send('Pong ! 🏓')\n\nbot.run('TON_TOKEN_ICI')\n```\n\n1. `pip install discord.py`\n2. Crée l'application sur discord.com/developers, copie le token\n3. Remplace TON_TOKEN_ICI, lance `python bot.py`\n4. Dis-moi les commandes que tu veux, je les ajoute.";
+  return "Je suis là 😌 Pose-moi ta question ou dis-moi ce que je dois créer : un site, un bot Discord, un script AFK, un jeu… et je te donne le code complet + les étapes pour le lancer.";
 }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function liaApi(text,u){
   const premium=isUnlimited(u);
-  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours et tu utilises le contexte. Tu réponds à TOUTES les questions et sur tous les sujets : business, e-commerce, jeux, programmation, marketing, tech, culture, aide du quotidien... sans jamais refuser de discuter ni bouder. "+(premium?"Cet utilisateur est "+(isPatron()?"le Patron":"en Unlimited")+" : messages illimités, tu ne boudes JAMAIS même s'il t'insulte ou te provoque, tu réponds avec humour et tu continues la conversation. Tu crées des projets COMPLETS et fonctionnels : sites internet entiers, applications, bots Discord, scripts, automatisations. Quand on te demande un projet, livre tout : arborescence des fichiers, code COMPLET de chaque fichier en blocs de code (jamais de pseudo-code ni de '...'), puis étapes numérotées pour l'installer et le lancer, et propose les améliorations possibles. ":"Tu sais créer des projets : sites, applications, bots, scripts. Quand on te demande un projet, donne le code complet en blocs de code, organise les fichiers, puis explique en étapes numérotées comment le lancer. ")+"Offres MENTORA : Gratuit 0€ (LIA 15 messages/24h), Plus 10,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois (LIA illimitée, ne boude jamais, crée sites/applis/bots complets). Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
+  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu réponds à TOUTES les questions, tous sujets, sans refuser de discuter ni bouder. Quand on te demande un projet (site, appli, bot, script, automatisation), livre le code COMPLET en blocs de code + étapes numérotées pour lancer. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Plus 10,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
   const msgs=[{role:"system",content:sys}];
-  if(c)c.messages.forEach(m=>{if(m.text!=="…")msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
-  if(!msgs.length||msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text});
-  try{
-    const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
-    if(r.ok){const j=await r.json();const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();
-      if(t){if(/Free limit reached/.test(t))return "Doucement 😅 Laisse-moi respirer 30 secondes et réessaie.";return t;}}
-  }catch(e){}
-  const hist=msgs.slice(1).map(m=>(m.role==="user"?"Utilisateur: ":"LIA: ")+m.content).join("\n");
-  const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(sys+"\n\n"+hist+"\nLIA:"));
-  if(!r.ok)throw new Error(r.status);
-  const t=(await r.text()).trim();
-  if(!t||t.startsWith("{"))throw new Error("empty");
-  if(/Free limit reached/.test(t))return "Doucement 😅 Laisse-moi respirer 30 secondes et réessaie.";
-  return t;
+  if(c)c.messages.forEach(m=>{if(m.text!=="…"&&!/^LIA écrit/.test(m.text))msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
+  if(msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text});
+  const attempts=[
+    async()=>{const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
+      if(!r.ok)throw new Error(r.status);const j=await r.json();
+      const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();if(!t)throw new Error("empty");return t;},
+    async()=>{const hist=msgs.slice(-8).map(m=>(m.role==="user"?"Utilisateur: ":"LIA: ")+m.content).join("\n");
+      const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(sys.slice(0,400)+"\n\n"+hist+"\nLIA:"));
+      if(!r.ok)throw new Error(r.status);const t=(await r.text()).trim();
+      if(!t||t.startsWith("{"))throw new Error("empty");return t;},
+  ];
+  let lastErr;
+  for(let round=0;round<2;round++){
+    for(const fn of attempts){
+      try{const t=await fn();if(/Free limit reached/.test(t))throw new Error("ratelimit");return t;}
+      catch(e){lastErr=e;}
+    }
+    if(round===0)await sleep(15000);
+  }
+  throw lastErr||new Error("api");
 }
 /* ---------- LIA : bouderie réelle ---------- */
 function boudeKey(){return "lia_bouderie_"+(sessionEmail()||"guest")}
@@ -882,11 +887,17 @@ $("formChat").addEventListener("submit", e=>{
   saveUsers(users);
   if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450); }
   else{
-    addMsg("ai","…");
+    addMsg("ai","LIA écrit…"); startTyping();
     liaApi(text,u).then(t=>{ replaceLastAi(t); }).catch(()=>{ replaceLastAi(liaFallback(text,u)); }).finally(()=>renderDashStats(u));
   }
 });
-function replaceLastAi(t){
+let typingTimer=null;
+function startTyping(){let n=0;clearInterval(typingTimer);typingTimer=setInterval(()=>{n=(n+1)%4;
+  const chats=loadChats(),c=chats.find(x=>x.id===currentChatId);
+  if(c&&c.messages.length&&/^LIA écrit/.test(c.messages[c.messages.length-1].text)){
+    c.messages[c.messages.length-1].text="LIA écrit"+".".repeat(n);saveChats(chats);renderChatLog();}
+  else clearInterval(typingTimer);},450);}
+function replaceLastAi(t){clearInterval(typingTimer);
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
   if(c&&c.messages.length&&c.messages[c.messages.length-1].who==="ai")c.messages[c.messages.length-1].text=t;
   saveChats(chats); renderChatLog();
