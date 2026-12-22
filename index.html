@@ -820,7 +820,7 @@ async function liaApi(text,u){
   if(c)c.messages.forEach(m=>{if(m.text!=="…"&&!/^Mentora Ex écrit/.test(m.text))msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
   if(msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text}); if(photoData){msgs[msgs.length-1].image=photoData;photoData=null;$("chatInput").placeholder="Demander à Mentora Ex"}
   const attempts=[
-    async()=>{const r=await fetch("https://nexora-6l82.netlify.app/lia",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs})});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.text)throw new Error("empty");return j.text;},
+    async()=>{const r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs})});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.text)throw new Error("empty");return j.text;},
     async()=>{const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
       if(!r.ok)throw new Error(r.status);const j=await r.json();
       const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();if(!t)throw new Error("empty");return t;},
