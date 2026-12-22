@@ -246,7 +246,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
      <li>Bot Discord complet et fonctionnel</li>
      <li>Invitation du bot sur ton serveur</li>
      <li>Commandes de base</li>
-     <li>Réponses aux questions simples</li>
+     <li>LIA : 15 messages / 24 h</li>
      <li>Interface de gestion du bot</li>
      <li class="no">Création de nouvelles fonctionnalités</li>
      <li class="no">Systèmes complexes (XP, jeux…)</li>
@@ -282,6 +282,19 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
      <li>Accès anticipé aux nouveautés</li>
     </ul>
     <button class="btn" onclick="choosePlan('pro')">Choisir Pro</button>
+   </div>
+   <div class="card plan">
+    <span class="tag">♾️ LIA ILLIMITÉE</span>
+    <h3>Unlimited</h3>
+    <div class="price">49,99 €<small>/mois</small></div>
+    <p>LIA sans aucune limite.</p>
+    <ul>
+     <li>Messages LIA illimités, aucune attente</li>
+     <li>Mémoire de conversation complète</li>
+     <li>Réponses détaillées, tous les sujets</li>
+     <li>Création de projets : sites, bots, scripts, applis</li>
+    </ul>
+    <button class="btn btn-primary" onclick="choosePlan('unlimited')">Choisir Unlimited</button>
    </div>
   </div>
   <p class="center" style="color:var(--mut);margin-top:18px;font-size:.9rem">💳 Paiements : <span class="badge b-demo">EN ATTENTE</span> — aucun paiement réel n'est demandé sur cette démo. Le changement de formule se fait dans le tableau de bord (démo) ou par l'admin.</p>
@@ -436,7 +449,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
       <button class="gpt-mic" type="button" aria-label="Micro">🎤</button>
       <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
      </form>
-     <p class="gpt-note">LIA peut faire des erreurs. Vérifie les informations importantes.</p>
+     <p class="gpt-note"><span id="liaCounter"></span> LIA peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
    </div>
 
@@ -444,9 +457,20 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
     <h2 style="text-align:left">Mon abonnement</h2>
     <p class="sub" style="text-align:left;margin:0 0 20px">Formule actuelle : <b id="planCurrent">Gratuit</b> <span class="badge b-demo">PAIEMENT EN ATTENTE</span></p>
     <div class="grid plans">
-     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Bot + commandes de base</li><li>Questions simples</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir (démo)</button></div>
+     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Bot + commandes de base</li><li>LIA : 15 messages / 24 h</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir (démo)</button></div>
      <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Plus</h3><div class="price">10,99 €<small>/mois</small></div><ul><li>IA qui développe pour toi</li><li>XP, tickets, jeux, modération</li></ul><button class="btn btn-primary" onclick="setPlan('plus')">Passer à Plus (démo)</button></div>
      <div class="card plan"><h3>Pro</h3><div class="price">29,99 €<small>/mois</small></div><ul><li>IA la plus puissante, prioritaire</li><li>Salon privé Pro + nouveautés</li></ul><button class="btn" onclick="setPlan('pro')">Passer à Pro (démo)</button></div>
+     <div class="card plan"><span class="tag">♾️ LIA ILLIMITÉE</span><h3>Unlimited</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>LIA illimitée, aucune attente</li><li>Mémoire complète + création de projets</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Unlimited</button></div>
+    </div>
+    <div class="card" id="paymentBox" style="display:none;margin-top:18px">
+     <h3>💳 Payer Unlimited — 49,99 €/mois</h3>
+     <p style="margin:8px 0 14px">Choisis ton moyen de paiement. <span class="badge b-demo">PRESTATAIRE EN ATTENTE</span> L'accès Unlimited s'activera automatiquement après confirmation du paiement par le prestataire connecté (PayPal / carte / Revolut). Aucun paiement réel n'est encaissé tant que le prestataire n'est pas branché.</p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" onclick="startPayment('PayPal')">🅿️ PayPal</button>
+      <button class="btn" onclick="startPayment('Carte bancaire')">💳 Carte bancaire</button>
+      <button class="btn" onclick="startPayment('Revolut')">🔵 Revolut</button>
+     </div>
+     <p id="paymentMsg" style="margin-top:14px;color:var(--mut)"></p>
     </div>
    </div>
 
@@ -482,6 +506,13 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
   <h2 style="text-align:left">Panneau administrateur <span class="badge b-demo">DÉMO</span></h2>
   <p class="sub" style="text-align:left;margin:0 0 24px">👑 <b>Patron :</b> isaac.201294dz@gmail.com — lui seul voit ce panneau. Les mots de passe sont hachés, personne peut les voir, même le Patron. Bouton reset à la place.</p><div id="adminLocked" class="demo-note" style="display:none">🔒 Connecte-toi avec isaac.201294dz@gmail.com pour voir le panneau Patron.</div>
   <div class="stats" id="adminStats"></div>
+  <h3 style="margin:26px 0 12px">💰 ARGENT <span class="badge b-demo">PRESTATAIRE EN ATTENTE</span></h3>
+  <div class="stats" id="adminMoney"></div>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Date</th><th>E-mail</th><th>Montant</th><th>Moyen</th><th>Statut</th></tr></thead>
+   <tbody id="adminPayments"></tbody>
+  </table></div>
+  <p style="color:var(--mut);font-size:.9rem;margin-top:10px">Enregistrements locaux de ce navigateur. L'argent réel arrive quand le prestataire de paiement (PayPal / carte / Revolut) est connecté au compte marchand du Patron.</p>
   <h3 style="margin:22px 0 12px">👥 Utilisateurs inscrits (ce navigateur)</h3>
   <div class="table-wrap"><table>
    <thead><tr><th>Pseudo</th><th>E-mail</th><th>Formule</th><th>Inscrit le</th><th>Demandes IA</th><th>Mot de passe</th><th>Changer la formule</th></tr></thead>
@@ -507,7 +538,10 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PLAN_NAMES = {gratuit:"Gratuit", plus:"Mentora Plus", pro:"Mentora Pro"};
+const PLAN_NAMES = {gratuit:"Gratuit", plus:"Mentora Plus", pro:"Mentora Pro", unlimited:"Unlimited ♾️"};
+const PATRON_EMAIL="isaac.201294dz@gmail.com";
+function isPatron(){return sessionEmail()===PATRON_EMAIL}
+function isUnlimited(u){return isPatron()||(u&&u.plan==="unlimited")}
 let pendingVerify = null;   // {email, code, tries}
 let pendingReset = null;    // {email, code, tries}
 let wantedPlan = null;
@@ -542,8 +576,18 @@ function showPanel(btn){
 }
 function choosePlan(plan){
   wantedPlan = plan;
+  if(plan==="unlimited"){ if(currentUser()){showView("dashboard");openPanelById("panel-plan");showPayment();} else showView("register"); return; }
   if(currentUser()){ setPlan(plan); showView("dashboard"); }
   else showView("register");
+}
+function showPayment(){const b=$("paymentBox");if(b){b.style.display="block";b.scrollIntoView({behavior:"smooth"})}}
+function loadPayments(){try{return JSON.parse(localStorage.getItem("mentora_payments")||"[]")}catch(e){return[]}}
+function startPayment(method){
+  const u=currentUser(); if(!u)return showView("login");
+  const pays=loadPayments();
+  pays.unshift({email:u.email,amount:49.99,method,status:"en attente",at:new Date().toISOString()});
+  localStorage.setItem("mentora_payments",JSON.stringify(pays));
+  $("paymentMsg").textContent="⏳ Demande "+method+" enregistrée (49,99 €/mois). Activation automatique dès que le prestataire de paiement est connecté et confirme le paiement.";
 }
 function toggleDrawer(open){$("drawer").classList.toggle("open",open);$("scrim").classList.toggle("open",open)}
 function goHome(){showView("home")}
@@ -588,7 +632,7 @@ $("formVerify").addEventListener("submit", e=>{
   }
   localStorage.setItem("mentora_session", pendingVerify.email);
   pendingVerify=null; refreshNav();
-  if(wantedPlan && wantedPlan!=="gratuit") setPlan(wantedPlan);
+  if(wantedPlan==="unlimited"){openPanelById("panel-plan");showPayment();}else if(wantedPlan && wantedPlan!=="gratuit") setPlan(wantedPlan);
   wantedPlan=null;
   showView("dashboard");
 });
@@ -661,6 +705,19 @@ $("formProfile").addEventListener("submit", e=>{
   const ok=$("profOk"); ok.textContent="Profil enregistré ✅"; ok.style.display="block";
 });
 
+/* ---------- LIA : quota gratuit 15 msg / 24 h ---------- */
+const LIA_FREE_LIMIT=15, LIA_WINDOW=24*3600000;
+function quotaKey(){return "lia_quota_"+(sessionEmail()||"guest")}
+function loadQuota(){let q;try{q=JSON.parse(localStorage.getItem(quotaKey())||"null")}catch(e){q=null}
+  if(!q||!q.resetAt||Date.now()>=q.resetAt){q={count:0,resetAt:Date.now()+LIA_WINDOW};saveQuota(q)}return q}
+function saveQuota(q){localStorage.setItem(quotaKey(),JSON.stringify(q))}
+function quotaExempt(u){return isUnlimited(u)||(u&&u.plan!=="gratuit")}
+function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();
+  if(!u){el.textContent="";return}
+  if(isPatron()){el.textContent="👑 Patron : illimité.";return}
+  if(quotaExempt(u)){el.textContent="♾️ Illimité.";return}
+  const q=loadQuota();el.textContent="Messages gratuits restants : "+Math.max(0,LIA_FREE_LIMIT-q.count)+"/"+LIA_FREE_LIMIT+" (reset dans "+fmtRemain(q.resetAt-Date.now())+").";}
+
 /* ---------- Chat IA démo ---------- */
 const PAID_FEATURES=[
   {keys:["xp","niveau","classement"],name:"Système de niveaux XP"},
@@ -692,7 +749,7 @@ function toggleHistory(open){
   $("chatDrawer").classList.toggle("open",open);
   $("chatScrim").classList.toggle("open",open);
 }
-function renderChatLog(){
+function renderChatLog(){ renderLiaCounter();
   const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";
   if(c)c.messages.forEach(m=>{
     const d=document.createElement("div");d.className="msg "+m.who;d.textContent=m.text;log.appendChild(d);
@@ -726,7 +783,7 @@ function aiBrain(text,u){
   const feat=PAID_FEATURES.find(f=>f.keys.some(k=>low.includes(norm(k))));
   const wantsCreate=/(ajoute|cree|mets|installe|fais|veux|besoin)/.test(low);
   if(/(prix|tarif|coute|combien|offre|abonnement)/.test(low)&&!feat)
-    return "Nos formules :\n• Gratuit — 0 € : bot + commandes de base, questions simples\n• Mentora Plus — 10,99 €/mois : je développe tes fonctionnalités (XP, tickets, jeux, modération, économie)\n• Mentora Pro — 29,99 €/mois : IA plus puissante et rapide, priorité, salon privé Pro, nouveautés en avant-première\n\nDétails dans le menu ☰ → Fonctionnalités.";
+    return "Nos formules :\n• Gratuit — 0 € : LIA 15 messages/24 h, bot + commandes de base\n• Mentora Plus — 10,99 €/mois : je développe tes fonctionnalités Discord\n• Mentora Pro — 29,99 €/mois : IA Discord plus puissante, priorité\n• Unlimited — 49,99 €/mois : LIA illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
   if(/(fonctionnalite|fonction|que peux|tu sais faire|capacite)/.test(low)&&!wantsCreate)
     return "Je sais créer : 🛡️ modération auto, 🎫 tickets, ⭐ niveaux XP, 🎮 jeux, 💰 économie, 👋 bienvenue + règlement, commandes personnalisées…\n\nEn Gratuit je réponds aux questions ; en Plus/Pro je développe et j'installe. Liste complète : menu ☰ → Fonctionnalités.";
   if(feat&&u.plan==="gratuit")
@@ -744,11 +801,18 @@ function liaFallback(text,u){
   return "Hmm, j'ai pas capté 😅 Reformule, ou demande-moi les prix, les fonctionnalités, ou « Ajoute un système de tickets ».";
 }
 async function liaApi(text,u){
-  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, réponses courtes et vivantes, jamais robotique. Tu aides aussi pour les serveurs Discord et les offres MENTORA (Gratuit 0€, Plus 10,99€/mois, Pro 29,99€/mois). Pseudo de l'utilisateur : "+u.pseudo+". Formule : "+u.plan+".";
+  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours et tu utilises le contexte. Tu réponds sur tous les sujets : business, e-commerce, jeux, programmation, marketing, tech... Tu sais CRÉER des projets concrets : sites internet, applications, bots, scripts, automatisations. Quand on te demande un projet, donne le code complet en blocs de code, organise les fichiers, puis explique en étapes numérotées comment le lancer. Offres MENTORA : Gratuit 0€ (LIA 15 messages/24h), Plus 10,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois (LIA illimitée). Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
-  const hist=c?c.messages.slice(-8).map(m=>(m.who==="me"?"Utilisateur: ":"LIA: ")+m.text).join("\n"):"";
-  const prompt=sys+"\n\n"+hist+"\nUtilisateur: "+text+"\nLIA:";
-  const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
+  const msgs=[{role:"system",content:sys}];
+  if(c)c.messages.forEach(m=>{if(m.text!=="…")msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
+  if(!msgs.length||msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text});
+  try{
+    const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
+    if(r.ok){const j=await r.json();const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();
+      if(t){if(/Free limit reached/.test(t))return "Doucement 😅 Laisse-moi respirer 30 secondes et réessaie.";return t;}}
+  }catch(e){}
+  const hist=msgs.slice(1).map(m=>(m.role==="user"?"Utilisateur: ":"LIA: ")+m.content).join("\n");
+  const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(sys+"\n\n"+hist+"\nLIA:"));
   if(!r.ok)throw new Error(r.status);
   const t=(await r.text()).trim();
   if(!t||t.startsWith("{"))throw new Error("empty");
@@ -761,11 +825,18 @@ function loadBoude(){try{return JSON.parse(localStorage.getItem(boudeKey())||"{}
 function saveBoude(b){localStorage.setItem(boudeKey(),JSON.stringify(b))}
 function fmtDur(h){return h===1?"1 heure":h+" heures"}
 function fmtRemain(ms){const m=Math.max(1,Math.ceil(ms/60000));if(m<60)return m+(m===1?" minute":" minutes");const h=Math.floor(m/60),r=m%60;return r?h+" h "+r+" min":fmtDur(h)}
-const LIA_INSULT=/(pute|connard|connasse|merde|ta gueule|fdp|encul|batard|batarde|salope|abruti|debile|cretin|bouffon|pourri|ntm|nique|salopard|ordure|clochard|tg\b|ferme-la|va te faire)/;
+const LIA_INSULT_WORDS=["pute","putain","connard","connasse","merde","ta gueule","fdp","encule","enculer","batard","batarde","salope","abruti","debile","cretin","bouffon","pourri","ntm","nique","salopard","ordure","clochard","tg","ferme la","va te faire","pd","tapette","chien","chienne","gueule","con","conne","imbecile","idiot","idiote","nul","nulle","ferme ta gueule","ta mere","fils de pute","enfoire","branleur","branleuse","pouffiasse","petasse","grognasse","salaud","crevard","pauvre type","gros con","sale con"];
+function isInsult(text){
+  let low=" "+text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[@4]/g,"a").replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e").replace(/\$/g,"s")
+    .replace(/[^a-z ]+/g," ").replace(/\s+/g," ")+" ";
+  const squashed=low.replace(/ /g,"");
+  return LIA_INSULT_WORDS.some(w=>{const ww=w.replace(/ /g,"");return low.includes(" "+w+" ")||squashed===ww||(ww.length>=5&&squashed.includes(ww))});
+}
 const LIA_RIPOSTES=["NTM LPT FDP 😭","Ah ouais direct comme ça ? 😭 Retourne l'insulte à l'envoyeur, merci.","Wow. Niveau de respect : en PLS 😭 Encore une et je boude, je te préviens.","Tu parles à ta mère comme ça ? 😏 Dernière chance avant bouderie."];
 function liaReply(text,u){
-  const low=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const insult=LIA_INSULT.test(low);
+  if(isPatron())return aiBrain(text,u);
+  const insult=isInsult(text);
   const b=loadBoude(); const now=Date.now();
   if(b.until&&b.until>now)return "Je boude encore, reviens dans "+fmtRemain(b.until-now)+".";
   if(b.until&&b.until<=now&&b.pendingReturn){
@@ -789,6 +860,14 @@ $("formChat").addEventListener("submit", e=>{
   const text=$("chatInput").value.trim(); if(!text) return;
   $("chatInput").value=""; addMsg("me",text);
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
+  if(u&&!quotaExempt(u)){
+    const q=loadQuota();
+    if(q.count>=LIA_FREE_LIMIT){
+      setTimeout(()=>addMsg("ai","⛔ Limite gratuite atteinte : 15 messages utilisés. Reviens dans "+fmtRemain(q.resetAt-Date.now())+", ou passe à Unlimited (49,99 €/mois) pour LIA illimitée ♾️"),350);
+      renderLiaCounter(); return;
+    }
+    q.count++; saveQuota(q); renderLiaCounter();
+  }
   const reply=liaReply(text,u);
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
@@ -815,22 +894,33 @@ function renderDashStats(u){
 function renderAdmin(){
   const isPatron=sessionEmail()==="isaac.201294dz@gmail.com";
   $("adminLocked").style.display=isPatron?"none":"block";
-  if(!isPatron){$("adminStats").innerHTML="";$("adminUsers").innerHTML="";return;}
+  if(!isPatron){$("adminStats").innerHTML="";$("adminUsers").innerHTML="";$("adminMoney").innerHTML="";$("adminPayments").innerHTML="";return;}
   const users=loadUsers();
-  const counts={gratuit:0,plus:0,pro:0};
+  const counts={gratuit:0,plus:0,pro:0,unlimited:0};
   users.forEach(u=>counts[u.plan]++);
   $("adminStats").innerHTML=
     '<div class="stat"><span>Utilisateurs</span><b>'+users.length+'</b></div>'+
     '<div class="stat"><span>Gratuit</span><b>'+counts.gratuit+'</b></div>'+
     '<div class="stat"><span>Plus (10,99 €)</span><b>'+counts.plus+'</b></div>'+
-    '<div class="stat"><span>Pro (29,99 €)</span><b>'+counts.pro+'</b></div>';
+    '<div class="stat"><span>Pro (29,99 €)</span><b>'+counts.pro+'</b></div>'+
+    '<div class="stat"><span>Unlimited (49,99 €)</span><b>'+counts.unlimited+'</b></div>';
+  const pays=loadPayments();
+  const ok=pays.filter(p=>p.status==="réussi"), wait=pays.filter(p=>p.status==="en attente"), fail=pays.filter(p=>p.status==="échoué");
+  const total=ok.reduce((a,p)=>a+p.amount,0);
+  $("adminMoney").innerHTML=
+    '<div class="stat"><span>Total gagné</span><b>'+total.toFixed(2).replace(".",",")+' €</b></div>'+
+    '<div class="stat"><span>Personnes ayant payé</span><b>'+new Set(ok.map(p=>p.email)).size+'</b></div>'+
+    '<div class="stat"><span>Abonnements Unlimited</span><b>'+counts.unlimited+'</b></div>'+
+    '<div class="stat"><span>Réussis / En attente / Échoués</span><b>'+ok.length+' / '+wait.length+' / '+fail.length+'</b></div>';
+  $("adminPayments").innerHTML=pays.length?pays.map(p=>"<tr><td>"+new Date(p.at).toLocaleString("fr-FR")+"</td><td>"+escapeHtml(p.email)+"</td><td>"+p.amount.toFixed(2).replace(".",",")+" €</td><td>"+escapeHtml(p.method)+"</td><td>"+escapeHtml(p.status)+"</td></tr>").join("")
+    :'<tr><td colspan="5" style="color:var(--mut)">Aucun paiement enregistré pour le moment.</td></tr>';
   $("adminUsers").innerHTML=users.length ? users.map((u,i)=>
     "<tr><td>"+escapeHtml(u.pseudo)+"</td><td>"+escapeHtml(u.email)+"</td>"+
     '<td><span class="badge b-plan">'+PLAN_NAMES[u.plan]+"</span></td>"+
     "<td>"+new Date(u.created).toLocaleDateString("fr-FR")+"</td>"+
     "<td>"+u.requests.length+"</td>"+'<td><button class="btn btn-ghost" onclick="adminResetPass('+i+')">Reset mot de passe</button></td>'+
     '<td><select onchange="adminSetPlan('+i+',this.value)">'+
-      ["gratuit","plus","pro"].map(p=>'<option value="'+p+'"'+(u.plan===p?" selected":"")+">"+PLAN_NAMES[p]+"</option>").join("")+
+      ["gratuit","plus","pro","unlimited"].map(p=>'<option value="'+p+'"'+(u.plan===p?" selected":"")+">"+PLAN_NAMES[p]+"</option>").join("")+
     "</select></td></tr>").join("")
     : '<tr><td colspan="6" style="color:var(--mut)">Aucun compte créé sur ce navigateur pour le moment.</td></tr>';
 }
