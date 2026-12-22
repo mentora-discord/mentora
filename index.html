@@ -199,7 +199,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
  <a href="#offres" onclick="goSection('offres');return false" data-i18n="offers">💎 Offres</a>
  <a href="#" onclick="openDash();toggleDrawer(false);return false" data-i18n="dashboard">📊 Tableau de bord</a>
  <a href="#" onclick="openChat();return false" data-i18n="chat">💬 LIA</a>
- <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">👑 Patron <span class="badge b-demo">DÉMO</span></a>
+ <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">👑 Patron</a>
  <h3 data-i18n="account">Compte</h3>
  <div id="drawerAccount"></div>
 </aside>
@@ -601,7 +601,7 @@ function openChat(){openPanelById("panel-chat");renderHistory()}
 function refreshNav(){
   const u=currentUser();
   $("adminLink").style.display=sessionEmail()==="isaac.201294dz@gmail.com"?"":"none";
-  $("drawerUser").textContent=u?("👋 "+u.pseudo+" · "+PLAN_NAMES[u.plan]):"";
+  $("drawerUser").textContent=u?("👋 "+u.pseudo+" · "+(PLAN_NAMES[u.plan]||"Gratuit")):"";
   $("drawerAccount").innerHTML=u
    ? '<button onclick="openPanelById(\'panel-profile\')" data-i18n="profile">👤 Mon profil</button><button onclick="openPanelById(\'panel-plan\')" data-i18n="subscription">💎 Mon abonnement</button><button onclick="logout()" data-i18n="logout">🚪 Se déconnecter</button>'
    : '<button onclick="showView(\'login\');toggleDrawer(false)" data-i18n="login">Se connecter</button><button onclick="showView(\'register\');toggleDrawer(false)" data-i18n="start">Commencer</button>';
@@ -681,15 +681,15 @@ $("formReset").addEventListener("submit", async e=>{
 function renderDash(){
   const u=currentUser(); if(!u) return showView("login");
   $("dashHello").textContent="Bonjour "+u.pseudo+" 👋";
-  $("statPlan").textContent=PLAN_NAMES[u.plan];
-  $("planCurrent").textContent=PLAN_NAMES[u.plan];
+  $("statPlan").textContent=(PLAN_NAMES[u.plan]||"Gratuit");
+  $("planCurrent").textContent=(PLAN_NAMES[u.plan]||"Gratuit");
   $("statFeatures").textContent=u.features.length;
   $("statRequests").textContent=u.requests.length;
   $("featureList").innerHTML=u.features.length
     ? u.features.map(f=>"• "+escapeHtml(f)).join("<br>")
     : "Aucune pour le moment. Demande-en une dans le Chat IA !";
   $("profPseudo").value=u.pseudo; $("profEmail").value=u.email;
-  $("profMeta").textContent="Compte créé le "+new Date(u.created).toLocaleDateString("fr-FR")+" · Formule : "+PLAN_NAMES[u.plan];
+  $("profMeta").textContent="Compte créé le "+new Date(u.created).toLocaleDateString("fr-FR")+" · Formule : "+(PLAN_NAMES[u.plan]||"Gratuit");
   ensureChat(u);
 }
 function setPlan(plan){
@@ -936,7 +936,7 @@ function renderAdmin(){
     :'<tr><td colspan="5" style="color:var(--mut)">Aucun paiement enregistré pour le moment.</td></tr>';
   $("adminUsers").innerHTML=users.length ? users.map((u,i)=>
     "<tr><td>"+escapeHtml(u.pseudo)+"</td><td>"+escapeHtml(u.email)+"</td>"+
-    '<td><span class="badge b-plan">'+PLAN_NAMES[u.plan]+"</span></td>"+
+    '<td><span class="badge b-plan">'+(PLAN_NAMES[u.plan]||"Gratuit")+"</span></td>"+
     "<td>"+new Date(u.created).toLocaleDateString("fr-FR")+"</td>"+
     "<td>"+u.requests.length+"</td>"+'<td><button class="btn btn-ghost" onclick="adminResetPass('+i+')">Reset mot de passe</button></td>'+
     '<td><select onchange="adminSetPlan('+i+',this.value)">'+
