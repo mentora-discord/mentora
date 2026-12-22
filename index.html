@@ -786,7 +786,7 @@ async function dictee(){if(rec&&rec.state==="recording"){rec.stop();return}
  rec.ondataavailable=e=>chunks.push(e.data);
  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:rec.mimeType});const r=new FileReader();r.onload=()=>{photoData=r.result;$("chatInput").placeholder="Vocal prêt 🎤 écris ou envoie";$("chatInput").value="🎤 Message vocal"};r.readAsDataURL(b)};
  rec.start();$("chatInput").placeholder="Enregistrement… retouche 🎤 pour arrêter"}catch(e){alert("Micro refusé")}}
-function photoChoisie(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{photoData=r.result;$("chatInput").placeholder="Photo prête 📷 écris ta question";$("chatInput").focus()};r.readAsDataURL(f)}
+function photoChoisie(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{photoData=r.result;let p=document.getElementById("photoPreview");if(!p){p=document.createElement("div");p.id="photoPreview";p.style.cssText="position:relative;width:110px;margin:8px";document.querySelector(".gpt-bar").before(p)}p.innerHTML='<img src="'+photoData+'" style="width:110px;height:110px;object-fit:cover;border-radius:16px"><button onclick="photoData=null;this.parentNode.remove()" style="position:absolute;top:4px;right:4px;border-radius:50%;border:none;background:#0008;color:#fff;width:26px;height:26px">✕</button>';$("chatInput").focus()};r.readAsDataURL(f)}
 function aiBrain(text,u){
   const norm=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const low=norm(text);
