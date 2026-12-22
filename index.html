@@ -804,10 +804,12 @@ function liaFallback(text,u){
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function liaApi(text,u){
+  if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
-  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu réponds à TOUTES les questions, tous sujets, sans refuser de discuter ni bouder. Quand on te demande un projet (site, appli, bot, script, automatisation), livre le code COMPLET en blocs de code + étapes numérotées pour lancer. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Plus 10,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
+  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu discutes naturellement de tout : journée, jeux, business, histoires. Tu ne ramènes PAS tout à la création. Exemple salut ca va -> oui El hamdoulileh et toi. Tu retiens ce que l utilisateur t apprend (expressions, préférences) et tu réutilises. Seulement si on te demande un projet, livre le code complet + étapes. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Plus 10,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
-  const msgs=[{role:"system",content:sys}];
+  const memKey="lia_memoire_"+(sessionEmail()||"guest");let perso="";try{perso=localStorage.getItem(memKey)||""}catch(e){}
+  const msgs=[{role:"system",content:sys+(perso?"\nCe que cet utilisateur t a appris, retiens-le : "+perso:"")}];
   if(c)c.messages.forEach(m=>{if(m.text!=="…"&&!/^LIA écrit/.test(m.text))msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
   if(msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text});
   const attempts=[
