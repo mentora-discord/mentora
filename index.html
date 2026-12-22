@@ -755,7 +755,7 @@ function toggleHistory(open){
 function renderChatLog(){ renderLiaCounter();
   const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";
   if(c)c.messages.forEach(m=>{
-    const d=document.createElement("div");d.className="msg "+m.who;if(m.who==="ai"){d.innerHTML=escapeHtml(m.text).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#{1,3} (.+)$/gm,"<b>$1</b>").replace(/\n/g,"<br>")}else d.textContent=m.text;log.appendChild(d);
+    const d=document.createElement("div");d.className="msg "+m.who;if(m.who==="ai"){const hm=m.text.match(/```html([\s\S]*?)```/);if(hm){const f=document.createElement("iframe");f.style.cssText="width:100%;height:500px;border:1px solid #ddd;border-radius:16px;background:#fff";f.srcdoc=hm[1];d.appendChild(f)}else d.innerHTML=escapeHtml(m.text).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#{1,3} (.+)$/gm,"<b>$1</b>").replace(/\n/g,"<br>")}else d.textContent=m.text;log.appendChild(d);
     if(m.who==="ai"){
       const a=document.createElement("div");a.className="gpt-actions";
       const cp=document.createElement("button");cp.textContent="⧉";cp.title="Copier";
