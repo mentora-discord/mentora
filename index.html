@@ -228,76 +228,67 @@ body.lia-mode .gpt-note{flex:0 0 auto}
    <a class="btn" data-i18n="seeOffers" href="#offres">Découvrir les offres</a>
   </div>
   <div class="demo-note" style="max-width:720px;margin:34px auto 0;text-align:left">
-   ⚠️ <b>Version V1 de démonstration.</b> Le site, les comptes et le tableau de bord fonctionnent en local sur ton navigateur.
-   <b>En attente :</b> paiements réels, vraie IA connectée, backend + base de données, e-mails de vérification (envoyés depuis l'adresse MENTORA/NEXORA une fois le serveur mail configuré).
+   ✅ <b>Mentora Ex est branchée à Gemini.</b> Photos, sites et images dans la conversation.
+   <b>En attente :</b> paiements réels, backend + base de données, e-mails de vérification.
   </div>
  </div>
 
  <section id="capacites">
   <h2 data-i18n="capabilities">Ce que l'IA peut faire pour toi</h2>
-  <p class="sub">Décris ce que tu veux en langage naturel, MENTORA comprend, développe, teste et installe la fonctionnalité sur ton bot.</p>
+  <p class="sub">Discute, envoie une photo, demande un site, une image, un PDF ou un projet : Mentora Ex le fait directement dans la conversation.</p>
   <div class="grid">
-   <div class="card"><div class="ico">🛡️</div><h3>Modération automatique</h3><p>Anti-spam, anti-liens, avertissements, timeouts et logs staff, configurés en une phrase.</p></div>
-   <div class="card"><div class="ico">🎫</div><h3>Système de tickets</h3><p>Centre d'aide avec boutons, tickets privés par catégorie et réponses du staff.</p></div>
-   <div class="card"><div class="ico">⭐</div><h3>Niveaux &amp; XP</h3><p>Classements, rôles de récompense et progression pour garder tes membres actifs.</p></div>
-   <div class="card"><div class="ico">🎮</div><h3>Jeux Discord</h3><p>Échecs, mini-jeux et défis avec plusieurs niveaux de difficulté.</p></div>
-   <div class="card"><div class="ico">💰</div><h3>Économie</h3><p>Monnaie du serveur, boutique, récompenses quotidiennes et échanges entre membres.</p></div>
-   <div class="card"><div class="ico">👋</div><h3>Bienvenue &amp; rôles</h3><p>Messages de bienvenue, règlement avec bouton, rôles automatiques à l'arrivée.</p></div>
+   <div class="card"><div class="ico">💬</div><h3>Discussion naturelle</h3><p>Elle comprend le contexte, retient la conversation et répond à tout, sans phrases robotiques.</p></div>
+   <div class="card"><div class="ico">📷</div><h3>Photos et devoirs</h3><p>Envoie une photo de devoir ou de document, elle lit et répond dans l'ordre.</p></div>
+   <div class="card"><div class="ico">🌐</div><h3>Sites web</h3><p>Elle crée le site, l'affiche directement dans le chat, et donne le code + les étapes pour le mettre en ligne.</p></div>
+   <div class="card"><div class="ico">🖼️</div><h3>Images</h3><p>Personnage, logo, miniature, affiche : l'image est créée et affichée dans la conversation.</p></div>
+   <div class="card"><div class="ico">📄</div><h3>PDF et documents</h3><p>Cours, fiches de révision, devoirs et documents propres à télécharger.</p></div>
+   <div class="card"><div class="ico">🚀</div><h3>Projets complets</h3><p>Applis, scripts, jeux et bots : code complet et étapes pour lancer.</p></div>
   </div>
  </section>
 
  <section id="offres">
   <h2 data-i18n="plansTitle">Quatre formules</h2>
-  <p class="sub">Commence gratuitement, passe à Plus ou Pro quand tu veux que l'IA développe de vraies fonctionnalités pour ton serveur.</p>
+  <p class="sub">Commence gratuitement, passe à Premium quand tu veux plus de messages et plus de capacités.</p>
   <div class="grid plans">
    <div class="card plan">
     <h3>Gratuit</h3>
     <div class="price">0 €</div>
-    <p>Pour découvrir MENTORA et inviter le bot.</p>
+    <p>Pour découvrir Mentora Ex.</p>
     <ul>
-     <li>Bot Discord complet et fonctionnel</li>
-     <li>Invitation du bot sur ton serveur</li>
-     <li>Commandes de base</li>
      <li>Mentora Ex : 15 messages / 24 h</li>
-     <li>Interface de gestion du bot</li>
-     <li class="no">Création de nouvelles fonctionnalités</li>
-     <li class="no">Systèmes complexes (XP, jeux…)</li>
+     <li>Discussion naturelle + mémoire de conversation</li>
+     <li>Photos et devoirs</li>
+     <li class="no">Messages illimités</li>
     </ul>
     <button class="btn" onclick="choosePlan('gratuit')">Commencer gratuitement</button>
    </div>
    <div class="card plan pop">
     <span class="tag">⭐ LE PLUS CHOISI</span>
-    <h3>Mentora Plus</h3>
+    <h3>Premium</h3>
     <div class="price">9,99 €<small>/mois</small></div>
-    <p>L'IA développe des fonctionnalités pour toi.</p>
+    <p>Plus de messages et une meilleure expérience.</p>
     <ul>
      <li>Tout le Gratuit</li>
-     <li>Création de fonctionnalités personnalisées</li>
-     <li>Création de commandes</li>
-     <li>Modération &amp; tickets sur mesure</li>
-     <li>Niveaux XP et classements</li>
-     <li>Jeux Discord</li>
-     <li>Personnalisation du bot</li>
+     <li>Plus de messages que Gratuit</li>
+     <li>Photos, images et sites dans le chat</li>
+     <li>Réponses plus détaillées</li>
     </ul>
-    <button class="btn btn-primary" onclick="choosePlan('plus')">Choisir Plus</button>
+    <button class="btn btn-primary" onclick="choosePlan('plus')">Choisir Premium 9,99 €</button>
    </div>
    <div class="card plan">
-    <h3>Mentora Pro</h3>
+    <h3>Premium</h3>
     <div class="price">29,99 €<small>/mois</small></div>
-    <p>L'IA la plus puissante, en priorité.</p>
+    <p>Encore plus de messages et de capacités.</p>
     <ul>
-     <li>Tout Mentora Plus</li>
-     <li>IA beaucoup plus avancée et rapide</li>
-     <li>Fonctionnalités extrêmement complexes</li>
-     <li>Priorité de traitement</li>
-     <li>Salon Discord privé réservé aux Pro</li>
-     <li>Accès anticipé aux nouveautés</li>
+     <li>Tout Premium 9,99 €</li>
+     <li>Limite de messages plus importante</li>
+     <li>Projets plus complexes, en priorité</li>
     </ul>
-    <button class="btn" onclick="choosePlan('pro')">Choisir Pro</button>
+    <button class="btn" onclick="choosePlan('pro')">Choisir Premium 29,99 €</button>
    </div>
    <div class="card plan">
     <span class="tag">♾️ Mentora Ex ILLIMITÉE</span>
-    <h3>Unlimited</h3>
+    <h3>Premium</h3>
     <div class="price">49,99 €<small>/mois</small></div>
     <p>Mentora Ex sans aucune limite.</p>
     <ul>
@@ -308,7 +299,7 @@ body.lia-mode .gpt-note{flex:0 0 auto}
      <li>Réponses détaillées, tous les sujets</li>
      <li>Création de projets : sites, bots, scripts, applis</li>
     </ul>
-    <button class="btn btn-primary" onclick="choosePlan('unlimited')">Choisir Unlimited</button>
+    <button class="btn btn-primary" onclick="choosePlan('unlimited')">Choisir Premium 49,99 €</button>
    </div>
   </div>
   <p class="center" style="color:var(--mut);margin-top:18px;font-size:.9rem">💳 Paiements : <span class="badge b-demo">EN ATTENTE</span> — aucun paiement réel n'est demandé sur cette démo. Le changement de formule se fait dans le tableau de bord (démo) ou par l'admin.</p>
@@ -316,14 +307,14 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 
  <section id="fonctionnement">
   <h2 data-i18n="how">Comment ça marche ?</h2>
-  <p class="sub">De l'idée à la fonctionnalité installée, en 4 étapes.</p>
+  <p class="sub">De ta demande au résultat, en 4 étapes.</p>
   <div class="steps">
-   <div class="step"><h3>Tu demandes</h3><p>« Ajoute un système de niveaux XP » — en français, simplement, dans le chat IA.</p></div>
-   <div class="step"><h3>L'IA vérifie</h3><p>Elle contrôle ta formule et tes permissions Discord sur le serveur concerné.</p></div>
-   <div class="step"><h3>Elle développe &amp; teste</h3><p>Le code est créé puis testé dans un environnement sécurisé avant installation.</p></div>
-   <div class="step"><h3>C'est installé</h3><p>La fonctionnalité arrive sur ton bot, uniquement pour ton serveur. Tu es prévenu dès que c'est prêt.</p></div>
+   <div class="step"><h3>Tu demandes</h3><p>« Crée-moi un site de vêtements » — en français, simplement, dans le chat.</p></div>
+   <div class="step"><h3>Elle comprend</h3><p>Elle garde le contexte de la conversation et tes préférences.</p></div>
+   <div class="step"><h3>Elle crée</h3><p>Site affiché dans le chat, image générée, devoir fait, code complet.</p></div>
+   <div class="step"><h3>Tu utilises</h3><p>Tu testes, tu demandes une modification, elle refait directement.</p></div>
   </div>
-  <div class="demo-note">🔐 <b>Protection par serveur :</b> chaque fonctionnalité payante est liée au serveur qui l'a demandée. Les autres serveurs ne peuvent pas en profiter gratuitement, et les données de chaque client sont isolées.</div>
+  <div class="demo-note">🔐 <b>Ton compte, tes conversations :</b> chaque utilisateur a ses conversations et sa mémoire personnelles.</div>
  </section>
 </div>
 
@@ -471,14 +462,14 @@ body.lia-mode .gpt-note{flex:0 0 auto}
     <h2 style="text-align:left">Mon abonnement</h2>
     <p class="sub" style="text-align:left;margin:0 0 20px">Formule actuelle : <b id="planCurrent">Gratuit</b> <span class="badge b-demo">PAIEMENT EN ATTENTE</span></p>
     <div class="grid plans">
-     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Bot + commandes de base</li><li>Mentora Ex : 15 messages / 24 h</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir (démo)</button></div>
-     <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Plus</h3><div class="price">9,99 €<small>/mois</small></div><ul><li>IA qui développe pour toi</li><li>XP, tickets, jeux, modération</li></ul><button class="btn btn-primary" onclick="setPlan('plus')">Passer à Plus (démo)</button></div>
-     <div class="card plan"><h3>Pro</h3><div class="price">29,99 €<small>/mois</small></div><ul><li>IA la plus puissante, prioritaire</li><li>Salon privé Pro + nouveautés</li></ul><button class="btn" onclick="setPlan('pro')">Passer à Pro (démo)</button></div>
-     <div class="card plan"><span class="tag">♾️ Mentora Ex ILLIMITÉE</span><h3>Unlimited</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>Mentora Ex illimitée, aucune attente, ne boude jamais</li><li>Répond à tout, mémoire complète</li><li>Crée sites, applis et bots avec code complet</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Unlimited</button></div>
+     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Mentora Ex : 15 messages / 24 h</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir (démo)</button></div>
+     <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Premium</h3><div class="price">9,99 €<small>/mois</small></div><ul><li>Plus de messages</li><li>Photos, images, sites</li></ul><button class="btn btn-primary" onclick="setPlan('plus')">Passer à Premium 9,99 € (démo)</button></div>
+     <div class="card plan"><h3>Premium</h3><div class="price">29,99 €<small>/mois</small></div><ul><li>Limite plus importante</li><li>Projets complexes, priorité</li></ul><button class="btn" onclick="setPlan('pro')">Passer à Premium 29,99 € (démo)</button></div>
+     <div class="card plan"><span class="tag">♾️ Mentora Ex ILLIMITÉE</span><h3>Premium</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>Mentora Ex illimitée, aucune attente, ne boude jamais</li><li>Répond à tout, mémoire complète</li><li>Crée sites, applis et bots avec code complet</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Premium 49,99 €</button></div>
     </div>
     <div class="card" id="paymentBox" style="display:none;margin-top:18px">
-     <h3>💳 Payer Unlimited — 49,99 €/mois</h3>
-     <p style="margin:8px 0 14px">Choisis ton moyen de paiement. <span class="badge b-demo">PRESTATAIRE EN ATTENTE</span> L'accès Unlimited s'activera automatiquement après confirmation du paiement par le prestataire connecté (PayPal / carte / Revolut). Aucun paiement réel n'est encaissé tant que le prestataire n'est pas branché.</p>
+     <h3>💳 Payer Premium — 49,99 €/mois</h3>
+     <p style="margin:8px 0 14px">Choisis ton moyen de paiement. <span class="badge b-demo">PRESTATAIRE EN ATTENTE</span> L'accès Premium 49,99 € s'activera automatiquement après confirmation du paiement par le prestataire connecté (PayPal / carte / Revolut). Aucun paiement réel n'est encaissé tant que le prestataire n'est pas branché.</p>
      <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn" onclick="startPayment('PayPal')">🅿️ PayPal</button>
       <button class="btn" onclick="startPayment('Carte bancaire')">💳 Carte bancaire</button>
@@ -510,8 +501,8 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 <div class="view" id="view-features"><section>
 <h2 style="text-align:left" data-i18n="featuresTitle">🧩 Toutes les fonctionnalités MENTORA</h2>
 <p class="sub" style="text-align:left;margin:0 0 28px" data-i18n="featuresSub">Ce que le bot sait faire, selon ta formule. Les fonctions payantes sont liées à ton serveur uniquement.</p>
-<div class="table-wrap"><table class="feature-table"><thead><tr><th data-i18n="feature">Fonctionnalité</th><th>Gratuit 0 €</th><th>Plus 9,99 €</th><th>Pro 29,99 €</th></tr></thead><tbody id="featureRows"></tbody></table></div>
-<div class="demo-note">⚠️ <span data-i18n="demoNote">Démo : la vraie IA connectée et l’installation automatique arrivent avec le backend (clé IA côté serveur).</span> <span class="badge b-demo">DÉMO</span></div>
+<div class="table-wrap"><table class="feature-table"><thead><tr><th data-i18n="feature">Fonctionnalité</th><th>Gratuit 0 €</th><th>Premium 9,99 €</th><th>Premium 29,99 €</th><th>Premium 49,99 €</th></tr></thead><tbody id="featureRows"></tbody></table></div>
+<div class="demo-note">⚠️ <span data-i18n="demoNote">Mentora Ex est branchée à Gemini. Paiements réels en attente du prestataire.</span> <span class="badge b-demo">DÉMO</span></div>
 </section></div>
 
 <!-- ============ ADMIN ============ -->
@@ -529,7 +520,7 @@ body.lia-mode .gpt-note{flex:0 0 auto}
   <p style="color:var(--mut);font-size:.9rem;margin-top:10px">Enregistrements locaux de ce navigateur. L'argent réel arrive quand le prestataire de paiement (PayPal / carte / Revolut) est connecté au compte marchand du Patron.</p>
   <h3 style="margin:22px 0 12px">👥 Utilisateurs inscrits (ce navigateur)</h3>
   <div class="table-wrap"><table>
-   <thead><tr><th>Pseudo</th><th>E-mail</th><th>Formule</th><th>Inscrit le</th><th>Demandes IA</th><th>Mot de passe</th><th>Changer la formule</th></tr></thead>
+   <thead><tr><th>Pseudo</th><th>E-mail</th><th>Formule</th><th>Inscrit le</th><th>Demandes IA</th><th>Mot de passe</th><th>Changer la formule + durée</th></tr></thead>
    <tbody id="adminUsers"></tbody>
   </table></div>
   <div class="demo-note">📡 <b>Notifications Discord (en attente) :</b> chaque événement important (nouvelle fonctionnalité, abonnement, erreur…) enverra un embed dans un salon privé du serveur personnel du propriétaire, via webhook sécurisé. Aucun mot de passe, token ou clé API ne sera jamais exposé.</div>
@@ -544,18 +535,22 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 
 <footer>
  <div class="wrap foot">
-  <span>🤖 <b>MENTORA</b> — Crée ton serveur Discord avec l'IA.</span>
-  <span>V1 démo · Paiements, vraie IA et backend en attente</span>
+  <span>🤖 <b>MENTORA IA</b> — Mentora Ex, la nouvelle IA française.</span>
+  <span>Mentora Ex branchée à Gemini · Paiements en attente du prestataire</span>
  </div>
 </footer>
 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PLAN_NAMES = {gratuit:"Gratuit", plus:"Mentora Plus", pro:"Mentora Pro", unlimited:"Unlimited ♾️"};
+const PLAN_NAMES = {gratuit:"Gratuit", plus:"Premium 9,99 €", pro:"Premium 29,99 €", unlimited:"Premium 49,99 € ♾️"};
 const PATRON_EMAIL="isaac.201294dz@gmail.com";
 function isPatron(){return sessionEmail()===PATRON_EMAIL}
-function isUnlimited(u){return isPatron()||(u&&u.plan==="unlimited")}
+const PLAN_DURATIONS={semaine:{label:"1 semaine",ms:7*864e5},mois:{label:"1 mois",ms:30*864e5},an:{label:"1 an",ms:365*864e5},vie:{label:"À vie",ms:null}};
+function planExpired(u){return !!(u&&u.planUntil&&Date.now()>u.planUntil)}
+function effPlan(u){return !u?"gratuit":(planExpired(u)?"gratuit":u.plan)}
+function planLabel(u){const p=effPlan(u);let t=PLAN_NAMES[p]||"Gratuit";if(u&&p!=="gratuit"){if(u.planDuration==="vie"||!u.planUntil)t+=" · à vie";else t+=" · jusqu'au "+new Date(u.planUntil).toLocaleDateString("fr-FR")}return t}
+function isUnlimited(u){return isPatron()||effPlan(u)==="unlimited"}
 let pendingVerify = null;   // {email, code, tries}
 let pendingReset = null;    // {email, code, tries}
 let wantedPlan = null;
@@ -613,7 +608,7 @@ function openChat(){openPanelById("panel-chat");renderHistory()}
 function refreshNav(){
   const u=currentUser();
   $("adminLink").style.display=sessionEmail()==="isaac.201294dz@gmail.com"?"":"none";
-  $("drawerUser").textContent=u?("👋 "+u.pseudo+" · "+(PLAN_NAMES[u.plan]||"Gratuit")):"";
+  $("drawerUser").textContent=u?("👋 "+u.pseudo+" · "+(planLabel(u))):"";
   $("drawerAccount").innerHTML=u
    ? '<button onclick="openPanelById(\'panel-profile\')" data-i18n="profile">👤 Mon profil</button><button onclick="openPanelById(\'panel-plan\')" data-i18n="subscription">💎 Mon abonnement</button><button onclick="logout()" data-i18n="logout">🚪 Se déconnecter</button>'
    : '<button onclick="showView(\'login\');toggleDrawer(false)" data-i18n="login">Se connecter</button><button onclick="showView(\'register\');toggleDrawer(false)" data-i18n="start">Commencer</button>';
@@ -693,15 +688,15 @@ $("formReset").addEventListener("submit", async e=>{
 function renderDash(){
   const u=currentUser(); if(!u) return showView("login");
   $("dashHello").textContent="Bonjour "+u.pseudo+" 👋";
-  $("statPlan").textContent=(PLAN_NAMES[u.plan]||"Gratuit");
-  $("planCurrent").textContent=(PLAN_NAMES[u.plan]||"Gratuit");
+  $("statPlan").textContent=(planLabel(u));
+  $("planCurrent").textContent=(planLabel(u));
   $("statFeatures").textContent=u.features.length;
   $("statRequests").textContent=u.requests.length;
   $("featureList").innerHTML=u.features.length
     ? u.features.map(f=>"• "+escapeHtml(f)).join("<br>")
     : "Aucune pour le moment. Demande-en une dans le Chat IA !";
   $("profPseudo").value=u.pseudo; $("profEmail").value=u.email;
-  $("profMeta").textContent="Compte créé le "+new Date(u.created).toLocaleDateString("fr-FR")+" · Formule : "+(PLAN_NAMES[u.plan]||"Gratuit");
+  $("profMeta").textContent="Compte créé le "+new Date(u.created).toLocaleDateString("fr-FR")+" · Formule : "+(planLabel(u));
   ensureChat(u);
 }
 function setPlan(plan){
@@ -725,7 +720,7 @@ function quotaKey(){return "lia_quota_"+(sessionEmail()||"guest")}
 function loadQuota(){let q;try{q=JSON.parse(localStorage.getItem(quotaKey())||"null")}catch(e){q=null}
   if(!q||!q.resetAt||Date.now()>=q.resetAt){q={count:0,resetAt:Date.now()+LIA_WINDOW};saveQuota(q)}return q}
 function saveQuota(q){localStorage.setItem(quotaKey(),JSON.stringify(q))}
-function quotaExempt(u){return isUnlimited(u)||(u&&u.plan!=="gratuit")}
+function quotaExempt(u){return isUnlimited(u)||effPlan(u)!=="gratuit"}
 function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();
   if(!u){el.textContent="";return}
   if(isPatron()){el.textContent="👑 Patron : illimité.";return}
@@ -826,9 +821,9 @@ function aiBrain(text,u){
   const feat=PAID_FEATURES.find(f=>f.keys.some(k=>low.includes(norm(k))));
   const wantsCreate=/(ajoute|cree|mets|installe|fais|veux|besoin)/.test(low);
   if(/(prix|tarif|coute|combien|offre|abonnement)/.test(low)&&!feat)
-    return "Nos formules :\n• Gratuit — 0 € : Mentora Ex 15 messages/24 h, bot + commandes de base\n• Mentora Plus — 9,99 €/mois : je développe tes fonctionnalités Discord\n• Mentora Pro — 29,99 €/mois : IA Discord plus puissante, priorité\n• Unlimited — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
+    return "Nos formules :\n• Gratuit — 0 € : Mentora Ex 15 messages/24 h\n• Premium — 9,99 €/mois : plus de messages\n• Premium — 29,99 €/mois : limite plus importante\n• Premium — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
   if(/(fonctionnalite|fonction|que peux|tu sais faire|capacite)/.test(low)&&!wantsCreate)
-    return "Je sais créer : 🛡️ modération auto, 🎫 tickets, ⭐ niveaux XP, 🎮 jeux, 💰 économie, 👋 bienvenue + règlement, commandes personnalisées…\n\nEn Gratuit je réponds aux questions ; en Plus/Pro je développe et j'installe. Liste complète : menu ☰ → Fonctionnalités.";
+    return "Je sais : 💬 discuter, 📷 analyser tes photos et devoirs, 🖼️ créer des images, 🌐 créer des sites affichés directement ici, 📄 faire des PDF et 🚀 des projets complets. Liste complète : menu ☰ → Fonctionnalités.";
   return null;
 }
 
@@ -846,7 +841,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function liaApi(text,u){
   if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
-  const sys="Tu es Mentora Ex, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu discutes naturellement de tout : journée, jeux, business, histoires. Tu ne ramènes PAS tout à la création. Exemple salut ca va -> oui El hamdoulileh et toi. Tu retiens ce que l utilisateur t apprend (expressions, préférences) et tu réutilises. Si on te demande une IMAGE (photo, personnage, logo, miniature, affiche), réponds UNIQUEMENT avec ![image](https://image.pollinations.ai/prompt/DESCRIPTION_EN_ANGLAIS_URL_ENCODEE?width=1024&height=1024&nologo=true), description détaillée en anglais encodée pour URL, sans espace. Si on te demande un LIEN, donne le lien en texte, jamais en image ni en site. Si on te demande un SITE, crée un vrai site professionnel complet : une courte phrase, puis UN bloc ```html autonome (CSS et JS intégrés, boutons et animations fonctionnels), puis les étapes pour le mettre en ligne (fichier index.html, GitHub Pages ou Vercel). Jamais CodePen. Si on te demande de MODIFIER un site déjà créé dans la conversation, renvoie le bloc html complet mis à jour. Si on te demande un PROMPT, rédige un vrai prompt professionnel détaillé adapté exactement à la demande et au contexte de la conversation, directement copiable, jamais de modèle générique avec crochets. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Plus 9,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
+  const sys="Tu es Mentora Ex, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu discutes naturellement de tout : journée, jeux, business, histoires. Tu ne ramènes PAS tout à la création. Exemple salut ca va -> oui El hamdoulileh et toi. Tu retiens ce que l utilisateur t apprend (expressions, préférences) et tu réutilises. Si on te demande une IMAGE (photo, personnage, logo, miniature, affiche), réponds UNIQUEMENT avec ![image](https://image.pollinations.ai/prompt/DESCRIPTION_EN_ANGLAIS_URL_ENCODEE?width=1024&height=1024&nologo=true&model=flux&enhance=true&seed=NOMBRE_ALEATOIRE), description très détaillée en anglais (sujet, style photoréaliste ou demandé, lumière, détails), encodée pour URL, sans espace, seed = un nombre aléatoire différent à chaque image. Si on te demande un LIEN, donne le lien en texte, jamais en image ni en site. Si on te demande un SITE, crée un vrai site professionnel complet : une courte phrase, puis UN bloc ```html autonome (CSS et JS intégrés, boutons et animations fonctionnels), puis les étapes pour le mettre en ligne (fichier index.html, GitHub Pages ou Vercel). Jamais CodePen. Si on te demande de MODIFIER un site déjà créé dans la conversation, renvoie le bloc html complet mis à jour. Si on te demande un PROMPT, rédige un vrai prompt professionnel détaillé adapté exactement à la demande et au contexte de la conversation, directement copiable, jamais de modèle générique avec crochets. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Premium 9,99€/mois, Premium 29,99€/mois, Premium 49,99€/mois illimité. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
   const memKey="lia_memoire_"+(sessionEmail()||"guest");let perso="";try{perso=localStorage.getItem(memKey)||""}catch(e){}
   const msgs=[{role:"system",content:sys+(perso?"\nCe que cet utilisateur t a appris, retiens-le : "+perso:"")}];
@@ -921,7 +916,7 @@ $("formChat").addEventListener("submit", e=>{
   if(u&&!quotaExempt(u)){
     const q=loadQuota();
     if(q.count>=LIA_FREE_LIMIT){
-      setTimeout(()=>addMsg("ai","⛔ Limite gratuite atteinte : 15 messages utilisés. Reviens dans "+fmtRemain(q.resetAt-Date.now())+", ou passe à Unlimited (49,99 €/mois) pour Mentora Ex illimitée ♾️"),350);
+      setTimeout(()=>addMsg("ai","⛔ Limite gratuite atteinte : 15 messages utilisés. Reviens dans "+fmtRemain(q.resetAt-Date.now())+", ou passe à Premium (49,99 €/mois) pour Mentora Ex illimitée ♾️"),350);
       renderLiaCounter(); return;
     }
     q.count++; saveQuota(q); renderLiaCounter();
@@ -967,27 +962,29 @@ function renderAdmin(){
   $("adminStats").innerHTML=
     '<div class="stat"><span>Utilisateurs</span><b>'+users.length+'</b></div>'+
     '<div class="stat"><span>Gratuit</span><b>'+counts.gratuit+'</b></div>'+
-    '<div class="stat"><span>Plus (9,99 €)</span><b>'+counts.plus+'</b></div>'+
-    '<div class="stat"><span>Pro (29,99 €)</span><b>'+counts.pro+'</b></div>'+
-    '<div class="stat"><span>Unlimited (49,99 €)</span><b>'+counts.unlimited+'</b></div>';
+    '<div class="stat"><span>Premium (9,99 €)</span><b>'+counts.plus+'</b></div>'+
+    '<div class="stat"><span>Premium (29,99 €)</span><b>'+counts.pro+'</b></div>'+
+    '<div class="stat"><span>Premium (49,99 €)</span><b>'+counts.unlimited+'</b></div>';
   const pays=loadPayments();
   const ok=pays.filter(p=>p.status==="réussi"), wait=pays.filter(p=>p.status==="en attente"), fail=pays.filter(p=>p.status==="échoué");
   const total=ok.reduce((a,p)=>a+p.amount,0);
   $("adminMoney").innerHTML=
     '<div class="stat"><span>Total gagné</span><b>'+total.toFixed(2).replace(".",",")+' €</b></div>'+
     '<div class="stat"><span>Personnes ayant payé</span><b>'+new Set(ok.map(p=>p.email)).size+'</b></div>'+
-    '<div class="stat"><span>Abonnements Unlimited</span><b>'+counts.unlimited+'</b></div>'+
+    '<div class="stat"><span>Abonnements Premium 49,99 €</span><b>'+counts.unlimited+'</b></div>'+
     '<div class="stat"><span>Réussis / En attente / Échoués</span><b>'+ok.length+' / '+wait.length+' / '+fail.length+'</b></div>';
   $("adminPayments").innerHTML=pays.length?pays.map(p=>"<tr><td>"+new Date(p.at).toLocaleString("fr-FR")+"</td><td>"+escapeHtml(p.email)+"</td><td>"+p.amount.toFixed(2).replace(".",",")+" €</td><td>"+escapeHtml(p.method)+"</td><td>"+escapeHtml(p.status)+"</td></tr>").join("")
     :'<tr><td colspan="5" style="color:var(--mut)">Aucun paiement enregistré pour le moment.</td></tr>';
   $("adminUsers").innerHTML=users.length ? users.map((u,i)=>
     "<tr><td>"+escapeHtml(u.pseudo)+"</td><td>"+escapeHtml(u.email)+"</td>"+
-    '<td><span class="badge b-plan">'+(PLAN_NAMES[u.plan]||"Gratuit")+"</span></td>"+
+    '<td><span class="badge b-plan">'+(planLabel(u))+"</span></td>"+
     "<td>"+new Date(u.created).toLocaleDateString("fr-FR")+"</td>"+
     "<td>"+u.requests.length+"</td>"+'<td><button class="btn btn-ghost" onclick="adminResetPass('+i+')">Reset mot de passe</button></td>'+
-    '<td><select onchange="adminSetPlan('+i+',this.value)">'+
-      ["gratuit","plus","pro","unlimited"].map(p=>'<option value="'+p+'"'+(u.plan===p?" selected":"")+">"+PLAN_NAMES[p]+"</option>").join("")+
-    "</select></td></tr>").join("")
+    '<td><select id="adminPlan'+i+'">'+
+      ["gratuit","plus","pro","unlimited"].map(p=>'<option value="'+p+'"'+(effPlan(u)===p?" selected":"")+">"+PLAN_NAMES[p]+"</option>").join("")+
+    '</select> <select id="adminDur'+i+'">'+
+      Object.keys(PLAN_DURATIONS).map(d=>'<option value="'+d+'"'+((u.planDuration||"vie")===d?" selected":"")+">"+PLAN_DURATIONS[d].label+"</option>").join("")+
+    '</select> <button class="btn btn-ghost" onclick="adminSetPlan('+i+')">Donner</button></td></tr>').join("")
     : '<tr><td colspan="6" style="color:var(--mut)">Aucun compte créé sur ce navigateur pour le moment.</td></tr>';
 }
 async function adminResetPass(i){
@@ -995,13 +992,17 @@ async function adminResetPass(i){
   users[i].passHash=await sha256(temp); saveUsers(users);
   alert("Nouveau mot de passe temporaire pour "+users[i].email+" : "+temp);
 }
-function adminSetPlan(i,plan){
-  const users=loadUsers(); users[i].plan=plan; saveUsers(users); renderAdmin();
+function adminSetPlan(i){
+  const users=loadUsers(); const plan=$("adminPlan"+i).value; const dur=$("adminDur"+i).value;
+  users[i].plan=plan; users[i].planDuration=plan==="gratuit"?null:dur;
+  users[i].planUntil=(plan==="gratuit"||dur==="vie")?null:Date.now()+PLAN_DURATIONS[dur].ms;
+  saveUsers(users); renderAdmin();
+  alert("Formule donnée : "+PLAN_NAMES[plan]+(plan==="gratuit"?"":" · "+PLAN_DURATIONS[dur].label));
 }
 
 /* ---------- Langues ---------- */
 const I18N={
-fr:{navigation:"Navigation",home:"🏠 Accueil",features:"🧩 Fonctionnalités",offers:"💎 Offres",dashboard:"📊 Tableau de bord",chat:"💬 Mentora Ex",account:"Compte",profile:"👤 Mon profil",subscription:"💎 Mon abonnement",logout:"🚪 Se déconnecter",login:"Se connecter",start:"Commencer",startNow:"🚀 Commencer maintenant",seeOffers:"Découvrir les offres",capabilities:"Ce que l'IA peut faire pour toi",plansTitle:"Quatre formules",how:"Comment ça marche ?",overview:"🏠 Aperçu",newChat:"＋ Nouvelle conversation",history:"Historique",send:"Envoyer",featuresTitle:"🧩 Toutes les fonctionnalités MENTORA",featuresSub:"Ce que le bot sait faire, selon ta formule. Les fonctions payantes sont liées à ton serveur uniquement.",feature:"Fonctionnalité",demoNote:"Démo : la vraie IA connectée et l’installation automatique arrivent avec le backend (clé IA côté serveur).",heroTitle:'Discute avec <span class="grad">Mentora Ex</span>, ton IA personnelle'},
+fr:{navigation:"Navigation",home:"🏠 Accueil",features:"🧩 Fonctionnalités",offers:"💎 Offres",dashboard:"📊 Tableau de bord",chat:"💬 Mentora Ex",account:"Compte",profile:"👤 Mon profil",subscription:"💎 Mon abonnement",logout:"🚪 Se déconnecter",login:"Se connecter",start:"Commencer",startNow:"🚀 Commencer maintenant",seeOffers:"Découvrir les offres",capabilities:"Ce que l'IA peut faire pour toi",plansTitle:"Quatre formules",how:"Comment ça marche ?",overview:"🏠 Aperçu",newChat:"＋ Nouvelle conversation",history:"Historique",send:"Envoyer",featuresTitle:"🧩 Toutes les fonctionnalités MENTORA",featuresSub:"Ce que Mentora Ex sait faire, selon ta formule.",feature:"Fonctionnalité",demoNote:"Mentora Ex est branchée à Gemini. Paiements réels en attente du prestataire.",heroTitle:'Discute avec <span class="grad">Mentora Ex</span>, ton IA personnelle'},
 en:{navigation:"Navigation",home:"🏠 Home",features:"🧩 Features",offers:"💎 Plans",dashboard:"📊 Dashboard",chat:"💬 Mentora Ex",account:"Account",profile:"👤 My profile",subscription:"💎 My subscription",logout:"🚪 Log out",login:"Log in",start:"Get started",startNow:"🚀 Start now",seeOffers:"See the plans",capabilities:"What the AI can do for you",plansTitle:"Three plans, one bot",how:"How does it work?",overview:"🏠 Overview",newChat:"＋ New chat",history:"History",send:"Send",featuresTitle:"🧩 All MENTORA features",featuresSub:"What the bot can do, depending on your plan. Paid features are tied to your server only.",feature:"Feature",demoNote:"Demo: the real connected AI and automatic installation come with the backend (server-side AI key).",heroTitle:'Create a <span class="grad">powerful</span> Discord server, just by chatting with an AI'},
 es:{navigation:"Navegación",home:"🏠 Inicio",features:"🧩 Funciones",offers:"💎 Planes",dashboard:"📊 Panel",chat:"💬 Mentora Ex",account:"Cuenta",profile:"👤 Mi perfil",subscription:"💎 Mi suscripción",logout:"🚪 Cerrar sesión",login:"Iniciar sesión",start:"Empezar",startNow:"🚀 Empezar ahora",seeOffers:"Ver los planes",capabilities:"Lo que la IA puede hacer por ti",plansTitle:"Tres planes, un solo bot",how:"¿Cómo funciona?",overview:"🏠 Resumen",newChat:"＋ Nueva conversación",history:"Historial",send:"Enviar",featuresTitle:"🧩 Todas las funciones de MENTORA",featuresSub:"Lo que el bot puede hacer según tu plan. Las funciones de pago son solo para tu servidor.",feature:"Función",demoNote:"Demo: la IA real conectada y la instalación automática llegan con el backend (clave IA en el servidor).",heroTitle:'Crea un servidor de Discord <span class="grad">potente</span>, solo hablando con una IA'},
 ar:{navigation:"التنقل",home:"🏠 الرئيسية",features:"🧩 الميزات",offers:"💎 الخطط",dashboard:"📊 لوحة التحكم",chat:"💬 Mentora Ex",account:"الحساب",profile:"👤 ملفي",subscription:"💎 اشتراكي",logout:"🚪 تسجيل الخروج",login:"تسجيل الدخول",start:"ابدأ",startNow:"🚀 ابدأ الآن",seeOffers:"اكتشف الخطط",capabilities:"ما يمكن للذكاء الاصطناعي فعله لك",plansTitle:"ثلاث خطط، بوت واحد",how:"كيف يعمل؟",overview:"🏠 نظرة عامة",newChat:"＋ محادثة جديدة",history:"السجل",send:"إرسال",featuresTitle:"🧩 كل ميزات MENTORA",featuresSub:"ما يمكن للبوت فعله حسب خطتك. الميزات المدفوعة خاصة بخادمك فقط.",feature:"الميزة",demoNote:"عرض تجريبي: الذكاء الاصطناعي الحقيقي والتثبيت التلقائي يأتيان مع الخادم الخلفي.",heroTitle:'أنشئ خادم ديسكورد <span class="grad">قويًا</span>، فقط بالتحدث مع ذكاء اصطناعي'}
@@ -1018,11 +1019,10 @@ function applyLang(){
  renderFeatures();
 }
 const FEATURE_ROWS=[
-["Bot Discord + commandes de base",1,1,1],["Invitation du bot sur ton serveur",1,1,1],["Réponses aux questions simples",1,1,1],
-["Bienvenue + règlement avec bouton",0,1,1],["Modération auto (anti-spam, anti-liens, logs)",0,1,1],["Tickets / centre d'aide",0,1,1],
-["Niveaux XP + classements + rôles récompense",0,1,1],["Jeux Discord (échecs, mini-jeux)",0,1,1],["Économie (monnaie, boutique)",0,1,1],
-["Commandes personnalisées créées par l'IA",0,1,1],["Personnalisation du bot (nom, avatar, préfixe)",0,1,1],
-["IA avancée + rapide, fonctions très complexes",0,0,1],["Priorité de traitement",0,0,1],["Salon Discord privé Pro",0,0,1],["Accès anticipé aux nouveautés",0,0,1]
+["Discussion Mentora Ex",1,1,1,1],["15 messages / 24 h",1,0,0,0],["Plus de messages",0,1,1,1],
+["Photos et devoirs",1,1,1,1],["Images générées dans le chat",1,1,1,1],["Sites affichés dans le chat + code",1,1,1,1],
+["PDF et documents",0,1,1,1],["Projets complexes en priorité",0,0,1,1],
+["Messages illimités, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création avancée sites/applis/projets",0,0,0,1]
 ];
 function renderFeatures(){const el=$("featureRows");if(!el)return;el.innerHTML=FEATURE_ROWS.map(r=>"<tr><td>"+escapeHtml(r[0])+"</td>"+r.slice(1).map(v=>"<td>"+(v?"✅":"❌")+"</td>").join("")+"</tr>").join("")}
 
