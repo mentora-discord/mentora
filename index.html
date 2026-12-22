@@ -130,6 +130,42 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mut);font-siz
  .side button{width:auto}
  .msg{max-width:94%}
 }
+
+/* Chat IA style ChatGPT (clair) */
+#panel-chat{color:#0d0d0d}
+.gpt{background:#fff;border:1px solid #e5e5e5;border-radius:24px;overflow:hidden;max-width:860px;margin:0 auto;box-shadow:0 8px 40px rgba(0,0,0,.25)}
+.gpt-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #f0f0f0;position:relative;background:#fff}
+.gpt-top .gpt-title{font-weight:700;color:#0d0d0d}
+.gpt-ico{background:#fff;border:1px solid #e5e5e5;color:#0d0d0d;width:42px;height:42px;border-radius:50%;font-size:1.05rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.gpt-ico:hover{background:#f7f7f7}
+.gpt-right{display:flex;gap:8px}
+.gpt-menu{position:absolute;top:60px;right:16px;background:#fff;border:1px solid #e5e5e5;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;display:none;z-index:5;min-width:210px}
+.gpt-menu.open{display:block}
+.gpt-menu button{display:block;width:100%;text-align:left;background:none;border:none;color:#0d0d0d;padding:10px 12px;border-radius:9px;font-weight:600;cursor:pointer}
+.gpt-menu button:hover{background:#f4f4f4}
+.gpt .chat-log{max-height:62dvh;min-height:420px;overflow-y:auto;padding:24px 22px 8px;margin:0;gap:20px;background:#fff}
+.gpt .msg{max-width:88%;font-size:1rem;line-height:1.65;white-space:pre-wrap}
+.gpt .msg.ai{align-self:flex-start;background:none;border:none;color:#0d0d0d;padding:0;border-radius:0;max-width:100%}
+.gpt .msg.me{align-self:flex-end;background:#e9eefc;color:#1a2b6d;padding:10px 18px;border-radius:22px}
+.gpt-actions{display:flex;gap:4px;margin-top:6px}
+.gpt-actions button{background:none;border:none;color:#8e8ea0;cursor:pointer;font-size:.95rem;padding:5px 7px;border-radius:8px}
+.gpt-actions button:hover{background:#f4f4f4;color:#0d0d0d}
+.gpt-form{display:flex;align-items:center;gap:6px;margin:10px 14px 16px;border:1px solid #e0e0e0;border-radius:999px;padding:6px 8px 6px 12px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.gpt-form input{flex:1;border:none;background:none;color:#0d0d0d;font-size:1rem;padding:10px 4px;min-width:0}
+.gpt-form input:focus{outline:none}
+.gpt-form input::placeholder{color:#8e8ea0}
+.gpt-plus,.gpt-mic{background:none;border:none;color:#0d0d0d;font-size:1.25rem;cursor:pointer;padding:6px;border-radius:50%}
+.gpt-send{background:#2563eb;color:#fff;border:none;width:42px;height:42px;min-width:42px;border-radius:50%;font-size:1.15rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.gpt-send:hover{background:#1d4ed8}
+.gpt-note{text-align:center;color:#8e8ea0;font-size:.78rem;padding:0 16px 14px;background:#fff}
+.chat-drawer{position:fixed;top:0;left:0;height:100dvh;width:min(320px,86vw);z-index:120;background:#f9f9f9;color:#0d0d0d;padding:20px 14px;transform:translateX(-105%);transition:.25s;box-shadow:20px 0 60px rgba(0,0,0,.25);overflow:auto}
+[dir=rtl] .chat-drawer{left:auto;right:0;transform:translateX(105%)}
+.chat-drawer.open{transform:none}
+.chat-drawer h3{color:#0d0d0d;margin:16px 8px 8px}
+.chat-drawer button.hist{display:block;width:100%;text-align:left;background:none;border:none;color:#0d0d0d;padding:11px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.chat-drawer button.hist.on,.chat-drawer button.hist:hover{background:#ececec}
+.chat-scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:119;display:none}
+.chat-scrim.open{display:block}
 </style>
 </head>
 <body>
@@ -370,21 +406,33 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mut);font-siz
    </div>
 
    <div class="panel" id="panel-chat">
-    <h2 style="text-align:left">Chat IA <span class="badge b-demo">DÉMO</span></h2>
-    <p class="sub" style="text-align:left;margin:0 0 20px">Demande une fonctionnalité en français. En Gratuit, l'IA répond aux questions mais refuse de créer des systèmes payants.</p>
-    <div class="chat-layout">
-     <aside class="chat-history">
-      <button class="btn btn-primary" style="width:100%;margin-bottom:14px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
-      <h3 style="margin-bottom:8px" data-i18n="history">Historique</h3>
-      <div id="chatHistory"></div>
-     </aside>
-     <div class="chat-box">
-      <div class="chat-log" id="chatLog"></div>
-      <form class="chat-form" id="formChat">
-       <input id="chatInput" placeholder="Ex : Ajoute un système de niveaux XP" autocomplete="off">
-       <button class="btn btn-primary" type="submit" data-i18n="send">Envoyer</button>
-      </form>
+    <div class="chat-scrim" id="chatScrim" onclick="toggleHistory(false)"></div>
+    <aside class="chat-drawer" id="chatDrawer">
+     <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
+     <h3 data-i18n="history">Historique</h3>
+     <div id="chatHistory"></div>
+    </aside>
+    <div class="gpt">
+     <div class="gpt-top">
+      <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
+      <span class="gpt-title">MENTORA <span class="badge b-demo">DÉMO</span></span>
+      <span class="gpt-right">
+       <button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation">✏️</button>
+       <button class="gpt-ico" onclick="document.getElementById('gptMenu').classList.toggle('open')" aria-label="Plus">⋯</button>
+      </span>
+      <div class="gpt-menu" id="gptMenu">
+       <button onclick="newChat();document.getElementById('gptMenu').classList.remove('open')">✏️ Nouvelle conversation</button>
+       <button onclick="toggleHistory(true);document.getElementById('gptMenu').classList.remove('open')">🕘 Historique</button>
+      </div>
      </div>
+     <div class="chat-log" id="chatLog"></div>
+     <form class="gpt-form" id="formChat">
+      <button class="gpt-plus" type="button" aria-label="Ajouter">＋</button>
+      <input id="chatInput" placeholder="Demander à MENTORA" autocomplete="off">
+      <button class="gpt-mic" type="button" aria-label="Micro">🎤</button>
+      <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
+     </form>
+     <p class="gpt-note">MENTORA peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
    </div>
 
@@ -632,16 +680,30 @@ function renderHistory(){
   const el=$("chatHistory");if(!el)return;
   el.innerHTML=loadChats().map(c=>'<button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="openConversation('+c.id+')">💬 '+escapeHtml(c.title)+'</button>').join("")||'<p style="color:var(--mut)">Aucune conversation</p>';
 }
+function toggleHistory(open){
+  $("chatDrawer").classList.toggle("open",open);
+  $("chatScrim").classList.toggle("open",open);
+}
 function renderChatLog(){
   const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";
-  if(c)c.messages.forEach(m=>{const d=document.createElement("div");d.className="msg "+m.who;d.textContent=m.text;log.appendChild(d)});
+  if(c)c.messages.forEach(m=>{
+    const d=document.createElement("div");d.className="msg "+m.who;d.textContent=m.text;log.appendChild(d);
+    if(m.who==="ai"){
+      const a=document.createElement("div");a.className="gpt-actions";
+      const cp=document.createElement("button");cp.textContent="⧉";cp.title="Copier";
+      cp.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(m.text);cp.textContent="✓";setTimeout(()=>cp.textContent="⧉",1200)};
+      const lk=document.createElement("button");lk.textContent="👍";lk.onclick=()=>lk.textContent="✅";
+      const dl=document.createElement("button");dl.textContent="👎";dl.onclick=()=>dl.textContent="✅";
+      a.append(cp,lk,dl);log.appendChild(a);
+    }
+  });
   log.scrollTop=log.scrollHeight;
 }
-function openConversation(id){currentChatId=id;renderHistory();renderChatLog()}
+function openConversation(id){currentChatId=id;renderHistory();renderChatLog();toggleHistory(false)}
 function newChat(){
   let chats=loadChats();
   const c={id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation 🤖 Qu'est-ce que je crée pour ton serveur ? (démo)"}]};
-  chats.unshift(c);saveChats(chats);currentChatId=c.id;renderHistory();renderChatLog();
+  chats.unshift(c);saveChats(chats);currentChatId=c.id;renderHistory();renderChatLog();toggleHistory(false);
 }
 function addMsg(who,text){
   let chats=loadChats();let c=chats.find(x=>x.id===currentChatId);
