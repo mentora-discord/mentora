@@ -908,10 +908,12 @@ function startTyping(){let n=0;clearInterval(typingTimer);typingTimer=setInterva
   if(c&&c.messages.length&&/^Mentora Ex écrit/.test(c.messages[c.messages.length-1].text)){
     c.messages[c.messages.length-1].text="Mentora Ex écrit"+".".repeat(n);saveChats(chats);renderChatLog();}
   else clearInterval(typingTimer);},450);}
-function replaceLastAi(t){clearInterval(typingTimer);
-  const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
-  if(c&&c.messages.length&&c.messages[c.messages.length-1].who==="ai")c.messages[c.messages.length-1].text=t;
-  saveChats(chats); renderChatLog();
+function replaceLastAi(t){clearInterval(typingTimer);let i=0;const words=String(t).split(/(\s+)/);
+  const iv=setInterval(()=>{i+=3;const part=words.slice(0,i).join("");
+    const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
+    if(c&&c.messages.length&&c.messages[c.messages.length-1].who==="ai")c.messages[c.messages.length-1].text=part;
+    saveChats(chats); renderChatLog();
+    if(i>=words.length)clearInterval(iv);},30);
 }
 function renderDashStats(u){
   $("statFeatures").textContent=u.features.length;
