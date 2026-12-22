@@ -174,6 +174,17 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
 .chat-drawer{display:flex;flex-direction:column}
 .chat-drawer .exit-lia{margin-top:auto;width:100%;padding:13px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;color:#d92d20;font-weight:700;cursor:pointer}
 .chat-drawer .exit-lia:hover{background:#fff1f0}
+body.lia-mode{overflow:hidden}
+body.lia-mode .gpt-top{flex:0 0 auto}
+body.lia-mode .gpt-note{flex:0 0 auto}
+.gpt .chat-log{box-sizing:border-box}
+.gpt .msg iframe.site-preview{width:100%;height:min(70dvh,640px);border:1px solid #e5e5e5;border-radius:16px;background:#fff;display:block}
+.gpt .msg img.gen-img{max-width:100%;height:auto;border-radius:16px;display:block}
+.gpt details.site-code{margin-top:12px;border:1px solid #e5e5e5;border-radius:14px;padding:10px 14px;background:#fafafa}
+.gpt details.site-code summary{cursor:pointer;font-weight:700}
+.gpt details.site-code pre{background:#0d1117;color:#e6edf3;padding:14px;border-radius:12px;overflow:auto;font-size:.82rem;white-space:pre}
+.gpt .hosting-steps{margin-top:12px;background:#f4f7ff;border:1px solid #dbe4ff;border-radius:14px;padding:12px 16px}
+.gpt .hosting-steps ol{margin:8px 0 0 18px;padding:0}
 </style>
 </head>
 <body>
@@ -567,7 +578,7 @@ function showView(name){
   window.scrollTo({top:0});
   if(name==="admin") renderAdmin();
   if(name==="dashboard") renderDash();
-  
+  syncLiaMode();
 }
 function openDash(){ if(currentUser()) showView("dashboard"); else showView("login") }
 function showPanel(btn){
@@ -575,7 +586,7 @@ function showPanel(btn){
   btn.classList.add("on");
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));
   $(btn.dataset.panel).classList.add("on");
-  
+  syncLiaMode();
 }
 function choosePlan(plan){
   wantedPlan = plan;
@@ -755,7 +766,28 @@ function toggleHistory(open){
 function renderChatLog(){ renderLiaCounter();
   const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";
   if(c)c.messages.forEach(m=>{
-    const d=document.createElement("div");d.className="msg "+m.who;if(m.who==="ai"){const hm=m.text.match(/```html([\s\S]*?)```/);if(hm){const f=document.createElement("iframe");f.style.cssText="width:100%;height:500px;border:1px solid #ddd;border-radius:16px;background:#fff";f.srcdoc=hm[1];d.appendChild(f)}else d.innerHTML=escapeHtml(m.text).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#{1,3} (.+)$/gm,"<b>$1</b>").replace(/!\[image\]\((https:[^)]+)\)/g,'<img src="$1" style="max-width:100%;border-radius:16px">').replace(/\n/g,"<br>")}else d.textContent=m.text;log.appendChild(d);
+    const d=document.createElement("div");d.className="msg "+m.who;
+    if(m.who==="ai"){
+      const fmt=t=>escapeHtml(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#{1,3} (.+)$/gm,"<b>$1</b>").replace(/!\[[^\]]*\]\((https:[^)\s]+)\)/g,'<img class="gen-img" loading="lazy" alt="Image générée par Mentora Ex" src="$1">').replace(/\n/g,"<br>");
+      const hm=m.text.match(/```html([\s\S]*?)```/);
+      if(hm){
+        const before=m.text.slice(0,hm.index).trim(), after=m.text.slice(hm.index+hm[0].length).trim();
+        if(before){const p=document.createElement("div");p.innerHTML=fmt(before);d.appendChild(p)}
+        const f=document.createElement("iframe");f.className="site-preview";f.title="Aperçu du site créé";f.setAttribute("sandbox","allow-scripts allow-modals allow-forms");f.srcdoc=hm[1].trim();d.appendChild(f);
+        const det=document.createElement("details");det.className="site-code";
+        const sum=document.createElement("summary");sum.textContent="Voir le code du site";det.appendChild(sum);
+        const pre=document.createElement("pre");pre.textContent=hm[1].trim();det.appendChild(pre);d.appendChild(det);
+        const steps=document.createElement("div");steps.className="hosting-steps";
+        steps.innerHTML="<b>Mettre ton site en ligne :</b><ol><li>Copie le code ci-dessus dans un fichier nommé <b>index.html</b>.</li><li>Crée un dépôt sur GitHub, envoie le fichier, puis Paramètres → Pages → branche main : ton site est en ligne.</li><li>Ou dépose le fichier sur Vercel (Add New → Project) pour obtenir ton lien.</li></ol>";
+        d.appendChild(steps);
+        if(after){const p=document.createElement("div");p.innerHTML=fmt(after);d.appendChild(p)}
+      }else if(m.text.includes("```html")){
+        d.textContent="Création de ton site…";
+      }else{
+        d.innerHTML=fmt(m.text);
+      }
+    }else d.textContent=m.text;
+    log.appendChild(d);
     if(m.who==="ai"){
       const a=document.createElement("div");a.className="gpt-actions";
       const cp=document.createElement("button");cp.textContent="⧉";cp.title="Copier";
@@ -814,7 +846,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function liaApi(text,u){
   if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
-  const sys="Tu es Mentora Ex, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu discutes naturellement de tout : journée, jeux, business, histoires. Tu ne ramènes PAS tout à la création. Exemple salut ca va -> oui El hamdoulileh et toi. Tu retiens ce que l utilisateur t apprend (expressions, préférences) et tu réutilises. Si on te demande une IMAGE, réponds UNIQUEMENT avec ![image](https://image.pollinations.ai/prompt/ DESCRIPTION_EN_ANGLAIS_URL_ENCODEE). Si on te demande un LIEN, donne le lien en texte, jamais en image ni en site. Si on te demande un SITE, réponds UNIQUEMENT avec un bloc ```html complet fonctionnel, aucun texte autour, jamais CodePen ni copie. Si on te demande un PROMPT, rédige un vrai prompt professionnel détaillé adapté exactement à la demande et au contexte de la conversation, directement copiable, jamais de modèle générique avec crochets. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Plus 9,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
+  const sys="Tu es Mentora Ex, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu discutes naturellement de tout : journée, jeux, business, histoires. Tu ne ramènes PAS tout à la création. Exemple salut ca va -> oui El hamdoulileh et toi. Tu retiens ce que l utilisateur t apprend (expressions, préférences) et tu réutilises. Si on te demande une IMAGE (photo, personnage, logo, miniature, affiche), réponds UNIQUEMENT avec ![image](https://image.pollinations.ai/prompt/DESCRIPTION_EN_ANGLAIS_URL_ENCODEE?width=1024&height=1024&nologo=true), description détaillée en anglais encodée pour URL, sans espace. Si on te demande un LIEN, donne le lien en texte, jamais en image ni en site. Si on te demande un SITE, crée un vrai site professionnel complet : une courte phrase, puis UN bloc ```html autonome (CSS et JS intégrés, boutons et animations fonctionnels), puis les étapes pour le mettre en ligne (fichier index.html, GitHub Pages ou Vercel). Jamais CodePen. Si on te demande de MODIFIER un site déjà créé dans la conversation, renvoie le bloc html complet mis à jour. Si on te demande un PROMPT, rédige un vrai prompt professionnel détaillé adapté exactement à la demande et au contexte de la conversation, directement copiable, jamais de modèle générique avec crochets. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Plus 9,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
   const memKey="lia_memoire_"+(sessionEmail()||"guest");let perso="";try{perso=localStorage.getItem(memKey)||""}catch(e){}
   const msgs=[{role:"system",content:sys+(perso?"\nCe que cet utilisateur t a appris, retiens-le : "+perso:"")}];
