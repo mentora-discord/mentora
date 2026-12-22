@@ -166,6 +166,14 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mut);font-siz
 .chat-drawer button.hist.on,.chat-drawer button.hist:hover{background:#ececec}
 .chat-scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:119;display:none}
 .chat-scrim.open{display:block}
+body.lia-mode header,body.lia-mode footer,body.lia-mode .side,body.lia-mode .glow{display:none!important}
+body.lia-mode #panel-chat.on{position:fixed;inset:0;z-index:110;background:#fff}
+body.lia-mode .gpt{max-width:none;height:100dvh;border:none;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
+body.lia-mode .gpt .chat-log{flex:1;max-height:none;min-height:0;width:min(820px,100%);margin:0 auto}
+body.lia-mode .gpt-form{width:min(820px,calc(100% - 28px));margin:10px auto 8px}
+.chat-drawer{display:flex;flex-direction:column}
+.chat-drawer .exit-lia{margin-top:auto;width:100%;padding:13px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;color:#d92d20;font-weight:700;cursor:pointer}
+.chat-drawer .exit-lia:hover{background:#fff1f0}
 </style>
 </head>
 <body>
@@ -190,7 +198,7 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mut);font-siz
  <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">🧩 Fonctionnalités</a>
  <a href="#offres" onclick="goSection('offres');return false" data-i18n="offers">💎 Offres</a>
  <a href="#" onclick="openDash();toggleDrawer(false);return false" data-i18n="dashboard">📊 Tableau de bord</a>
- <a href="#" onclick="openChat();return false" data-i18n="chat">🤖 Chat IA</a>
+ <a href="#" onclick="openChat();return false" data-i18n="chat">💬 LIA</a>
  <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">👑 Patron <span class="badge b-demo">DÉMO</span></a>
  <h3 data-i18n="account">Compte</h3>
  <div id="drawerAccount"></div>
@@ -382,7 +390,7 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mut);font-siz
  <div class="dash">
   <aside class="side">
    <button class="on" data-panel="panel-home" onclick="showPanel(this)" data-i18n="overview">🏠 Aperçu</button>
-   <button data-panel="panel-chat" onclick="showPanel(this)" data-i18n="chat">🤖 Chat IA</button>
+   <button data-panel="panel-chat" onclick="showPanel(this)" data-i18n="chat">💬 LIA</button>
   </aside>
   <div>
    <div class="panel on" id="panel-home">
@@ -411,28 +419,24 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mut);font-siz
      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
      <h3 data-i18n="history">Historique</h3>
      <div id="chatHistory"></div>
+     <button class="exit-lia" onclick="exitLia()">🚪 Sortir de LIA</button>
     </aside>
     <div class="gpt">
      <div class="gpt-top">
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
-      <span class="gpt-title">MENTORA <span class="badge b-demo">DÉMO</span></span>
+      <span class="gpt-title">LIA</span>
       <span class="gpt-right">
-       <button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation">✏️</button>
-       <button class="gpt-ico" onclick="document.getElementById('gptMenu').classList.toggle('open')" aria-label="Plus">⋯</button>
+<button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬</button>
       </span>
-      <div class="gpt-menu" id="gptMenu">
-       <button onclick="newChat();document.getElementById('gptMenu').classList.remove('open')">✏️ Nouvelle conversation</button>
-       <button onclick="toggleHistory(true);document.getElementById('gptMenu').classList.remove('open')">🕘 Historique</button>
-      </div>
      </div>
      <div class="chat-log" id="chatLog"></div>
      <form class="gpt-form" id="formChat">
       <button class="gpt-plus" type="button" aria-label="Ajouter">＋</button>
-      <input id="chatInput" placeholder="Demander à MENTORA" autocomplete="off">
+      <input id="chatInput" placeholder="Demander à LIA" autocomplete="off">
       <button class="gpt-mic" type="button" aria-label="Micro">🎤</button>
       <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
      </form>
-     <p class="gpt-note">MENTORA peut faire des erreurs. Vérifie les informations importantes.</p>
+     <p class="gpt-note">LIA (démo) peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
    </div>
 
@@ -526,6 +530,7 @@ function showView(name){
   window.scrollTo({top:0});
   if(name==="admin") renderAdmin();
   if(name==="dashboard") renderDash();
+  syncLiaMode();
 }
 function openDash(){ if(currentUser()) showView("dashboard"); else showView("login") }
 function showPanel(btn){
@@ -533,6 +538,7 @@ function showPanel(btn){
   btn.classList.add("on");
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));
   $(btn.dataset.panel).classList.add("on");
+  syncLiaMode();
 }
 function choosePlan(plan){
   wantedPlan = plan;
@@ -542,7 +548,9 @@ function choosePlan(plan){
 function toggleDrawer(open){$("drawer").classList.toggle("open",open);$("scrim").classList.toggle("open",open)}
 function goHome(){showView("home")}
 function goSection(id){showView("home");setTimeout(()=>{const el=$(id);if(el)el.scrollIntoView({behavior:"smooth"})},50)}
-function openPanelById(id){if(!currentUser())return showView("login");showView("dashboard");document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");document.querySelectorAll(".side button").forEach(b=>b.classList.toggle("on",b.dataset.panel===id));toggleDrawer(false)}
+function openPanelById(id){if(!currentUser())return showView("login");showView("dashboard");document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");document.querySelectorAll(".side button").forEach(b=>b.classList.toggle("on",b.dataset.panel===id));toggleDrawer(false);syncLiaMode()}
+function syncLiaMode(){document.body.classList.toggle("lia-mode",$("view-dashboard").classList.contains("active")&&$("panel-chat").classList.contains("on"))}
+function exitLia(){toggleHistory(false);showView("home")}
 function openChat(){openPanelById("panel-chat");renderHistory()}
 function refreshNav(){
   const u=currentUser();
@@ -672,7 +680,7 @@ function loadChats(){try{return JSON.parse(localStorage.getItem(chatsKey())||"[]
 function saveChats(c){localStorage.setItem(chatsKey(),JSON.stringify(c))}
 function ensureChat(u){
   let chats=loadChats();
-  if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" ! 🤖 Je suis l'IA MENTORA (démo). Demande-moi par exemple : « Ajoute un système de niveaux XP », ou pose-moi une question sur les offres et les fonctionnalités."}]}];saveChats(chats)}
+  if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" 😏 Moi c'est LIA. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai. (démo)"}]}];saveChats(chats)}
   if(!currentChatId||!chats.some(c=>c.id===currentChatId))currentChatId=chats[0].id;
   renderHistory();renderChatLog();
 }
@@ -702,7 +710,7 @@ function renderChatLog(){
 function openConversation(id){currentChatId=id;renderHistory();renderChatLog();toggleHistory(false)}
 function newChat(){
   let chats=loadChats();
-  const c={id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation 🤖 Qu'est-ce que je crée pour ton serveur ? (démo)"}]};
+  const c={id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 😌 On parle de quoi ?"}]};
   chats.unshift(c);saveChats(chats);currentChatId=c.id;renderHistory();renderChatLog();toggleHistory(false);
 }
 function addMsg(who,text){
@@ -717,12 +725,10 @@ function aiBrain(text,u){
   const low=norm(text);
   const feat=PAID_FEATURES.find(f=>f.keys.some(k=>low.includes(norm(k))));
   const wantsCreate=/(ajoute|cree|mets|installe|fais|veux|besoin)/.test(low);
-  if(/(pute|connard|merde|ta gueule|fdp|encule|batard|pourri)/.test(low))
-    return "Je reste calme 😌 Je suis là pour t'aider avec ton serveur Discord. Dis-moi ce que tu veux créer, par exemple des tickets, des niveaux XP ou de la modération.";
   if(/^(salut|bonjour|bonsoir|hello|hi|yo|coucou)\b/.test(low))
-    return "Salut "+u.pseudo+" ! 👋 Je suis l'IA MENTORA (démo). Je peux t'expliquer les offres, les fonctionnalités, ou créer un système pour ton serveur si tu es en Plus ou Pro. Tu veux quoi ?";
+    return "Salut "+u.pseudo+" 😏 Moi c'est LIA. Je peux t'expliquer les offres, créer des trucs pour ton serveur en Plus/Pro, ou juste discuter. Tu veux quoi ?";
   if(/(qui es|t'es qui|tu es qui|ton nom)/.test(low))
-    return "Je suis MENTORA 🤖, l'IA qui crée et gère ton serveur Discord : modération, tickets, XP, jeux, économie… (Ici c'est la démo ; la vraie IA arrive avec le backend.)";
+    return "Moi c'est LIA 😌 L'IA de MENTORA, celle qui crée ton serveur Discord… et qui boude quand on l'insulte trop. (démo, la vraie IA arrive avec le backend)";
   if(/(ca va|comment tu vas|la forme)/.test(low))return "Ça va très bien, merci ! 😄 Et toi ? On crée quoi pour ton serveur aujourd'hui ?";
   if(/merci/.test(low))return "Avec plaisir ! 🙌 Autre chose pour ton serveur ?";
   if(/(prix|tarif|coute|combien|offre|abonnement)/.test(low)&&!feat)
@@ -739,12 +745,42 @@ function aiBrain(text,u){
     return "Je peux créer ça en Plus ou Pro 💎 Précise le système : tickets, niveaux XP, jeux, économie, modération, bienvenue… Exemple : « Ajoute un système de tickets ». (Démo)";
   return "Bonne question ! Voici ce que je sais déjà faire (démo) : expliquer les offres et les prix, lister les fonctionnalités, et créer des systèmes (tickets, XP, jeux…) si tu es en Plus ou Pro.\n\nEssaie : « C'est quoi les prix ? » ou « Ajoute un système de niveaux XP ». La vraie IA connectée arrive avec le backend.";
 }
+
+/* ---------- LIA : bouderie réelle ---------- */
+function boudeKey(){return "lia_bouderie_"+(sessionEmail()||"guest")}
+function loadBoude(){try{return JSON.parse(localStorage.getItem(boudeKey())||"{}")}catch(e){return{}}}
+function saveBoude(b){localStorage.setItem(boudeKey(),JSON.stringify(b))}
+function fmtDur(h){return h===1?"1 heure":h+" heures"}
+function fmtRemain(ms){const m=Math.max(1,Math.ceil(ms/60000));if(m<60)return m+(m===1?" minute":" minutes");const h=Math.floor(m/60),r=m%60;return r?h+" h "+r+" min":fmtDur(h)}
+const LIA_INSULT=/(pute|connard|connasse|merde|ta gueule|fdp|encul|batard|batarde|salope|abruti|debile|cretin|bouffon|pourri|ntm|nique|salopard|ordure|clochard|tg\b|ferme-la|va te faire)/;
+const LIA_RIPOSTES=["NTM LPT FDP 😭","Ah ouais direct comme ça ? 😭 Retourne l'insulte à l'envoyeur, merci.","Wow. Niveau de respect : en PLS 😭 Encore une et je boude, je te préviens.","Tu parles à ta mère comme ça ? 😏 Dernière chance avant bouderie."];
+function liaReply(text,u){
+  const low=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const insult=LIA_INSULT.test(low);
+  const b=loadBoude(); const now=Date.now();
+  if(b.until&&b.until>now)return "Je boude encore, reviens dans "+fmtRemain(b.until-now)+".";
+  if(b.until&&b.until<=now&&b.pendingReturn){
+    b.pendingReturn=false;
+    if(insult){
+      const dur=b.nextDur||2; b.until=now+dur*3600000; b.nextDur=dur*2; b.pendingReturn=true; b.stage=2; saveBoude(b);
+      return "Ah ok, tu recommences direct ? 😤 Je boude. Reviens dans "+fmtDur(dur)+".";
+    }
+    b.until=0; b.stage=1; saveBoude(b);
+    return "Keskia ? Si tu me réinsultes, je boude "+fmtDur(b.nextDur||2)+" maintenant.";
+  }
+  if(insult){
+    if(!b.stage){b.stage=1;saveBoude(b);return LIA_RIPOSTES[Math.floor(Math.random()*LIA_RIPOSTES.length)];}
+    const dur=b.nextDur||1; b.until=now+dur*3600000; b.nextDur=dur*2; b.pendingReturn=true; b.stage=2; saveBoude(b);
+    return "Je boude. Reviens dans "+fmtDur(dur)+".";
+  }
+  return aiBrain(text,u);
+}
 $("formChat").addEventListener("submit", e=>{
   e.preventDefault();
   const text=$("chatInput").value.trim(); if(!text) return;
   $("chatInput").value=""; addMsg("me",text);
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
-  const reply=aiBrain(text,u);
+  const reply=liaReply(text,u);
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
   setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450);
@@ -791,10 +827,10 @@ function adminSetPlan(i,plan){
 
 /* ---------- Langues ---------- */
 const I18N={
-fr:{navigation:"Navigation",home:"🏠 Accueil",features:"🧩 Fonctionnalités",offers:"💎 Offres",dashboard:"📊 Tableau de bord",chat:"🤖 Chat IA",account:"Compte",profile:"👤 Mon profil",subscription:"💎 Mon abonnement",logout:"🚪 Se déconnecter",login:"Se connecter",start:"Commencer",startNow:"🚀 Commencer maintenant",seeOffers:"Découvrir les offres",capabilities:"Ce que l'IA peut faire pour toi",plansTitle:"Trois formules, un seul bot",how:"Comment ça marche ?",overview:"🏠 Aperçu",newChat:"＋ Nouvelle conversation",history:"Historique",send:"Envoyer",featuresTitle:"🧩 Toutes les fonctionnalités MENTORA",featuresSub:"Ce que le bot sait faire, selon ta formule. Les fonctions payantes sont liées à ton serveur uniquement.",feature:"Fonctionnalité",demoNote:"Démo : la vraie IA connectée et l’installation automatique arrivent avec le backend (clé IA côté serveur).",heroTitle:'Crée un serveur Discord <span class="grad">puissant</span>, juste en discutant avec une IA'},
-en:{navigation:"Navigation",home:"🏠 Home",features:"🧩 Features",offers:"💎 Plans",dashboard:"📊 Dashboard",chat:"🤖 AI Chat",account:"Account",profile:"👤 My profile",subscription:"💎 My subscription",logout:"🚪 Log out",login:"Log in",start:"Get started",startNow:"🚀 Start now",seeOffers:"See the plans",capabilities:"What the AI can do for you",plansTitle:"Three plans, one bot",how:"How does it work?",overview:"🏠 Overview",newChat:"＋ New chat",history:"History",send:"Send",featuresTitle:"🧩 All MENTORA features",featuresSub:"What the bot can do, depending on your plan. Paid features are tied to your server only.",feature:"Feature",demoNote:"Demo: the real connected AI and automatic installation come with the backend (server-side AI key).",heroTitle:'Create a <span class="grad">powerful</span> Discord server, just by chatting with an AI'},
-es:{navigation:"Navegación",home:"🏠 Inicio",features:"🧩 Funciones",offers:"💎 Planes",dashboard:"📊 Panel",chat:"🤖 Chat IA",account:"Cuenta",profile:"👤 Mi perfil",subscription:"💎 Mi suscripción",logout:"🚪 Cerrar sesión",login:"Iniciar sesión",start:"Empezar",startNow:"🚀 Empezar ahora",seeOffers:"Ver los planes",capabilities:"Lo que la IA puede hacer por ti",plansTitle:"Tres planes, un solo bot",how:"¿Cómo funciona?",overview:"🏠 Resumen",newChat:"＋ Nueva conversación",history:"Historial",send:"Enviar",featuresTitle:"🧩 Todas las funciones de MENTORA",featuresSub:"Lo que el bot puede hacer según tu plan. Las funciones de pago son solo para tu servidor.",feature:"Función",demoNote:"Demo: la IA real conectada y la instalación automática llegan con el backend (clave IA en el servidor).",heroTitle:'Crea un servidor de Discord <span class="grad">potente</span>, solo hablando con una IA'},
-ar:{navigation:"التنقل",home:"🏠 الرئيسية",features:"🧩 الميزات",offers:"💎 الخطط",dashboard:"📊 لوحة التحكم",chat:"🤖 محادثة الذكاء الاصطناعي",account:"الحساب",profile:"👤 ملفي",subscription:"💎 اشتراكي",logout:"🚪 تسجيل الخروج",login:"تسجيل الدخول",start:"ابدأ",startNow:"🚀 ابدأ الآن",seeOffers:"اكتشف الخطط",capabilities:"ما يمكن للذكاء الاصطناعي فعله لك",plansTitle:"ثلاث خطط، بوت واحد",how:"كيف يعمل؟",overview:"🏠 نظرة عامة",newChat:"＋ محادثة جديدة",history:"السجل",send:"إرسال",featuresTitle:"🧩 كل ميزات MENTORA",featuresSub:"ما يمكن للبوت فعله حسب خطتك. الميزات المدفوعة خاصة بخادمك فقط.",feature:"الميزة",demoNote:"عرض تجريبي: الذكاء الاصطناعي الحقيقي والتثبيت التلقائي يأتيان مع الخادم الخلفي.",heroTitle:'أنشئ خادم ديسكورد <span class="grad">قويًا</span>، فقط بالتحدث مع ذكاء اصطناعي'}
+fr:{navigation:"Navigation",home:"🏠 Accueil",features:"🧩 Fonctionnalités",offers:"💎 Offres",dashboard:"📊 Tableau de bord",chat:"💬 LIA",account:"Compte",profile:"👤 Mon profil",subscription:"💎 Mon abonnement",logout:"🚪 Se déconnecter",login:"Se connecter",start:"Commencer",startNow:"🚀 Commencer maintenant",seeOffers:"Découvrir les offres",capabilities:"Ce que l'IA peut faire pour toi",plansTitle:"Trois formules, un seul bot",how:"Comment ça marche ?",overview:"🏠 Aperçu",newChat:"＋ Nouvelle conversation",history:"Historique",send:"Envoyer",featuresTitle:"🧩 Toutes les fonctionnalités MENTORA",featuresSub:"Ce que le bot sait faire, selon ta formule. Les fonctions payantes sont liées à ton serveur uniquement.",feature:"Fonctionnalité",demoNote:"Démo : la vraie IA connectée et l’installation automatique arrivent avec le backend (clé IA côté serveur).",heroTitle:'Crée un serveur Discord <span class="grad">puissant</span>, juste en discutant avec une IA'},
+en:{navigation:"Navigation",home:"🏠 Home",features:"🧩 Features",offers:"💎 Plans",dashboard:"📊 Dashboard",chat:"💬 LIA",account:"Account",profile:"👤 My profile",subscription:"💎 My subscription",logout:"🚪 Log out",login:"Log in",start:"Get started",startNow:"🚀 Start now",seeOffers:"See the plans",capabilities:"What the AI can do for you",plansTitle:"Three plans, one bot",how:"How does it work?",overview:"🏠 Overview",newChat:"＋ New chat",history:"History",send:"Send",featuresTitle:"🧩 All MENTORA features",featuresSub:"What the bot can do, depending on your plan. Paid features are tied to your server only.",feature:"Feature",demoNote:"Demo: the real connected AI and automatic installation come with the backend (server-side AI key).",heroTitle:'Create a <span class="grad">powerful</span> Discord server, just by chatting with an AI'},
+es:{navigation:"Navegación",home:"🏠 Inicio",features:"🧩 Funciones",offers:"💎 Planes",dashboard:"📊 Panel",chat:"💬 LIA",account:"Cuenta",profile:"👤 Mi perfil",subscription:"💎 Mi suscripción",logout:"🚪 Cerrar sesión",login:"Iniciar sesión",start:"Empezar",startNow:"🚀 Empezar ahora",seeOffers:"Ver los planes",capabilities:"Lo que la IA puede hacer por ti",plansTitle:"Tres planes, un solo bot",how:"¿Cómo funciona?",overview:"🏠 Resumen",newChat:"＋ Nueva conversación",history:"Historial",send:"Enviar",featuresTitle:"🧩 Todas las funciones de MENTORA",featuresSub:"Lo que el bot puede hacer según tu plan. Las funciones de pago son solo para tu servidor.",feature:"Función",demoNote:"Demo: la IA real conectada y la instalación automática llegan con el backend (clave IA en el servidor).",heroTitle:'Crea un servidor de Discord <span class="grad">potente</span>, solo hablando con una IA'},
+ar:{navigation:"التنقل",home:"🏠 الرئيسية",features:"🧩 الميزات",offers:"💎 الخطط",dashboard:"📊 لوحة التحكم",chat:"💬 LIA",account:"الحساب",profile:"👤 ملفي",subscription:"💎 اشتراكي",logout:"🚪 تسجيل الخروج",login:"تسجيل الدخول",start:"ابدأ",startNow:"🚀 ابدأ الآن",seeOffers:"اكتشف الخطط",capabilities:"ما يمكن للذكاء الاصطناعي فعله لك",plansTitle:"ثلاث خطط، بوت واحد",how:"كيف يعمل؟",overview:"🏠 نظرة عامة",newChat:"＋ محادثة جديدة",history:"السجل",send:"إرسال",featuresTitle:"🧩 كل ميزات MENTORA",featuresSub:"ما يمكن للبوت فعله حسب خطتك. الميزات المدفوعة خاصة بخادمك فقط.",feature:"الميزة",demoNote:"عرض تجريبي: الذكاء الاصطناعي الحقيقي والتثبيت التلقائي يأتيان مع الخادم الخلفي.",heroTitle:'أنشئ خادم ديسكورد <span class="grad">قويًا</span>، فقط بالتحدث مع ذكاء اصطناعي'}
 };
 let LANG=localStorage.getItem("mentora_lang")||"fr";
 function setLang(l){LANG=l;localStorage.setItem("mentora_lang",l);applyLang()}
