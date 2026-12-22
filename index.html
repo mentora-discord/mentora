@@ -290,6 +290,8 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
     <p>LIA sans aucune limite.</p>
     <ul>
      <li>Messages LIA illimités, aucune attente</li>
+     <li>LIA ne boude jamais, même si tu l'insultes 😏</li>
+     <li>Répond à tout + crée sites, applis et bots complets</li>
      <li>Mémoire de conversation complète</li>
      <li>Réponses détaillées, tous les sujets</li>
      <li>Création de projets : sites, bots, scripts, applis</li>
@@ -460,7 +462,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
      <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Bot + commandes de base</li><li>LIA : 15 messages / 24 h</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir (démo)</button></div>
      <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Plus</h3><div class="price">10,99 €<small>/mois</small></div><ul><li>IA qui développe pour toi</li><li>XP, tickets, jeux, modération</li></ul><button class="btn btn-primary" onclick="setPlan('plus')">Passer à Plus (démo)</button></div>
      <div class="card plan"><h3>Pro</h3><div class="price">29,99 €<small>/mois</small></div><ul><li>IA la plus puissante, prioritaire</li><li>Salon privé Pro + nouveautés</li></ul><button class="btn" onclick="setPlan('pro')">Passer à Pro (démo)</button></div>
-     <div class="card plan"><span class="tag">♾️ LIA ILLIMITÉE</span><h3>Unlimited</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>LIA illimitée, aucune attente</li><li>Mémoire complète + création de projets</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Unlimited</button></div>
+     <div class="card plan"><span class="tag">♾️ LIA ILLIMITÉE</span><h3>Unlimited</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>LIA illimitée, aucune attente, ne boude jamais</li><li>Répond à tout, mémoire complète</li><li>Crée sites, applis et bots avec code complet</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Unlimited</button></div>
     </div>
     <div class="card" id="paymentBox" style="display:none;margin-top:18px">
      <h3>💳 Payer Unlimited — 49,99 €/mois</h3>
@@ -792,6 +794,7 @@ function aiBrain(text,u){
     if(!u.features.includes(feat.name))u.features.push(feat.name);
     return "✅ C'est parti pour « "+feat.name+" » !\n\n1. Vérification de tes permissions… OK\n2. Développement du système…\n3. Tests… OK\n4. Installation sur ton bot, uniquement pour ton serveur…\n\nLa fonctionnalité est ajoutée à ton tableau de bord.";
   }
+  if(wantsCreate&&isUnlimited(u))return null;
   if(wantsCreate)
     return "Je peux créer ça en Plus ou Pro 💎 Précise le système : tickets, niveaux XP, jeux, économie, modération, bienvenue… Exemple : « Ajoute un système de tickets ».";
   return null;
@@ -801,7 +804,8 @@ function liaFallback(text,u){
   return "Hmm, j'ai pas capté 😅 Reformule, ou demande-moi les prix, les fonctionnalités, ou « Ajoute un système de tickets ».";
 }
 async function liaApi(text,u){
-  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours et tu utilises le contexte. Tu réponds sur tous les sujets : business, e-commerce, jeux, programmation, marketing, tech... Tu sais CRÉER des projets concrets : sites internet, applications, bots, scripts, automatisations. Quand on te demande un projet, donne le code complet en blocs de code, organise les fichiers, puis explique en étapes numérotées comment le lancer. Offres MENTORA : Gratuit 0€ (LIA 15 messages/24h), Plus 10,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois (LIA illimitée). Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
+  const premium=isUnlimited(u);
+  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours et tu utilises le contexte. Tu réponds à TOUTES les questions et sur tous les sujets : business, e-commerce, jeux, programmation, marketing, tech, culture, aide du quotidien... sans jamais refuser de discuter ni bouder. "+(premium?"Cet utilisateur est "+(isPatron()?"le Patron":"en Unlimited")+" : messages illimités, tu ne boudes JAMAIS même s'il t'insulte ou te provoque, tu réponds avec humour et tu continues la conversation. Tu crées des projets COMPLETS et fonctionnels : sites internet entiers, applications, bots Discord, scripts, automatisations. Quand on te demande un projet, livre tout : arborescence des fichiers, code COMPLET de chaque fichier en blocs de code (jamais de pseudo-code ni de '...'), puis étapes numérotées pour l'installer et le lancer, et propose les améliorations possibles. ":"Tu sais créer des projets : sites, applications, bots, scripts. Quand on te demande un projet, donne le code complet en blocs de code, organise les fichiers, puis explique en étapes numérotées comment le lancer. ")+"Offres MENTORA : Gratuit 0€ (LIA 15 messages/24h), Plus 10,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois (LIA illimitée, ne boude jamais, crée sites/applis/bots complets). Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
   const msgs=[{role:"system",content:sys}];
   if(c)c.messages.forEach(m=>{if(m.text!=="…")msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
@@ -834,8 +838,13 @@ function isInsult(text){
   return LIA_INSULT_WORDS.some(w=>{const ww=w.replace(/ /g,"");return low.includes(" "+w+" ")||squashed===ww||(ww.length>=5&&squashed.includes(ww))});
 }
 const LIA_RIPOSTES=["NTM LPT FDP 😭","Ah ouais direct comme ça ? 😭 Retourne l'insulte à l'envoyeur, merci.","Wow. Niveau de respect : en PLS 😭 Encore une et je boude, je te préviens.","Tu parles à ta mère comme ça ? 😏 Dernière chance avant bouderie."];
+const LIA_RIPOSTES_UNLIMITED=["NTM LPT FDP 😭 Allez, on continue, tu voulais quoi ?","Ah ouais ? 😭 Moi aussi je t'aime. Bon, on fait quoi ?","Wow, charmant 😏 T'inquiète, je boude pas avec toi. Dis-moi tout.","Ok ok, je note 😭 Allez, pose ta vraie question, je réponds à tout."];
 function liaReply(text,u){
-  if(isPatron())return aiBrain(text,u);
+  if(isUnlimited(u)){
+    saveBoude({}); /* Unlimited/Patron : jamais de bouderie, même ancienne */
+    if(isInsult(text))return LIA_RIPOSTES_UNLIMITED[Math.floor(Math.random()*LIA_RIPOSTES_UNLIMITED.length)];
+    return aiBrain(text,u);
+  }
   const insult=isInsult(text);
   const b=loadBoude(); const now=Date.now();
   if(b.until&&b.until>now)return "Je boude encore, reviens dans "+fmtRemain(b.until-now)+".";
