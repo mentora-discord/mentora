@@ -198,7 +198,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
  <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">🧩 Fonctionnalités</a>
  <a href="#offres" onclick="goSection('offres');return false" data-i18n="offers">💎 Offres</a>
  <a href="#" onclick="openDash();toggleDrawer(false);return false" data-i18n="dashboard">📊 Tableau de bord</a>
- <a href="#" onclick="openChat();return false" data-i18n="chat">💬 LIA</a>
+ <a href="#" onclick="openChat();return false" data-i18n="chat">💬 Mentora Ex</a>
  <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">👑 Patron</a>
  <h3 data-i18n="account">Compte</h3>
  <div id="drawerAccount"></div>
@@ -246,7 +246,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
      <li>Bot Discord complet et fonctionnel</li>
      <li>Invitation du bot sur ton serveur</li>
      <li>Commandes de base</li>
-     <li>LIA : 15 messages / 24 h</li>
+     <li>Mentora Ex : 15 messages / 24 h</li>
      <li>Interface de gestion du bot</li>
      <li class="no">Création de nouvelles fonctionnalités</li>
      <li class="no">Systèmes complexes (XP, jeux…)</li>
@@ -256,7 +256,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
    <div class="card plan pop">
     <span class="tag">⭐ LE PLUS CHOISI</span>
     <h3>Mentora Plus</h3>
-    <div class="price">10,99 €<small>/mois</small></div>
+    <div class="price">9,99 €<small>/mois</small></div>
     <p>L'IA développe des fonctionnalités pour toi.</p>
     <ul>
      <li>Tout le Gratuit</li>
@@ -284,13 +284,13 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
     <button class="btn" onclick="choosePlan('pro')">Choisir Pro</button>
    </div>
    <div class="card plan">
-    <span class="tag">♾️ LIA ILLIMITÉE</span>
+    <span class="tag">♾️ Mentora Ex ILLIMITÉE</span>
     <h3>Unlimited</h3>
     <div class="price">49,99 €<small>/mois</small></div>
-    <p>LIA sans aucune limite.</p>
+    <p>Mentora Ex sans aucune limite.</p>
     <ul>
-     <li>Messages LIA illimités, aucune attente</li>
-     <li>LIA ne boude jamais, même si tu l'insultes 😏</li>
+     <li>Messages Mentora Ex illimités, aucune attente</li>
+     <li>Mentora Ex ne boude jamais, même si tu l'insultes 😏</li>
      <li>Répond à tout + crée sites, applis et bots complets</li>
      <li>Mémoire de conversation complète</li>
      <li>Réponses détaillées, tous les sujets</li>
@@ -405,7 +405,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
  <div class="dash">
   <aside class="side">
    <button class="on" data-panel="panel-home" onclick="showPanel(this)" data-i18n="overview">🏠 Aperçu</button>
-   <button data-panel="panel-chat" onclick="showPanel(this)" data-i18n="chat">💬 LIA</button>
+   <button data-panel="panel-chat" onclick="showPanel(this)" data-i18n="chat">💬 Mentora Ex</button>
   </aside>
   <div>
    <div class="panel on" id="panel-home">
@@ -434,12 +434,12 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
      <h3 data-i18n="history">Historique</h3>
      <div id="chatHistory"></div>
-     <button class="exit-lia" onclick="exitLia()">🚪 Sortir de LIA</button>
+     <button class="exit-lia" onclick="exitLia()">🚪 Sortir de Mentora Ex</button>
     </aside>
     <div class="gpt">
      <div class="gpt-top">
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
-      <span class="gpt-title">LIA</span>
+      <span class="gpt-title">Mentora Ex</span>
       <span class="gpt-right">
 <button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬</button>
       </span>
@@ -447,11 +447,11 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
      <div class="chat-log" id="chatLog"></div>
      <form class="gpt-form" id="formChat">
       <button class="gpt-plus" type="button" aria-label="Ajouter">＋</button>
-      <input id="chatInput" placeholder="Demander à LIA" autocomplete="off">
+      <input id="chatInput" placeholder="Demander à Mentora Ex" autocomplete="off">
       <button class="gpt-mic" type="button" aria-label="Micro">🎤</button>
       <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
      </form>
-     <p class="gpt-note"><span id="liaCounter"></span> LIA peut faire des erreurs. Vérifie les informations importantes.</p>
+     <p class="gpt-note"><span id="liaCounter"></span> Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
    </div>
 
@@ -459,10 +459,10 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
     <h2 style="text-align:left">Mon abonnement</h2>
     <p class="sub" style="text-align:left;margin:0 0 20px">Formule actuelle : <b id="planCurrent">Gratuit</b> <span class="badge b-demo">PAIEMENT EN ATTENTE</span></p>
     <div class="grid plans">
-     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Bot + commandes de base</li><li>LIA : 15 messages / 24 h</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir (démo)</button></div>
-     <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Plus</h3><div class="price">10,99 €<small>/mois</small></div><ul><li>IA qui développe pour toi</li><li>XP, tickets, jeux, modération</li></ul><button class="btn btn-primary" onclick="setPlan('plus')">Passer à Plus (démo)</button></div>
+     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Bot + commandes de base</li><li>Mentora Ex : 15 messages / 24 h</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir (démo)</button></div>
+     <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Plus</h3><div class="price">9,99 €<small>/mois</small></div><ul><li>IA qui développe pour toi</li><li>XP, tickets, jeux, modération</li></ul><button class="btn btn-primary" onclick="setPlan('plus')">Passer à Plus (démo)</button></div>
      <div class="card plan"><h3>Pro</h3><div class="price">29,99 €<small>/mois</small></div><ul><li>IA la plus puissante, prioritaire</li><li>Salon privé Pro + nouveautés</li></ul><button class="btn" onclick="setPlan('pro')">Passer à Pro (démo)</button></div>
-     <div class="card plan"><span class="tag">♾️ LIA ILLIMITÉE</span><h3>Unlimited</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>LIA illimitée, aucune attente, ne boude jamais</li><li>Répond à tout, mémoire complète</li><li>Crée sites, applis et bots avec code complet</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Unlimited</button></div>
+     <div class="card plan"><span class="tag">♾️ Mentora Ex ILLIMITÉE</span><h3>Unlimited</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>Mentora Ex illimitée, aucune attente, ne boude jamais</li><li>Répond à tout, mémoire complète</li><li>Crée sites, applis et bots avec code complet</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Unlimited</button></div>
     </div>
     <div class="card" id="paymentBox" style="display:none;margin-top:18px">
      <h3>💳 Payer Unlimited — 49,99 €/mois</h3>
@@ -498,7 +498,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
 <div class="view" id="view-features"><section>
 <h2 style="text-align:left" data-i18n="featuresTitle">🧩 Toutes les fonctionnalités MENTORA</h2>
 <p class="sub" style="text-align:left;margin:0 0 28px" data-i18n="featuresSub">Ce que le bot sait faire, selon ta formule. Les fonctions payantes sont liées à ton serveur uniquement.</p>
-<div class="table-wrap"><table class="feature-table"><thead><tr><th data-i18n="feature">Fonctionnalité</th><th>Gratuit 0 €</th><th>Plus 10,99 €</th><th>Pro 29,99 €</th></tr></thead><tbody id="featureRows"></tbody></table></div>
+<div class="table-wrap"><table class="feature-table"><thead><tr><th data-i18n="feature">Fonctionnalité</th><th>Gratuit 0 €</th><th>Plus 9,99 €</th><th>Pro 29,99 €</th></tr></thead><tbody id="featureRows"></tbody></table></div>
 <div class="demo-note">⚠️ <span data-i18n="demoNote">Démo : la vraie IA connectée et l’installation automatique arrivent avec le backend (clé IA côté serveur).</span> <span class="badge b-demo">DÉMO</span></div>
 </section></div>
 
@@ -707,7 +707,7 @@ $("formProfile").addEventListener("submit", e=>{
   const ok=$("profOk"); ok.textContent="Profil enregistré ✅"; ok.style.display="block";
 });
 
-/* ---------- LIA : quota gratuit 15 msg / 24 h ---------- */
+/* ---------- Mentora Ex : quota gratuit 15 msg / 24 h ---------- */
 const LIA_FREE_LIMIT=15, LIA_WINDOW=24*3600000;
 function quotaKey(){return "lia_quota_"+(sessionEmail()||"guest")}
 function loadQuota(){let q;try{q=JSON.parse(localStorage.getItem(quotaKey())||"null")}catch(e){q=null}
@@ -739,7 +739,7 @@ function loadChats(){try{return JSON.parse(localStorage.getItem(chatsKey())||"[]
 function saveChats(c){localStorage.setItem(chatsKey(),JSON.stringify(c))}
 function ensureChat(u){
   let chats=loadChats();
-  if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" 😏 Moi c'est LIA. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
+  if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" 😏 Moi c'est Mentora Ex. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
   if(!currentChatId||!chats.some(c=>c.id===currentChatId))currentChatId=chats[0].id;
   renderHistory();renderChatLog();
 }
@@ -785,7 +785,7 @@ function aiBrain(text,u){
   const feat=PAID_FEATURES.find(f=>f.keys.some(k=>low.includes(norm(k))));
   const wantsCreate=/(ajoute|cree|mets|installe|fais|veux|besoin)/.test(low);
   if(/(prix|tarif|coute|combien|offre|abonnement)/.test(low)&&!feat)
-    return "Nos formules :\n• Gratuit — 0 € : LIA 15 messages/24 h, bot + commandes de base\n• Mentora Plus — 10,99 €/mois : je développe tes fonctionnalités Discord\n• Mentora Pro — 29,99 €/mois : IA Discord plus puissante, priorité\n• Unlimited — 49,99 €/mois : LIA illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
+    return "Nos formules :\n• Gratuit — 0 € : Mentora Ex 15 messages/24 h, bot + commandes de base\n• Mentora Plus — 9,99 €/mois : je développe tes fonctionnalités Discord\n• Mentora Pro — 29,99 €/mois : IA Discord plus puissante, priorité\n• Unlimited — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
   if(/(fonctionnalite|fonction|que peux|tu sais faire|capacite)/.test(low)&&!wantsCreate)
     return "Je sais créer : 🛡️ modération auto, 🎫 tickets, ⭐ niveaux XP, 🎮 jeux, 💰 économie, 👋 bienvenue + règlement, commandes personnalisées…\n\nEn Gratuit je réponds aux questions ; en Plus/Pro je développe et j'installe. Liste complète : menu ☰ → Fonctionnalités.";
   return null;
@@ -796,7 +796,7 @@ function liaFallback(text,u){
   if(/(saute|sauter|afk|clique|click|espace)/.test(low))
     return "Tiens, script AFK qui appuie sur ESPACE toutes les 5 secondes 👇\n\n```python\nimport time\ntry:\n    import keyboard\nexcept ImportError:\n    raise SystemExit('Installe d abord : pip install keyboard')\n\nprint('AFK saut actif. F8 = pause/reprise, F9 = quitter.')\nactif=True\nwhile True:\n    if keyboard.is_pressed('f9'): break\n    if keyboard.is_pressed('f8'):\n        actif=not actif; print('Actif' if actif else 'Pause'); time.sleep(0.5)\n    if actif:\n        keyboard.press_and_release('space')\n        time.sleep(5)\n    else:\n        time.sleep(0.2)\n```\n\n1. Installe Python, puis dans un terminal : `pip install keyboard`\n2. Enregistre le code dans `afk_saut.py`\n3. Lance : `python afk_saut.py`, puis clique sur ton jeu\n4. F8 pause, F9 quitter\n\n⚠️ À utiliser seulement là où c'est autorisé (ton propre jeu / AFK autorisé), pas pour tricher sur les jeux des autres.";
   if(/(site|page web|html)/.test(low))
-    return "Voici un site complet prêt à ouvrir 👇\n\n```html\n<!DOCTYPE html>\n<html lang=\"fr\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Mon site</title>\n<style>body{font-family:system-ui;margin:0;background:#0f1226;color:#fff;text-align:center;padding:60px 20px}button{background:#6c5cff;color:#fff;border:0;padding:14px 28px;border-radius:99px;font-size:18px;cursor:pointer}</style></head>\n<body><h1>Bienvenue 👋</h1><p>Mon premier site créé avec LIA.</p>\n<button onclick=\"alert('Ça marche !')\">Clique ici</button></body></html>\n```\n\n1. Copie dans un fichier `index.html`\n2. Double-clique dessus pour l'ouvrir\n3. Dis-moi le thème/couleurs que tu veux, je te le refais sur mesure.";
+    return "Voici un site complet prêt à ouvrir 👇\n\n```html\n<!DOCTYPE html>\n<html lang=\"fr\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Mon site</title>\n<style>body{font-family:system-ui;margin:0;background:#0f1226;color:#fff;text-align:center;padding:60px 20px}button{background:#6c5cff;color:#fff;border:0;padding:14px 28px;border-radius:99px;font-size:18px;cursor:pointer}</style></head>\n<body><h1>Bienvenue 👋</h1><p>Mon premier site créé avec Mentora Ex.</p>\n<button onclick=\"alert('Ça marche !')\">Clique ici</button></body></html>\n```\n\n1. Copie dans un fichier `index.html`\n2. Double-clique dessus pour l'ouvrir\n3. Dis-moi le thème/couleurs que tu veux, je te le refais sur mesure.";
   if(/(bot|discord)/.test(low))
     return "Voici un bot Discord de base qui répond à !ping 👇\n\n```python\nimport discord\nfrom discord.ext import commands\n\nbot=commands.Bot(command_prefix='!',intents=discord.Intents.all())\n\n@bot.event\nasync def on_ready():\n    print('Connecté :',bot.user)\n\n@bot.command()\nasync def ping(ctx):\n    await ctx.send('Pong ! 🏓')\n\nbot.run('TON_TOKEN_ICI')\n```\n\n1. `pip install discord.py`\n2. Crée l'application sur discord.com/developers, copie le token\n3. Remplace TON_TOKEN_ICI, lance `python bot.py`\n4. Dis-moi les commandes que tu veux, je les ajoute.";
   
@@ -805,18 +805,18 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function liaApi(text,u){
   if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
-  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu discutes naturellement de tout : journée, jeux, business, histoires. Tu ne ramènes PAS tout à la création. Exemple salut ca va -> oui El hamdoulileh et toi. Tu retiens ce que l utilisateur t apprend (expressions, préférences) et tu réutilises. Seulement si on te demande un projet, livre le code complet + étapes. Si on te demande un PROMPT, rédige un vrai prompt professionnel détaillé adapté exactement à la demande et au contexte de la conversation, directement copiable, jamais de modèle générique avec crochets. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Plus 10,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
+  const sys="Tu es Mentora Ex, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu discutes naturellement de tout : journée, jeux, business, histoires. Tu ne ramènes PAS tout à la création. Exemple salut ca va -> oui El hamdoulileh et toi. Tu retiens ce que l utilisateur t apprend (expressions, préférences) et tu réutilises. Seulement si on te demande un projet, livre le code complet + étapes. Si on te demande un PROMPT, rédige un vrai prompt professionnel détaillé adapté exactement à la demande et au contexte de la conversation, directement copiable, jamais de modèle générique avec crochets. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Plus 9,99€/mois, Pro 29,99€/mois, Unlimited 49,99€/mois. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
   const memKey="lia_memoire_"+(sessionEmail()||"guest");let perso="";try{perso=localStorage.getItem(memKey)||""}catch(e){}
   const msgs=[{role:"system",content:sys+(perso?"\nCe que cet utilisateur t a appris, retiens-le : "+perso:"")}];
-  if(c)c.messages.forEach(m=>{if(m.text!=="…"&&!/^LIA écrit/.test(m.text))msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
+  if(c)c.messages.forEach(m=>{if(m.text!=="…"&&!/^Mentora Ex écrit/.test(m.text))msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
   if(msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text});
   const attempts=[
     async()=>{const r=await fetch("https://nexora-6l82.netlify.app/lia",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs})});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.text)throw new Error("empty");return j.text;},
     async()=>{const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
       if(!r.ok)throw new Error(r.status);const j=await r.json();
       const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();if(!t)throw new Error("empty");return t;},
-    async()=>{const hist=msgs.slice(-8).map(m=>(m.role==="user"?"Utilisateur: ":"LIA: ")+m.content).join("\n");
+    async()=>{const hist=msgs.slice(-8).map(m=>(m.role==="user"?"Utilisateur: ":"Mentora Ex: ")+m.content).join("\n");
       const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(sys.slice(0,400)+"\n\n"+hist+"\nLIA:"));
       if(!r.ok)throw new Error(r.status);const t=(await r.text()).trim();
       if(!t||t.startsWith("{"))throw new Error("empty");return t;},
@@ -831,7 +831,7 @@ async function liaApi(text,u){
   }
   throw lastErr||new Error("api");
 }
-/* ---------- LIA : bouderie réelle ---------- */
+/* ---------- Mentora Ex : bouderie réelle ---------- */
 function boudeKey(){return "lia_bouderie_"+(sessionEmail()||"guest")}
 function loadBoude(){try{return JSON.parse(localStorage.getItem(boudeKey())||"{}")}catch(e){return{}}}
 function saveBoude(b){localStorage.setItem(boudeKey(),JSON.stringify(b))}
@@ -880,7 +880,7 @@ $("formChat").addEventListener("submit", e=>{
   if(u&&!quotaExempt(u)){
     const q=loadQuota();
     if(q.count>=LIA_FREE_LIMIT){
-      setTimeout(()=>addMsg("ai","⛔ Limite gratuite atteinte : 15 messages utilisés. Reviens dans "+fmtRemain(q.resetAt-Date.now())+", ou passe à Unlimited (49,99 €/mois) pour LIA illimitée ♾️"),350);
+      setTimeout(()=>addMsg("ai","⛔ Limite gratuite atteinte : 15 messages utilisés. Reviens dans "+fmtRemain(q.resetAt-Date.now())+", ou passe à Unlimited (49,99 €/mois) pour Mentora Ex illimitée ♾️"),350);
       renderLiaCounter(); return;
     }
     q.count++; saveQuota(q); renderLiaCounter();
@@ -890,15 +890,15 @@ $("formChat").addEventListener("submit", e=>{
   saveUsers(users);
   if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450); }
   else{
-    addMsg("ai","LIA écrit…"); startTyping();
+    addMsg("ai","Mentora Ex écrit…"); startTyping();
     liaApi(text,u).then(t=>{ replaceLastAi(t); }).catch(()=>{ replaceLastAi(liaFallback(text,u)); }).finally(()=>renderDashStats(u));
   }
 });
 let typingTimer=null;
 function startTyping(){let n=0;clearInterval(typingTimer);typingTimer=setInterval(()=>{n=(n+1)%4;
   const chats=loadChats(),c=chats.find(x=>x.id===currentChatId);
-  if(c&&c.messages.length&&/^LIA écrit/.test(c.messages[c.messages.length-1].text)){
-    c.messages[c.messages.length-1].text="LIA écrit"+".".repeat(n);saveChats(chats);renderChatLog();}
+  if(c&&c.messages.length&&/^Mentora Ex écrit/.test(c.messages[c.messages.length-1].text)){
+    c.messages[c.messages.length-1].text="Mentora Ex écrit"+".".repeat(n);saveChats(chats);renderChatLog();}
   else clearInterval(typingTimer);},450);}
 function replaceLastAi(t){clearInterval(typingTimer);
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
@@ -924,7 +924,7 @@ function renderAdmin(){
   $("adminStats").innerHTML=
     '<div class="stat"><span>Utilisateurs</span><b>'+users.length+'</b></div>'+
     '<div class="stat"><span>Gratuit</span><b>'+counts.gratuit+'</b></div>'+
-    '<div class="stat"><span>Plus (10,99 €)</span><b>'+counts.plus+'</b></div>'+
+    '<div class="stat"><span>Plus (9,99 €)</span><b>'+counts.plus+'</b></div>'+
     '<div class="stat"><span>Pro (29,99 €)</span><b>'+counts.pro+'</b></div>'+
     '<div class="stat"><span>Unlimited (49,99 €)</span><b>'+counts.unlimited+'</b></div>';
   const pays=loadPayments();
@@ -958,10 +958,10 @@ function adminSetPlan(i,plan){
 
 /* ---------- Langues ---------- */
 const I18N={
-fr:{navigation:"Navigation",home:"🏠 Accueil",features:"🧩 Fonctionnalités",offers:"💎 Offres",dashboard:"📊 Tableau de bord",chat:"💬 LIA",account:"Compte",profile:"👤 Mon profil",subscription:"💎 Mon abonnement",logout:"🚪 Se déconnecter",login:"Se connecter",start:"Commencer",startNow:"🚀 Commencer maintenant",seeOffers:"Découvrir les offres",capabilities:"Ce que l'IA peut faire pour toi",plansTitle:"Trois formules, un seul bot",how:"Comment ça marche ?",overview:"🏠 Aperçu",newChat:"＋ Nouvelle conversation",history:"Historique",send:"Envoyer",featuresTitle:"🧩 Toutes les fonctionnalités MENTORA",featuresSub:"Ce que le bot sait faire, selon ta formule. Les fonctions payantes sont liées à ton serveur uniquement.",feature:"Fonctionnalité",demoNote:"Démo : la vraie IA connectée et l’installation automatique arrivent avec le backend (clé IA côté serveur).",heroTitle:'Crée un serveur Discord <span class="grad">puissant</span>, juste en discutant avec une IA'},
-en:{navigation:"Navigation",home:"🏠 Home",features:"🧩 Features",offers:"💎 Plans",dashboard:"📊 Dashboard",chat:"💬 LIA",account:"Account",profile:"👤 My profile",subscription:"💎 My subscription",logout:"🚪 Log out",login:"Log in",start:"Get started",startNow:"🚀 Start now",seeOffers:"See the plans",capabilities:"What the AI can do for you",plansTitle:"Three plans, one bot",how:"How does it work?",overview:"🏠 Overview",newChat:"＋ New chat",history:"History",send:"Send",featuresTitle:"🧩 All MENTORA features",featuresSub:"What the bot can do, depending on your plan. Paid features are tied to your server only.",feature:"Feature",demoNote:"Demo: the real connected AI and automatic installation come with the backend (server-side AI key).",heroTitle:'Create a <span class="grad">powerful</span> Discord server, just by chatting with an AI'},
-es:{navigation:"Navegación",home:"🏠 Inicio",features:"🧩 Funciones",offers:"💎 Planes",dashboard:"📊 Panel",chat:"💬 LIA",account:"Cuenta",profile:"👤 Mi perfil",subscription:"💎 Mi suscripción",logout:"🚪 Cerrar sesión",login:"Iniciar sesión",start:"Empezar",startNow:"🚀 Empezar ahora",seeOffers:"Ver los planes",capabilities:"Lo que la IA puede hacer por ti",plansTitle:"Tres planes, un solo bot",how:"¿Cómo funciona?",overview:"🏠 Resumen",newChat:"＋ Nueva conversación",history:"Historial",send:"Enviar",featuresTitle:"🧩 Todas las funciones de MENTORA",featuresSub:"Lo que el bot puede hacer según tu plan. Las funciones de pago son solo para tu servidor.",feature:"Función",demoNote:"Demo: la IA real conectada y la instalación automática llegan con el backend (clave IA en el servidor).",heroTitle:'Crea un servidor de Discord <span class="grad">potente</span>, solo hablando con una IA'},
-ar:{navigation:"التنقل",home:"🏠 الرئيسية",features:"🧩 الميزات",offers:"💎 الخطط",dashboard:"📊 لوحة التحكم",chat:"💬 LIA",account:"الحساب",profile:"👤 ملفي",subscription:"💎 اشتراكي",logout:"🚪 تسجيل الخروج",login:"تسجيل الدخول",start:"ابدأ",startNow:"🚀 ابدأ الآن",seeOffers:"اكتشف الخطط",capabilities:"ما يمكن للذكاء الاصطناعي فعله لك",plansTitle:"ثلاث خطط، بوت واحد",how:"كيف يعمل؟",overview:"🏠 نظرة عامة",newChat:"＋ محادثة جديدة",history:"السجل",send:"إرسال",featuresTitle:"🧩 كل ميزات MENTORA",featuresSub:"ما يمكن للبوت فعله حسب خطتك. الميزات المدفوعة خاصة بخادمك فقط.",feature:"الميزة",demoNote:"عرض تجريبي: الذكاء الاصطناعي الحقيقي والتثبيت التلقائي يأتيان مع الخادم الخلفي.",heroTitle:'أنشئ خادم ديسكورد <span class="grad">قويًا</span>، فقط بالتحدث مع ذكاء اصطناعي'}
+fr:{navigation:"Navigation",home:"🏠 Accueil",features:"🧩 Fonctionnalités",offers:"💎 Offres",dashboard:"📊 Tableau de bord",chat:"💬 Mentora Ex",account:"Compte",profile:"👤 Mon profil",subscription:"💎 Mon abonnement",logout:"🚪 Se déconnecter",login:"Se connecter",start:"Commencer",startNow:"🚀 Commencer maintenant",seeOffers:"Découvrir les offres",capabilities:"Ce que l'IA peut faire pour toi",plansTitle:"Trois formules, un seul bot",how:"Comment ça marche ?",overview:"🏠 Aperçu",newChat:"＋ Nouvelle conversation",history:"Historique",send:"Envoyer",featuresTitle:"🧩 Toutes les fonctionnalités MENTORA",featuresSub:"Ce que le bot sait faire, selon ta formule. Les fonctions payantes sont liées à ton serveur uniquement.",feature:"Fonctionnalité",demoNote:"Démo : la vraie IA connectée et l’installation automatique arrivent avec le backend (clé IA côté serveur).",heroTitle:'Crée un serveur Discord <span class="grad">puissant</span>, juste en discutant avec une IA'},
+en:{navigation:"Navigation",home:"🏠 Home",features:"🧩 Features",offers:"💎 Plans",dashboard:"📊 Dashboard",chat:"💬 Mentora Ex",account:"Account",profile:"👤 My profile",subscription:"💎 My subscription",logout:"🚪 Log out",login:"Log in",start:"Get started",startNow:"🚀 Start now",seeOffers:"See the plans",capabilities:"What the AI can do for you",plansTitle:"Three plans, one bot",how:"How does it work?",overview:"🏠 Overview",newChat:"＋ New chat",history:"History",send:"Send",featuresTitle:"🧩 All MENTORA features",featuresSub:"What the bot can do, depending on your plan. Paid features are tied to your server only.",feature:"Feature",demoNote:"Demo: the real connected AI and automatic installation come with the backend (server-side AI key).",heroTitle:'Create a <span class="grad">powerful</span> Discord server, just by chatting with an AI'},
+es:{navigation:"Navegación",home:"🏠 Inicio",features:"🧩 Funciones",offers:"💎 Planes",dashboard:"📊 Panel",chat:"💬 Mentora Ex",account:"Cuenta",profile:"👤 Mi perfil",subscription:"💎 Mi suscripción",logout:"🚪 Cerrar sesión",login:"Iniciar sesión",start:"Empezar",startNow:"🚀 Empezar ahora",seeOffers:"Ver los planes",capabilities:"Lo que la IA puede hacer por ti",plansTitle:"Tres planes, un solo bot",how:"¿Cómo funciona?",overview:"🏠 Resumen",newChat:"＋ Nueva conversación",history:"Historial",send:"Enviar",featuresTitle:"🧩 Todas las funciones de MENTORA",featuresSub:"Lo que el bot puede hacer según tu plan. Las funciones de pago son solo para tu servidor.",feature:"Función",demoNote:"Demo: la IA real conectada y la instalación automática llegan con el backend (clave IA en el servidor).",heroTitle:'Crea un servidor de Discord <span class="grad">potente</span>, solo hablando con una IA'},
+ar:{navigation:"التنقل",home:"🏠 الرئيسية",features:"🧩 الميزات",offers:"💎 الخطط",dashboard:"📊 لوحة التحكم",chat:"💬 Mentora Ex",account:"الحساب",profile:"👤 ملفي",subscription:"💎 اشتراكي",logout:"🚪 تسجيل الخروج",login:"تسجيل الدخول",start:"ابدأ",startNow:"🚀 ابدأ الآن",seeOffers:"اكتشف الخطط",capabilities:"ما يمكن للذكاء الاصطناعي فعله لك",plansTitle:"ثلاث خطط، بوت واحد",how:"كيف يعمل؟",overview:"🏠 نظرة عامة",newChat:"＋ محادثة جديدة",history:"السجل",send:"إرسال",featuresTitle:"🧩 كل ميزات MENTORA",featuresSub:"ما يمكن للبوت فعله حسب خطتك. الميزات المدفوعة خاصة بخادمك فقط.",feature:"الميزة",demoNote:"عرض تجريبي: الذكاء الاصطناعي الحقيقي والتثبيت التلقائي يأتيان مع الخادم الخلفي.",heroTitle:'أنشئ خادم ديسكورد <span class="grad">قويًا</span>، فقط بالتحدث مع ذكاء اصطناعي'}
 };
 let LANG=localStorage.getItem("mentora_lang")||"fr";
 function setLang(l){LANG=l;localStorage.setItem("mentora_lang",l);applyLang()}
