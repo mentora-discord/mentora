@@ -448,7 +448,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
      <form class="gpt-form" id="formChat">
       <button class="gpt-plus" type="button" aria-label="Ajouter une photo" onclick="document.getElementById('photoInput').click()">＋</button><input id="photoInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="photoChoisie(this)">
       <input id="chatInput" placeholder="Demander à Mentora Ex" autocomplete="off">
-      <button class="gpt-mic" type="button" aria-label="Micro">🎤</button>
+      <button class="gpt-mic" type="button" aria-label="Micro" onclick="dictee()">🎤</button>
       <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
      </form>
      <p class="gpt-note"><span id="liaCounter"></span> Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
@@ -780,6 +780,7 @@ function addMsg(who,text){
   saveChats(chats);renderHistory();renderChatLog();
 }
 let photoData=null;
+function dictee(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Dictée non dispo sur ce navigateur, utilise le micro du clavier");return}const r=new SR();r.lang="fr-FR";r.onresult=e=>{$("chatInput").value=e.results[0][0].transcript};r.start()}
 function photoChoisie(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{photoData=r.result;$("chatInput").placeholder="Photo prête 📷 écris ta question";$("chatInput").focus()};r.readAsDataURL(f)}
 function aiBrain(text,u){
   const norm=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
