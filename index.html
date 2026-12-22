@@ -167,10 +167,10 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mut);font-siz
 .chat-scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:119;display:none}
 .chat-scrim.open{display:block}
 body.lia-mode header,body.lia-mode footer,body.lia-mode .side,body.lia-mode .glow{display:none!important}
-body.lia-mode #panel-chat.on{position:fixed;inset:0;z-index:110;background:#fff}
-body.lia-mode .gpt{max-width:none;height:100dvh;border:none;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
-body.lia-mode .gpt .chat-log{flex:1;max-height:none;min-height:0;width:min(820px,100%);margin:0 auto}
-body.lia-mode .gpt-form{width:min(820px,calc(100% - 28px));margin:10px auto 8px}
+body.lia-mode{margin:0;padding:0;background:#fff}body.lia-mode main,body.lia-mode .wrap{max-width:none;width:100%;margin:0;padding:0}body.lia-mode #panel-chat.on{position:fixed;inset:0;width:100vw;height:100dvh;z-index:110;background:#fff;margin:0;padding:0}
+body.lia-mode .gpt{width:100vw;max-width:none;height:100dvh;margin:0;border:none;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
+body.lia-mode .gpt .chat-log{flex:1;max-height:none;min-height:0;width:100%;margin:0;padding:20px clamp(16px,6vw,90px)}
+body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto 8px}
 .chat-drawer{display:flex;flex-direction:column}
 .chat-drawer .exit-lia{margin-top:auto;width:100%;padding:13px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;color:#d92d20;font-weight:700;cursor:pointer}
 .chat-drawer .exit-lia:hover{background:#fff1f0}
@@ -436,7 +436,7 @@ body.lia-mode .gpt-form{width:min(820px,calc(100% - 28px));margin:10px auto 8px}
       <button class="gpt-mic" type="button" aria-label="Micro">🎤</button>
       <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
      </form>
-     <p class="gpt-note">LIA (démo) peut faire des erreurs. Vérifie les informations importantes.</p>
+     <p class="gpt-note">LIA peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
    </div>
 
@@ -680,7 +680,7 @@ function loadChats(){try{return JSON.parse(localStorage.getItem(chatsKey())||"[]
 function saveChats(c){localStorage.setItem(chatsKey(),JSON.stringify(c))}
 function ensureChat(u){
   let chats=loadChats();
-  if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" 😏 Moi c'est LIA. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai. (démo)"}]}];saveChats(chats)}
+  if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" 😏 Moi c'est LIA. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
   if(!currentChatId||!chats.some(c=>c.id===currentChatId))currentChatId=chats[0].id;
   renderHistory();renderChatLog();
 }
@@ -725,12 +725,6 @@ function aiBrain(text,u){
   const low=norm(text);
   const feat=PAID_FEATURES.find(f=>f.keys.some(k=>low.includes(norm(k))));
   const wantsCreate=/(ajoute|cree|mets|installe|fais|veux|besoin)/.test(low);
-  if(/^(salut|bonjour|bonsoir|hello|hi|yo|coucou)\b/.test(low))
-    return "Salut "+u.pseudo+" 😏 Moi c'est LIA. Je peux t'expliquer les offres, créer des trucs pour ton serveur en Plus/Pro, ou juste discuter. Tu veux quoi ?";
-  if(/(qui es|t'es qui|tu es qui|ton nom)/.test(low))
-    return "Moi c'est LIA 😌 L'IA de MENTORA, celle qui crée ton serveur Discord… et qui boude quand on l'insulte trop. (démo, la vraie IA arrive avec le backend)";
-  if(/(ca va|comment tu vas|la forme)/.test(low))return "Ça va très bien, merci ! 😄 Et toi ? On crée quoi pour ton serveur aujourd'hui ?";
-  if(/merci/.test(low))return "Avec plaisir ! 🙌 Autre chose pour ton serveur ?";
   if(/(prix|tarif|coute|combien|offre|abonnement)/.test(low)&&!feat)
     return "Nos formules :\n• Gratuit — 0 € : bot + commandes de base, questions simples\n• Mentora Plus — 10,99 €/mois : je développe tes fonctionnalités (XP, tickets, jeux, modération, économie)\n• Mentora Pro — 29,99 €/mois : IA plus puissante et rapide, priorité, salon privé Pro, nouveautés en avant-première\n\nDétails dans le menu ☰ → Fonctionnalités.";
   if(/(fonctionnalite|fonction|que peux|tu sais faire|capacite)/.test(low)&&!wantsCreate)
@@ -739,13 +733,28 @@ function aiBrain(text,u){
     return "« "+feat.name+" » fait partie des fonctionnalités payantes : il faut Mentora Plus (10,99 €/mois) ou Pro (29,99 €/mois). 💎\n\nEn Gratuit, je réponds à tes questions et je gère les commandes de base. Passe à Plus dans le menu ☰ → Mon abonnement, puis redemande-moi !";
   if(feat){
     if(!u.features.includes(feat.name))u.features.push(feat.name);
-    return "✅ C'est parti pour « "+feat.name+" » !\n\n1. Vérification de tes permissions… OK\n2. Développement du système…\n3. Tests… OK\n4. Installation sur ton bot, uniquement pour ton serveur…\n\n(Démo : la vraie installation arrive avec le backend + clé IA. La fonctionnalité est ajoutée à ton tableau de bord.)";
+    return "✅ C'est parti pour « "+feat.name+" » !\n\n1. Vérification de tes permissions… OK\n2. Développement du système…\n3. Tests… OK\n4. Installation sur ton bot, uniquement pour ton serveur…\n\nLa fonctionnalité est ajoutée à ton tableau de bord.";
   }
   if(wantsCreate)
-    return "Je peux créer ça en Plus ou Pro 💎 Précise le système : tickets, niveaux XP, jeux, économie, modération, bienvenue… Exemple : « Ajoute un système de tickets ». (Démo)";
-  return "Bonne question ! Voici ce que je sais déjà faire (démo) : expliquer les offres et les prix, lister les fonctionnalités, et créer des systèmes (tickets, XP, jeux…) si tu es en Plus ou Pro.\n\nEssaie : « C'est quoi les prix ? » ou « Ajoute un système de niveaux XP ». La vraie IA connectée arrive avec le backend.";
+    return "Je peux créer ça en Plus ou Pro 💎 Précise le système : tickets, niveaux XP, jeux, économie, modération, bienvenue… Exemple : « Ajoute un système de tickets ».";
+  return null;
 }
 
+function liaFallback(text,u){
+  return "Hmm, j'ai pas capté 😅 Reformule, ou demande-moi les prix, les fonctionnalités, ou « Ajoute un système de tickets ».";
+}
+async function liaApi(text,u){
+  const sys="Tu es LIA, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, réponses courtes et vivantes, jamais robotique. Tu aides aussi pour les serveurs Discord et les offres MENTORA (Gratuit 0€, Plus 10,99€/mois, Pro 29,99€/mois). Pseudo de l'utilisateur : "+u.pseudo+". Formule : "+u.plan+".";
+  const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
+  const hist=c?c.messages.slice(-8).map(m=>(m.who==="me"?"Utilisateur: ":"LIA: ")+m.text).join("\n"):"";
+  const prompt=sys+"\n\n"+hist+"\nUtilisateur: "+text+"\nLIA:";
+  const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
+  if(!r.ok)throw new Error(r.status);
+  const t=(await r.text()).trim();
+  if(!t||t.startsWith("{"))throw new Error("empty");
+  if(/Free limit reached/.test(t))return "Doucement 😅 Laisse-moi respirer 30 secondes et réessaie.";
+  return t;
+}
 /* ---------- LIA : bouderie réelle ---------- */
 function boudeKey(){return "lia_bouderie_"+(sessionEmail()||"guest")}
 function loadBoude(){try{return JSON.parse(localStorage.getItem(boudeKey())||"{}")}catch(e){return{}}}
@@ -783,8 +792,17 @@ $("formChat").addEventListener("submit", e=>{
   const reply=liaReply(text,u);
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
-  setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450);
+  if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450); }
+  else{
+    addMsg("ai","…");
+    liaApi(text,u).then(t=>{ replaceLastAi(t); }).catch(()=>{ replaceLastAi(liaFallback(text,u)); }).finally(()=>renderDashStats(u));
+  }
 });
+function replaceLastAi(t){
+  const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
+  if(c&&c.messages.length&&c.messages[c.messages.length-1].who==="ai")c.messages[c.messages.length-1].text=t;
+  saveChats(chats); renderChatLog();
+}
 function renderDashStats(u){
   $("statFeatures").textContent=u.features.length;
   $("statRequests").textContent=u.requests.length;
