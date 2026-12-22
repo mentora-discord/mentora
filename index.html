@@ -566,7 +566,7 @@ function showView(name){
   window.scrollTo({top:0});
   if(name==="admin") renderAdmin();
   if(name==="dashboard") renderDash();
-  syncLiaMode();
+  
 }
 function openDash(){ if(currentUser()) showView("dashboard"); else showView("login") }
 function showPanel(btn){
@@ -574,7 +574,7 @@ function showPanel(btn){
   btn.classList.add("on");
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));
   $(btn.dataset.panel).classList.add("on");
-  syncLiaMode();
+  
 }
 function choosePlan(plan){
   wantedPlan = plan;
