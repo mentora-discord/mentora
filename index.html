@@ -446,7 +446,7 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
      </div>
      <div class="chat-log" id="chatLog"></div>
      <form class="gpt-form" id="formChat">
-      <button class="gpt-plus" type="button" aria-label="Ajouter">＋</button>
+      <button class="gpt-plus" type="button" aria-label="Ajouter une photo" onclick="document.getElementById('photoInput').click()">＋</button><input id="photoInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="photoChoisie(this)">
       <input id="chatInput" placeholder="Demander à Mentora Ex" autocomplete="off">
       <button class="gpt-mic" type="button" aria-label="Micro">🎤</button>
       <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
@@ -779,6 +779,8 @@ function addMsg(who,text){
   if(who==="me"&&c.title==="Nouvelle conversation")c.title=text.slice(0,42);
   saveChats(chats);renderHistory();renderChatLog();
 }
+let photoData=null;
+function photoChoisie(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{photoData=r.result;$("chatInput").placeholder="Photo prête 📷 écris ta question";$("chatInput").focus()};r.readAsDataURL(f)}
 function aiBrain(text,u){
   const norm=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const low=norm(text);
