@@ -25,7 +25,7 @@
 <meta name="twitter:description" content="Chat IA, images dans la conversation, devoirs en photo et création de sites. Formules dès 0 €.">
 <meta name="twitter:image" content="https://mentora-discord.github.io/mentora/owner.jpg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Mentora IA","alternateName":["Mentora Ex","Mentora","Mentora Ex IA"],"url":"https://mentora-discord.github.io/mentora/","description":"Mentora IA, la nouvelle IA française : chat IA, création d'images dans la conversation, devoirs en photo et création de sites.","applicationCategory":"ChatApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"fr","image":"https://mentora-discord.github.io/mentora/owner.jpg","author":{"@type":"Person","name":"sniko","url":"https://guns.lol/sniko_xxx"},"offers":[{"@type":"Offer","name":"Gratuit","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Premium 9,99 €","price":"9.99","priceCurrency":"EUR"},{"@type":"Offer","name":"Premium 29,99 €","price":"29.99","priceCurrency":"EUR"},{"@type":"Offer","name":"Premium 49,99 €","price":"49.99","priceCurrency":"EUR"}]}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Mentora IA","alternateName":["Mentora Ex","Mentora","Mentora Ex IA"],"url":"https://mentora-discord.github.io/mentora/","description":"Mentora IA, la nouvelle IA française : chat IA, création d'images dans la conversation, devoirs en photo et création de sites.","applicationCategory":"ChatApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"fr","image":"https://mentora-discord.github.io/mentora/owner.jpg","author":{"@type":"Person","name":"sniko"},"offers":[{"@type":"Offer","name":"Gratuit","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Premium 9,99 €","price":"9.99","priceCurrency":"EUR"},{"@type":"Offer","name":"Premium 29,99 €","price":"29.99","priceCurrency":"EUR"},{"@type":"Offer","name":"Premium 49,99 €","price":"49.99","priceCurrency":"EUR"}]}
 </script>
 <style>
 :root{--bg:#070812;--bg2:#0d0e22;--card:#12132b;--card2:#171838;--txt:#f2f3ff;--mut:#a7a9c9;--acc:#7c6cff;--acc2:#00d4ff;--pink:#ff5ca8;--ok:#2ee6a8;--warn:#ffb84d;--bad:#ff6b7a;--line:rgba(255,255,255,.09);--r:18px}
@@ -719,14 +719,13 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
      <h3 data-i18n="history">Historique</h3>
      <input id="histSearch" class="hist-search" placeholder="🔎 Rechercher une conversation" oninput="renderHistory()" autocomplete="off"><div id="chatHistory"></div>
      <h3>Owner</h3>
-     <a class="owner-card" href="https://guns.lol/sniko_xxx" target="_blank" rel="noopener" aria-label="Profil Owner sniko sur guns.lol">
+     <div class="owner-card" aria-label="Owner sniko">
       <img src="owner.jpg" alt="Photo de profil de sniko">
       <span>
        <span class="owner-name">sniko</span><br>
-       <span class="owner-role">👑 Owner</span><br>
-       <span class="owner-link">guns.lol/sniko_xxx</span>
+       <span class="owner-role">👑 Owner</span>
       </span>
-     </a>
+     </div>
      <button class="exit-lia" onclick="exitLia()">🚪 Sortir de Mentora Ex</button>
     </aside>
     <div class="gpt">
