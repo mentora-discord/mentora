@@ -299,6 +299,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 .code-copy{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:5px 10px;margin-bottom:8px;cursor:pointer}
 .suggest-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 14px 0}
 .suggest-row button{border:1px solid #dbe4ff;background:#eef2ff;color:#3730a3;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer;min-height:40px}
+.hist-row{display:flex;gap:6px;align-items:stretch}.hist-row .hist{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hist-del{border:1px solid #fee2e2;background:#fff5f5;border-radius:12px;padding:0 12px;cursor:pointer;min-height:44px}
 .hist-search{width:100%;box-sizing:border-box;border:1px solid #e5e7eb;border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:16px}
 .work-body iframe{background:#fff;contain:layout paint;overflow:auto}
 .work-actions #workOpenBtn{font-size:1rem}
@@ -607,7 +608,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 <option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · Muse</option><option value="claude">EX · Claude</option>
 </select>
 <button class="gpt-ico" id="workReopen" onclick="toggleWorkPanel(true)" aria-label="Fenêtre de travail" title="Fenêtre de travail" style="display:none">🛠️</button>
-<button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬</button>
+<button class="gpt-ico" onclick="exportChat()" aria-label="Télécharger la conversation" title="Télécharger la conversation">⬇️</button><button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬</button>
       </span>
      </div>
      <div class="chat-log" id="chatLog"></div>
@@ -692,6 +693,9 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
       <div class="success" id="profOk"></div>
       <button class="btn btn-primary" type="submit" style="width:100%;margin-top:18px">Enregistrer</button>
      </form>
+     <h3 style="margin-top:24px">🧠 Ce que Mentora retient de toi</h3>
+     <p id="profMemory" style="color:var(--mut);font-size:.92rem;white-space:pre-line"></p>
+     <button class="btn" type="button" onclick="eraseMemory()">🗑️ Effacer ma mémoire Mentora</button>
     </div>
    </div>
   </div>
@@ -966,6 +970,7 @@ function renderDash(){
     ? u.features.map(f=>"• "+escapeHtml(f)).join("<br>")
     : "Aucune pour le moment. Demande-en une dans le Chat IA !";
   $("profPseudo").value=u.pseudo; $("profEmail").value=u.email;
+  try{const mem=localStorage.getItem("lia_memoire_"+u.email)||"";$("profMemory").textContent=mem?mem.replace(/^ \| /,"").split(" | ").map(x=>"• "+x).join("\n"):"Rien pour le moment. Dis à Mentora « retiens que… » ou « je préfère… » et elle s'en souviendra ici."}catch(e){}
   $("profMeta").textContent="Compte créé le "+new Date(u.created).toLocaleDateString("fr-FR")+" · Formule : "+(planLabel(u));
   renderExAccount(u);renderTransactions(u);syncExModeSelect(u);
   ensureChat(u);
@@ -1123,7 +1128,7 @@ function renderHistory(){
   const el=$("chatHistory");if(!el)return;
   const q=($("histSearch")?$("histSearch").value:"").trim().toLowerCase();
   const chats=loadChats().filter(c=>!q||c.title.toLowerCase().includes(q)||c.messages.some(m=>(m.text||"").toLowerCase().includes(q)));
-  el.innerHTML=chats.map(c=>'<button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="openConversation('+c.id+')">💬 '+escapeHtml(c.title)+'</button>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
+  el.innerHTML=chats.map(c=>'<div class="hist-row"><button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="openConversation('+c.id+')">💬 '+escapeHtml(c.title)+'</button><button class="hist-del" aria-label="Supprimer cette conversation" title="Supprimer" onclick="deleteConversation('+c.id+')">🗑️</button></div>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
 }
 function toggleHistory(open){
   $("chatDrawer").classList.toggle("open",open);
@@ -1241,6 +1246,24 @@ function renderChatLog(){ renderLiaCounter();
     }
   });
   log.scrollTop=log.scrollHeight;
+}
+function eraseMemory(){try{localStorage.removeItem("lia_memoire_"+(sessionEmail()||"guest"))}catch(e){}renderDash();mentoraToast("🧠 Mémoire Mentora effacée.")}
+function deleteConversation(id){
+  let chats=loadChats().filter(c=>c.id!==id);
+  if(!chats.length)chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 😌 On parle de quoi ?"}]}];
+  saveChats(chats);
+  if(currentChatId===id)currentChatId=chats[0].id;
+  renderHistory();renderChatLog();mentoraToast("🗑️ Conversation supprimée.");
+}
+function exportChat(){
+  const c=loadChats().find(x=>x.id===currentChatId);
+  if(!c){mentoraToast("Aucune conversation à télécharger.");return}
+  const txt="MENTORA EX IA — "+c.title+"\nExporté le "+new Date().toLocaleString("fr-FR")+"\n\n"+c.messages.map(m=>(m.who==="me"?"Moi : ":"Mentora Ex : ")+(m.text||"")).join("\n\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
+  a.download="mentora-conversation.txt";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  mentoraToast("⬇️ Conversation téléchargée.");
 }
 function openConversation(id){currentChatId=id;renderHistory();renderChatLog();toggleHistory(false)}
 function newChat(){
@@ -1513,7 +1536,7 @@ function mentoraKind(text,hasPhoto){
   return{kind:"discussion",complex:false};
 }
 async function liaApi(text,u,uploaded,docs,sources,mode){
-  if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
+  if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi|je m\'appelle|mon prenom est|mon prénom est|j\'aime|je deteste|je déteste|mon jeu prefere|mon jeu préféré)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
   const editingProject=isProjectEdit(text);
   const kindInfo=editingProject?{kind:"modification-projet",complex:true}:(mode?{kind:mode.id,complex:mode.complex}:mentoraKind(text,Array.isArray(uploaded)&&uploaded.length>0));
