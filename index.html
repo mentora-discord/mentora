@@ -326,6 +326,14 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 .ex-mode-state{display:inline-block;margin-top:12px;padding:5px 10px;border-radius:999px;background:#eef2ff;color:#3730a3;font-weight:800;font-size:.8rem}
 .ex-mode.locked .ex-mode-state{background:#fee2e2;color:#991b1b}
 .ex-mode .ico{font-size:2rem}
+.ex-choice-counter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;padding:14px 18px;border:1px solid rgba(124,108,255,.45);border-radius:16px;background:rgba(124,108,255,.10);font-weight:800}
+.ex-choice-counter b{font-size:1.6rem;line-height:1}
+.ex-choice-counter span{color:var(--mut);font-weight:650}
+#exConfirmOverlay{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,20,.62)}
+.ex-confirm-box{width:min(440px,100%);background:#fff;color:#111827;border-radius:20px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center}
+.ex-confirm-box h3{margin:0 0 10px;font-size:1.25rem}
+.ex-confirm-box p{margin:0 0 20px;line-height:1.5;color:#374151}
+.ex-confirm-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .ex-lock{color:var(--warn);font-weight:800}
 .ex-ok{color:var(--ok);font-weight:800}
 #exModeSelect{width:auto;max-width:150px;padding:8px 10px;border-radius:999px;background:#eef2ff;border:1px solid #dbe4ff;color:#3730a3;font-weight:800;font-size:.8rem}
@@ -792,6 +800,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
   <h2 style="text-align:left;margin-top:16px">MENTORA EX IA — choisis tes modes</h2>
   <p class="sub" style="text-align:left;margin:0 0 8px;max-width:820px">Avec Premium 9,99 €, tu choisis <b>1 seul mode</b>. Avec 29,99 €, tu en choisis <b>2</b>. Avec 49,99 €, tu as <b>les 3</b>. Ce sont trois modes de Mentora, avec sa propre identité : elle ne prétend pas être ChatGPT ou Claude, ni être connectée à leurs comptes.</p>
   <div id="exStatusBox"></div>
+  <div class="ex-choice-counter" id="exChoiceCounter" role="status" aria-live="polite"><b>0/0</b><span>choix restants</span></div>
   <div class="ex-modes">
    <button type="button" class="card ex-mode" id="exModeCard-chatgpt" onclick="chooseExMode('chatgpt')">
     <div class="ico">💬</div><h3>Mode ChatGPT</h3>
@@ -878,13 +887,12 @@ function exModeLimit(u){if(!u)return 0;if(isPatronUser(u)||exActive(u))return 3;
 function exAccess(u){return exModeLimit(u)>0}
 function exSelectedModes(u){
   const limit=exModeLimit(u);if(!limit)return[];
-  const order=Object.keys(EX_MODES);
-  let selected=Array.isArray(u.exModes)?u.exModes.filter((m,i,a)=>EX_MODES[m]&&a.indexOf(m)===i):[];
-  if(!selected.length){
-    const first=EX_MODES[u.exMode]?u.exMode:"chatgpt";
-    selected=[first].concat(order.filter(m=>m!==first)).slice(0,limit);
-  }
+  const selected=Array.isArray(u.exModes)?u.exModes.filter((m,i,a)=>EX_MODES[m]&&a.indexOf(m)===i):[];
   return selected.slice(0,limit);
+}
+function exRemainingChoices(u){
+  const limit=exModeLimit(u);
+  return Math.max(0,limit-exSelectedModes(u).length);
 }
 function exModeAllowed(u,mode){return exSelectedModes(u).includes(mode)}
 function exModeOf(u){
@@ -1198,7 +1206,7 @@ function refundUsage(cost,u){
   q.events=(q.events||[]).slice(0,-1);saveUsage(q);renderLiaCounter();
 }
 function usageCost(text,uploaded,imgReq,docs,u){
-  if(typeof isRobloxRequest==="function"&&isRobloxRequest(text)&&u&&exAccess(u)&&exModeOf(u)==="claude")return 10;
+  if(typeof isRobloxRequest==="function"&&isRobloxRequest(text)&&u&&exSelectedModes(u).length&&exModeOf(u)==="claude")return 10;
   const photos=Array.isArray(uploaded)?uploaded.length:0;
   if(imgReq)return imgReq.count===2?9:5;
   if(isDiscordServerRequest(text))return 10;
@@ -1492,7 +1500,7 @@ function mentoraMode(text,opts){
 function setModeBadge(mode){
   const el=$("modeBadge");if(!el||!mode)return;
   const u=currentUser();
-  el.textContent=(exAccess(u)?"EX "+EX_MODES[exModeOf(u)].label+" · ":"Mode : ")+mode.label;
+  el.textContent=((u&&exSelectedModes(u).length)?"EX "+EX_MODES[exModeOf(u)].label+" · ":"Mode : ")+mode.label;
 }
 /* Feedback / : les corrections sont retenues et réinjectées dans les prompts */
 function feedbackKey(){return "lia_corrections_"+(sessionEmail()||"guest")}
@@ -1717,7 +1725,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
   ].join("\n")
     +"\nMode choisi par Mentora : "+(mode?mode.label:kindInfo.kind)+". Applique les règles de ce mode, vérifie ta réponse avant de l'envoyer."
     +(premium?"\nUtilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais.":"")
-    +(exAccess(u)?"\nMENTORA EX IA ACTIF — mode actif : "+EX_MODES[exModeOf(u)].label+". C'est un mode de Mentora, tu n'es pas réellement "+EX_MODES[exModeOf(u)].label+" et tu n'es connectée à aucun compte externe. "+(isUnlimited(u)?"Aucune limite artificielle : travaille en plusieurs étapes jusqu'au résultat complet, sans abandonner le projet, et modifie les projets existants sans recommencer.":"Travaille en plusieurs étapes jusqu'au résultat complet, dans la réserve de ta formule, sans abandonner le projet, et modifie les projets existants sans recommencer.")
+    +((u&&exSelectedModes(u).length)?"\nMENTORA EX IA ACTIF — mode actif : "+EX_MODES[exModeOf(u)].label+". C'est un mode de Mentora, tu n'es pas réellement "+EX_MODES[exModeOf(u)].label+" et tu n'es connectée à aucun compte externe. "+(isUnlimited(u)?"Aucune limite artificielle : travaille en plusieurs étapes jusqu'au résultat complet, sans abandonner le projet, et modifie les projets existants sans recommencer.":"Travaille en plusieurs étapes jusqu'au résultat complet, dans la réserve de ta formule, sans abandonner le projet, et modifie les projets existants sans recommencer.")
       +(exModeOf(u)==="chatgpt"?"\nMODE CHATGPT : réflexion approfondie, rédaction, analyse, contenus et projets complets. Pour une image, elle est créée directement dans la conversation et téléchargeable : ne donne ni lien externe ni prompt à copier."
         :exModeOf(u)==="muse"?"\nMODE MUSE : sites Internet complets. Réponds par une courte phrase, puis UN bloc html autonome complet (design professionnel, responsive, boutons/menus/animations fonctionnels), puis les étapes de test et d'hébergement. Le site s'ouvre dans la fenêtre de travail avec aperçu, code, test d'erreurs et téléchargement."
         :"\nMODE CLAUDE : jeux Roblox et scripts Lua/Luau. Pour un projet Roblox, structure la réponse en fichiers avec l'arborescence Explorer exacte, scripts complets et fonctionnels, systèmes demandés (magasin, monnaie, personnages, sauvegarde), et les étapes d'installation dans Roblox Studio. Jamais de code tronqué."):"")
@@ -1901,7 +1909,7 @@ $("formChat").addEventListener("submit", e=>{
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
   if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderAppStats(u); chatDone(); },450); return; }
-  const exMode=exAccess(u)?exModeOf(u):null;
+  const exMode=(u&&exSelectedModes(u).length)?exModeOf(u):null;
   const robloxReq=!docs&&exMode==="claude"&&isRobloxRequest(text);
   const imgReq=docs||robloxReq?null:imageRequest(text,uploaded);
   const discordReq=!docs&&isDiscordServerRequest(text);
@@ -2447,7 +2455,7 @@ function isSiteRequest(text,u){
   const subject=/(site|page web|landing|portfolio|boutique|restaurant|vitrine|application web|app web|page de vente|page d'accueil)/.test(low);
   if(create&&subject)return true;
   /* En Mode Muse actif, une demande de création vaut création de site même sans le mot site */
-  if(u&&exAccess(u)&&exModeOf(u)==="muse"&&create&&/(boutique|restaurant|portfolio|entreprise|marque|produit|service|agence|salon|hotel|cafe|parfum|vetement|ia|application|page)/.test(low))return true;
+  if(u&&exSelectedModes(u).length&&exModeOf(u)==="muse"&&create&&/(boutique|restaurant|portfolio|entreprise|marque|produit|service|agence|salon|hotel|cafe|parfum|vetement|ia|application|page)/.test(low))return true;
   return false;
 }
 function extractSiteHtml(t){
@@ -2858,19 +2866,24 @@ function renderEx(){
     +'<div class="stat"><span>Statut de l\'offre</span><b style="font-size:1.15rem">'+(st.state==="active"?" Active":st.state==="ready"?" Prête à activer":st.state==="expired"?"Expirée":" Verrouillée")+'</b></div>'
     +'<div class="stat"><span>Temps restant</span><b style="font-size:1.15rem">'+fmtExRemaining(u)+'</b></div>'
     +'<div class="stat"><span>Date d\'expiration</span><b style="font-size:1.15rem">'+(u&&u.exExpiresAt?fmtResetDate(u.exExpiresAt):"—")+'</b></div>'
-    +'<div class="stat"><span>Modes autorisés</span><b style="font-size:1.15rem">'+(u?exModeLimit(u)+" / 3":"0 / 3")+'</b></div>'
+    +'<div class="stat"><span>Choix restants</span><b style="font-size:1.15rem">'+(u?exRemainingChoices(u)+"/"+exModeLimit(u):"0/0")+'</b></div>'
     +'<div class="stat"><span>Modes choisis</span><b style="font-size:1.15rem">'+(u&&exSelectedModes(u).length?exSelectedModes(u).map(m=>EX_MODES[m].label).join(" · "):"Aucun")+'</b></div>'
-    +'<div class="stat"><span>Mode actif</span><b style="font-size:1.15rem">'+(u&&exAccess(u)?EX_MODES[exModeOf(u)].label:"—")+'</b></div>'
+    +'<div class="stat"><span>Mode actif</span><b style="font-size:1.15rem">'+(u&&exSelectedModes(u).length?EX_MODES[exModeOf(u)].label:"—")+'</b></div>'
     +'</div>'+exActionHtml(u);
   const selected=u?exSelectedModes(u):[];
+  const counter=$("exChoiceCounter");
+  if(counter){
+    const limit=u?exModeLimit(u):0,remaining=u?exRemainingChoices(u):0;
+    counter.innerHTML="<b>"+remaining+"/"+limit+"</b><span>"+(limit?"choix restants — tu peux encore choisir "+remaining+" mode"+(remaining>1?"s":"")+" sur "+limit:"aucun mode en Gratuit")+"</span>";
+  }
   Object.keys(EX_MODES).forEach(m=>{
     const card=$("exModeCard-"+m),state=$("exModeState-"+m);
-    const chosen=selected.includes(m),active=!!u&&exAccess(u)&&exModeOf(u)===m;
+    const chosen=selected.includes(m),active=chosen&&exModeOf(u)===m;
     if(card){card.classList.toggle("selected",chosen);card.classList.toggle("locked",!chosen);card.setAttribute("aria-pressed",chosen?"true":"false");card.setAttribute("aria-label","Mode "+EX_MODES[m].label+(chosen?" choisi":" verrouillé ou à choisir"))}
     if(state)state.textContent=active?"Mode actif":chosen?"Choisi":(!u||!exAccess(u)?"Verrouillé":"Choisir ce mode");
   });
   const btn=$("exAccessBtn");
-  if(btn)btn.textContent=exAccess(u)?"Accéder à l'IA — Mode "+EX_MODES[exModeOf(u)].label:"Accéder à l'IA";
+  if(btn)btn.textContent=(u&&exSelectedModes(u).length)?"Accéder à l'IA — Mode "+EX_MODES[exModeOf(u)].label:"Accéder à l'IA";
   clearInterval(exTimer);
   if(exActive(u))exTimer=setInterval(()=>{if($("view-ex").classList.contains("active"))renderEx();else clearInterval(exTimer)},60000);
 }
@@ -2911,7 +2924,27 @@ function checkExExpiry(u){
   const users=loadUsers(),me=users.find(x=>x.email===u.email);
   if(me){me.exExpiredNotified=true;saveUsers(users);}
 }
-function chooseExMode(mode){
+function confirmExModeChoice(mode,remaining,limit,replaced){
+  return new Promise(resolve=>{
+    const old=document.getElementById("exConfirmOverlay");if(old)old.remove();
+    const overlay=document.createElement("div");overlay.id="exConfirmOverlay";
+    const detail=replaced
+      ?"Mode "+EX_MODES[mode].label+" remplacera Mode "+EX_MODES[replaced].label+"."
+      :"Tu choisis Mode "+EX_MODES[mode].label+".";
+    overlay.innerHTML='<div class="ex-confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="exConfirmTitle">'
+      +'<h3 id="exConfirmTitle">Êtes-vous sûr ?</h3>'
+      +'<p>Vous pouvez choisir que '+remaining+'/'+limit+'.<br>'+escapeHtml(detail)+'</p>'
+      +'<div class="ex-confirm-actions"><button type="button" class="btn" id="exConfirmCancel">Annuler</button>'
+      +'<button type="button" class="btn btn-primary" id="exConfirmOk">Oui, je choisis</button></div></div>';
+    document.body.appendChild(overlay);
+    const done=value=>{overlay.remove();resolve(value)};
+    overlay.querySelector("#exConfirmCancel").addEventListener("click",()=>done(false));
+    overlay.querySelector("#exConfirmOk").addEventListener("click",()=>done(true));
+    overlay.addEventListener("click",event=>{if(event.target===overlay)done(false)});
+    overlay.querySelector("#exConfirmOk").focus();
+  });
+}
+async function chooseExMode(mode){
   const users=loadUsers(),u=users.find(x=>x.email===sessionEmail());
   if(!u)return showView("login");
   if(!EX_MODES[mode])return;
@@ -2920,14 +2953,19 @@ function chooseExMode(mode){
   let selected=exSelectedModes(u);
   if(selected.includes(mode)){
     u.exMode=mode;
-  }else if(selected.length<limit){
-    selected.push(mode);u.exMode=mode;
-    mentoraToast(" Mode "+EX_MODES[mode].label+" ajouté. Tu as choisi "+selected.length+" / "+limit+" mode"+(limit>1?"s":"")+".");
   }else{
-    const replaced=exModeOf(u);
-    selected=selected.map(m=>m===replaced?mode:m);
-    u.exMode=mode;
-    mentoraToast(" Mode "+EX_MODES[mode].label+" choisi à la place de "+EX_MODES[replaced].label+". Ta formule autorise "+limit+" mode"+(limit>1?"s":"")+".");
+    const remaining=Math.max(0,limit-selected.length);
+    const replaced=remaining?null:exModeOf(u);
+    const confirmed=await confirmExModeChoice(mode,remaining,limit,replaced);
+    if(!confirmed){renderEx();return}
+    if(remaining){
+      selected.push(mode);u.exMode=mode;
+      mentoraToast(" Mode "+EX_MODES[mode].label+" ajouté. Choix restants : "+(remaining-1)+"/"+limit+".");
+    }else{
+      selected=selected.map(m=>m===replaced?mode:m);
+      u.exMode=mode;
+      mentoraToast(" Mode "+EX_MODES[mode].label+" choisi à la place de "+EX_MODES[replaced].label+". Choix restants : 0/"+limit+".");
+    }
   }
   u.exModes=selected;
   saveUsers(users);
@@ -2949,6 +2987,7 @@ function accessExAi(){
   const u=currentUser();
   if(!u)return showView("login");
   if(!exAccess(u)){mentoraToast(" Aucun mode MENTORA EX IA en Gratuit. 9,99 € = 1 mode, 29,99 € = 2 modes, 49,99 € = les 3 modes.");renderEx();window.scrollTo({top:0,behavior:"smooth"});return}
+  if(!exSelectedModes(u).length){mentoraToast(" Choisis d'abord tes modes. Choix restants : "+exRemainingChoices(u)+"/"+exModeLimit(u)+".");renderEx();window.scrollTo({top:0,behavior:"smooth"});return}
   openChat();syncExModeSelect(u);
   setModeBadge({label:"Discussion"});
   const ci=$("chatInput");
@@ -2967,7 +3006,7 @@ function isRobloxRequest(text){
   const low=" "+normFr(text)+" ";
   if(/roblox|luau|\blua\b|robux/.test(low))return true;
   const u=currentUser();
-  if(!(u&&exAccess(u)&&exModeOf(u)==="claude"))return false;
+  if(!(u&&exSelectedModes(u).length&&exModeOf(u)==="claude"))return false;
   return /(jeu|game|magasin|boutique|monnaie|personnage|pnj|obby|simulator|tycoon)/.test(low)&&/(cree|creer|fais|fait|genere|construis|script|systeme|veux|ajoute|modifie|change|mets)/.test(low);
 }
 function parseRobloxFiles(code){
