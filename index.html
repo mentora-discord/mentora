@@ -174,6 +174,12 @@ body.lia-mode .gpt-form{width:calc(100% - 24px);max-width:900px;margin:10px auto
 .chat-drawer{display:flex;flex-direction:column}
 .chat-drawer .exit-lia{margin-top:auto;width:100%;padding:13px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;color:#d92d20;font-weight:700;cursor:pointer}
 .chat-drawer .exit-lia:hover{background:#fff1f0}
+.owner-card{display:flex;align-items:center;gap:12px;margin:4px 4px 14px;padding:12px;background:#fff;border:1px solid #e5e5e5;border-radius:16px;color:#0d0d0d;text-decoration:none}
+.owner-card:hover{background:#f4f4f5}
+.owner-card img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.owner-card .owner-name{font-weight:800;font-size:1rem;line-height:1.2}
+.owner-card .owner-role{color:#b45309;font-weight:700;font-size:.82rem;line-height:1.3}
+.owner-card .owner-link{color:#2563eb;font-weight:700;font-size:.82rem;line-height:1.3;word-break:break-all}
 body.lia-mode{overflow:hidden}
 body.lia-mode .gpt-top{flex:0 0 auto}
 body.lia-mode .gpt-note{flex:0 0 auto}
@@ -442,6 +448,15 @@ body.lia-mode .gpt-note{flex:0 0 auto}
      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
      <h3 data-i18n="history">Historique</h3>
      <div id="chatHistory"></div>
+     <h3>Owner</h3>
+     <a class="owner-card" href="https://guns.lol/sniko_xxx" target="_blank" rel="noopener" aria-label="Profil Owner sniko sur guns.lol">
+      <img src="owner.jpg" alt="Photo de profil de sniko">
+      <span>
+       <span class="owner-name">sniko</span><br>
+       <span class="owner-role">👑 Owner</span><br>
+       <span class="owner-link">guns.lol/sniko_xxx</span>
+      </span>
+     </a>
      <button class="exit-lia" onclick="exitLia()">🚪 Sortir de Mentora Ex</button>
     </aside>
     <div class="gpt">
