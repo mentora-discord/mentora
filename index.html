@@ -248,7 +248,8 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 .work-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 16px 16px}
 .work-actions select{border:1px solid #e0e0e0;border-radius:10px;padding:8px;background:#fff;max-width:180px}
 .work-actions a{font-weight:800;color:#2563eb}
-@media(max-width:820px){.work-panel{width:100vw}}
+@media(max-width:820px){.work-panel{width:100vw;height:100dvh}.work-head{padding:12px}.work-steps{padding:8px 12px;font-size:.78rem}.work-tabs{padding:10px 12px 0}.work-tabs button{flex:1;padding:12px}.work-body{padding:10px 12px}.work-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid #eee;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.work-actions button{padding:11px 12px}}
+.work-status{margin:10px 16px 0;padding:10px 12px;border:1px solid #dbe4ff;background:#f4f7ff;color:#1e3a8a;border-radius:12px;font-size:.9rem;line-height:1.45;display:none}.work-status.show{display:block}
 /* Mentora nouvelle génération : modes, documents, sources, feedback, polish */
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .gpt{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -595,6 +596,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
    <aside class="work-panel" id="workPanel" aria-label="Fenêtre de travail Mentora">
     <div class="work-head"><b id="workTitle">🛠️ Fenêtre de travail</b><button type="button" onclick="toggleWorkPanel(false)" aria-label="Fermer la fenêtre de travail">✕ Fermer</button></div>
     <div class="work-steps" id="workSteps"><span data-step="0">1. Comprendre</span><span data-step="1">2. Coder</span><span data-step="2">3. Tester</span><span data-step="3">4. Terminé</span></div>
+    <div class="work-status" id="workStatus" aria-live="polite"></div>
     <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">👀 Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button></div>
     <div class="work-body">
      <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe>
@@ -1039,7 +1041,7 @@ function usageCost(text,uploaded,imgReq,docs){
   if(Array.isArray(docs)&&docs.length)return 3+2*(docs.length-1)+(docs.some(d=>(d.text||"").length>12000)?2:0);
   if(needsSearch(text))return 3;
   const k=mentoraKind(text,photos>0);
-  if(k.kind==="site")return 10;
+  if(k.kind==="site"||(typeof isSiteRequest==="function"&&isSiteRequest(text,currentUser())))return 10;
   if(isProjectEdit(text))return 5;
   if(photos>0)return 3+2*(photos-1);
   if(k.complex)return 3;
@@ -1217,6 +1219,7 @@ function needsSearch(text){
 function mentoraMode(text,opts){
   opts=opts||{};
   const low=" "+normFr(text)+" ";
+  if(opts.site)return{id:"creation",label:"Création site/app",complex:true};
   if(opts.discord)return{id:"discord",label:"Discord",complex:true};
   if(opts.image)return{id:"image",label:"Image",complex:false};
   if(opts.docs&&opts.docs.length)return{id:"document",label:"Document",complex:true};
@@ -1385,7 +1388,7 @@ function liaFallback(text,u){
   if(/(saute|sauter|afk|clique|click|espace)/.test(low))
     return "Tiens, script AFK qui appuie sur ESPACE toutes les 5 secondes 👇\n\n```python\nimport time\ntry:\n    import keyboard\nexcept ImportError:\n    raise SystemExit('Installe d abord : pip install keyboard')\n\nprint('AFK saut actif. F8 = pause/reprise, F9 = quitter.')\nactif=True\nwhile True:\n    if keyboard.is_pressed('f9'): break\n    if keyboard.is_pressed('f8'):\n        actif=not actif; print('Actif' if actif else 'Pause'); time.sleep(0.5)\n    if actif:\n        keyboard.press_and_release('space')\n        time.sleep(5)\n    else:\n        time.sleep(0.2)\n```\n\n1. Installe Python, puis dans un terminal : `pip install keyboard`\n2. Enregistre le code dans `afk_saut.py`\n3. Lance : `python afk_saut.py`, puis clique sur ton jeu\n4. F8 pause, F9 quitter\n\n⚠️ À utiliser seulement là où c'est autorisé (ton propre jeu / AFK autorisé), pas pour tricher sur les jeux des autres.";
   if(/(site|page web|html)/.test(low))
-    return "Voici un site complet prêt à ouvrir 👇\n\n```html\n<!DOCTYPE html>\n<html lang=\"fr\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Mon site</title>\n<style>body{font-family:system-ui;margin:0;background:#0f1226;color:#fff;text-align:center;padding:60px 20px}button{background:#6c5cff;color:#fff;border:0;padding:14px 28px;border-radius:99px;font-size:18px;cursor:pointer}</style></head>\n<body><h1>Bienvenue 👋</h1><p>Mon premier site créé avec Mentora Ex.</p>\n<button onclick=\"alert('Ça marche !')\">Clique ici</button></body></html>\n```\n\n1. Copie dans un fichier `index.html`\n2. Double-clique dessus pour l'ouvrir\n3. Dis-moi le thème/couleurs que tu veux, je te le refais sur mesure.";
+    return "La création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes, je le créerai en entier dans la fenêtre de travail.";
   if(/(bot|discord)/.test(low))
     return "Voici un bot Discord de base qui répond à !ping 👇\n\n```python\nimport discord\nfrom discord.ext import commands\n\nbot=commands.Bot(command_prefix='!',intents=discord.Intents.all())\n\n@bot.event\nasync def on_ready():\n    print('Connecté :',bot.user)\n\n@bot.command()\nasync def ping(ctx):\n    await ctx.send('Pong ! 🏓')\n\nbot.run('TON_TOKEN_ICI')\n```\n\n1. `pip install discord.py`\n2. Crée l'application sur discord.com/developers, copie le token\n3. Remplace TON_TOKEN_ICI, lance `python bot.py`\n4. Dis-moi les commandes que tu veux, je les ajoute.";
   
@@ -1407,7 +1410,7 @@ async function geminiText(prompt,image,model,timeoutMs){
 function mentoraKind(text,hasPhoto){
   const low=" "+String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")+" ";
   if(hasPhoto)return{kind:"devoir-photo",complex:true};
-  if(/(site|page web|landing|portfolio|boutique en ligne)/.test(low)&&/(cree|creer|fais|fait|genere|modifie|veux|besoin)/.test(low))return{kind:"site",complex:true};
+  if(/(site|page web|landing|portfolio|boutique|restaurant|application web|app web|vitrine)/.test(low)&&/(cree|creer|fais|fait|genere|modifie|veux|besoin|construis|developpe)/.test(low))return{kind:"site",complex:true};
   if(/prompt/.test(low))return{kind:"prompt-pro",complex:true};
   if(/(code|script|fonction|javascript|python|bug|erreur|programme|application|bot discord)/.test(low))return{kind:"code",complex:true};
   if(/(devoir|exercice|corrige|brevet|controle|dissertation|redaction|expose)/.test(low))return{kind:"devoir",complex:true};
@@ -1435,7 +1438,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
     "- Maths / logique : méthode étape par étape, calculs vérifiés, résultat final en gras à la fin. Attention aux pièges (pourcentages successifs, tous/certains).",
     "- Devoir / photo de devoir : lis TOUTES les questions visibles, réponds dans l'ordre, numérote comme l'énoncé, vocabulaire du niveau de l'élève, méthode + résultat pour chaque exercice. Si une partie est illisible, dis laquelle au lieu d'inventer.",
     "- Code : code complet et fonctionnel, jamais de points de suspension à la place du code demandé. Vérifie en silence les erreurs courantes (variables, parenthèses, cas limites : tableau vide, zéro, texte vide). Explique brièvement comment lancer et tester.",
-    "- Site : une courte phrase, puis UN bloc de code html autonome complet (CSS et JS intégrés, boutons, menus et animations fonctionnels, beau sur téléphone), puis les étapes de mise en ligne (fichier index.html, GitHub Pages ou Vercel). Jamais CodePen. Modification d'un site de la conversation = renvoie le bloc html complet mis à jour.",
+    "- Site : niveau agence web. Brief interne (sujet, cible, palette, sections) puis UN bloc html autonome complet : navigation mobile, hero fort, au moins 6 sections adaptées au sujet, cartes/produits ou services, preuve sociale ou avis, prix ou offre si pertinent, FAQ, contact/CTA, footer. Responsive mobile d'abord, animations douces, interactions JS réellement fonctionnelles (menu, filtres/panier/réservation/formulaire selon sujet), textes français réalistes, aucun lorem ipsum, aucun framework externe, visuels en CSS/SVG/dégradés pour un aperçu fiable. Puis étapes de mise en ligne. Jamais CodePen. Modification = bloc html complet mis à jour sans perdre le reste.",
     "- Image : les images sont créées directement par Mentora Ex et affichées dans la conversation (1 ou 2). Ne donne jamais de lien d'image externe ni de prompt à copier pour une image. Si on demande un LIEN, donne le lien en texte, jamais en image ni en site.",
     "- Prompt pro : un vrai prompt professionnel, détaillé, adapté exactement au contexte (secteur, cible, objectif, contraintes), directement copiable, jamais de modèle générique avec crochets à remplir.",
     "- Business / argent : concret, chiffres et hypothèses annoncées, étapes d'action, risques honnêtes. Jamais de promesse de gains garantis.",
@@ -1632,10 +1635,11 @@ $("formChat").addEventListener("submit", e=>{
   const robloxReq=!docs&&exMode==="claude"&&isRobloxRequest(text);
   const imgReq=docs||robloxReq?null:imageRequest(text,uploaded);
   const discordReq=!docs&&isDiscordServerRequest(text);
-  const mode=robloxReq?{id:"roblox",label:"Roblox",complex:true}:mentoraMode(text,{discord:discordReq,image:!!imgReq,docs,photos:uploaded});
+  const siteReq=!docs&&!uploaded&&!robloxReq&&!discordReq&&isSiteRequest(text,u);
+  const mode=robloxReq?{id:"roblox",label:"Roblox",complex:true}:mentoraMode(text,{discord:discordReq,image:!!imgReq,docs,photos:uploaded,site:siteReq});
   setModeBadge(mode);
   const kindInfo={kind:mode.id,complex:mode.complex};
-  const creation=(mode.id==="creation"||discordReq||robloxReq||(!docs&&isProjectEdit(text)));
+  const creation=(siteReq||mode.id==="creation"||discordReq||robloxReq||(!docs&&isProjectEdit(text)));
   if(creation&&!isUnlimited(u)&&effPlan(u)==="gratuit"){
     setTimeout(()=>addMsg("ai","🔒 La création de sites et de serveurs Discord est réservée aux formules Premium dès 9,99 €/mois. Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/4vtkAhASc"),350);
     return;
@@ -1657,6 +1661,13 @@ $("formChat").addEventListener("submit", e=>{
     addMsg("ai","Mentora Ex prépare ton serveur Discord…");
     discordServerFlow(text,u).then(t=>replaceLastAi(t))
       .catch(()=>replaceLastAi("Désolée, la préparation du serveur a échoué. Réessaie, ou dis-moi le thème du serveur."))
+      .finally(()=>renderDashStats(u));
+    return;
+  }
+  if(siteReq){
+    addMsg("ai",isProjectEdit(text)?"🛠️ Mentora modifie ton site…":"🛠️ Mentora crée ton site dans la fenêtre de travail…");
+    siteFlow(text,u).then(t=>replaceLastAi(t))
+      .catch(()=>replaceLastAi("Désolée, la création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes."))
       .finally(()=>renderDashStats(u));
     return;
   }
@@ -1699,6 +1710,13 @@ function replaceLastAi(t,images){clearInterval(typingTimer);
     const chats=loadChats(),c=chats.find(x=>x.id===currentChatId);
     if(c&&c.messages.length&&c.messages[c.messages.length-1].who==="ai"){c.messages[c.messages.length-1].text=t;c.messages[c.messages.length-1].images=images;}
     saveChats(chats);renderChatLog();return;
+  }
+  if(String(t).includes("```html")){
+    const chats=loadChats(),c=chats.find(x=>x.id===currentChatId);
+    if(c&&c.messages.length&&c.messages[c.messages.length-1].who==="ai")c.messages[c.messages.length-1].text=t;
+    saveChats(chats);renderChatLog();
+    const w=extractWorkFromReply(t);if(w)openWorkPanel(w.title,w.code,w.kind);
+    return;
   }
   let i=0;const words=String(t).split(/(\s+)/);
   const iv=setInterval(()=>{i+=3;const part=words.slice(0,i).join("");
@@ -1846,6 +1864,121 @@ function extractWorkFromReply(t){
   const pm=String(t).match(/```python\s*([\s\S]*?)```/);
   if(pm)return{title:"Code Python",code:pm[1].trim(),kind:"python"};
   return null;
+}
+/* ---------- Mode Muse : création de site dédiée, validée avant affichage ---------- */
+const SITE_DESIGN_RULES=[
+"Tu es Mentora Ex en MODE MUSE, directrice artistique + développeuse front-end senior. Tu livres un site au niveau d'une agence web, pas une page d'exemple.",
+"BRIEF INTERNE OBLIGATOIRE avant de coder (ne l'affiche pas) : sujet exact, public cible, objectif de conversion, nom de marque inventé si absent, palette cohérente (1 couleur principale, 1 accent, neutres), typographie système élégante, ton des textes, sections adaptées au sujet.",
+"FORMAT DE RÉPONSE STRICT : une phrase courte de présentation, puis UN seul bloc ```html ... ```, puis 3 étapes courtes de mise en ligne. Rien d'autre. Le HTML doit être COMPLET : <!DOCTYPE html>, <html lang=\"fr\">, head avec charset, viewport, title, meta description, style complet, body complet, script complet, </body></html>. Jamais tronqué, jamais de ... , jamais de code à compléter.",
+"DESIGN SYSTEM IMPOSÉ :",
+"- Mobile d'abord, parfait à 390px de large, puis tablette et ordinateur. Aucun débordement horizontal, textes lisibles, zones tactiles d'au moins 44px.",
+"- Navigation fixe ou sticky avec logo texte, liens d'ancre vers les sections, bouton CTA, et menu burger mobile réellement fonctionnel.",
+"- Hero fort plein écran ou presque : grand titre accrocheur propre au sujet, sous-titre concret, 2 boutons d'action, élément visuel riche en CSS/SVG/dégradés/formes (pas d'image externe qui peut casser), badges de confiance ou chiffres clés.",
+"- Au moins 6 sections utiles adaptées au sujet, par exemple : services/produits ou menu/galerie, bénéfices, réalisations ou plats/produits phares, avis clients, prix/offres ou formules, FAQ, contact/réservation/commande, footer complet. Une boutique a des produits avec prix et panier ; un restaurant a menu, plats, horaires et réservation ; un portfolio a galerie filtrable et services ; une landing IA a fonctionnalités, démonstration interactive, prix et FAQ.",
+"- Cartes soignées, espacements généreux, coins arrondis, ombres douces, hiérarchie typographique claire, contrastes accessibles, états hover/focus visibles.",
+"- Animations douces : apparition des sections au scroll (IntersectionObserver), transitions boutons/cartes, aucun effet qui gêne la lecture. Respecter prefers-reduced-motion.",
+"- Interactions JavaScript RÉELLEMENT fonctionnelles selon le sujet : menu mobile, filtres, panier avec total, onglets menu, formulaire avec validation et message de confirmation, FAQ accordéon, compteur, toast. Aucun bouton mort, aucun lien # sans action, aucun alert() sauf confirmation pertinente.",
+"- Textes français réalistes, précis et vendeurs, propres au sujet : vrais noms de produits/services/plats, prix plausibles en euros, avis crédibles, FAQ utiles. Aucun lorem ipsum, aucun texte générique type Bienvenue sur mon site.",
+"- Aucun framework ni CDN externe (pas de Tailwind, pas de Font Awesome) : CSS et JS intégrés uniquement, polices système. Visuels : dégradés, motifs CSS, SVG inline, formes, emojis sobres et peu nombreux. Le site doit être beau même sans Internet.",
+"- Code propre : variables CSS, classes réutilisables, JS en fin de body, aucun erreur de syntaxe, IDs utilisés par le JS présents dans le HTML, formulaires avec labels.",
+"QUALITÉ MINIMALE : vise 16 000 à 24 000 caractères de HTML riche et dense, CSS efficace sans répétitions. Mieux vaut complet et soigné que court, mais ne gonfle pas le code. Avant de répondre, relis mentalement : toutes les balises fermées, JS valide, menu mobile ok, sections présentes, aucun bouton mort."
+].join("\n");
+function isSiteRequest(text,u){
+  const low=" "+normFr(text)+" ";
+  if(isDiscordServerRequest(text)||isRobloxRequest(text))return false;
+  if(isProjectEdit(text))return true;
+  const create=/(cree|creer|fais|fait|genere|construis|developpe|monte|veux|besoin)/.test(low);
+  const subject=/(site|page web|landing|portfolio|boutique|restaurant|vitrine|application web|app web|page de vente|page d'accueil)/.test(low);
+  if(create&&subject)return true;
+  /* En Mode Muse actif, une demande de création vaut création de site même sans le mot site */
+  if(u&&exActive(u)&&exModeOf(u)==="muse"&&create&&/(boutique|restaurant|portfolio|entreprise|marque|produit|service|agence|salon|hotel|cafe|parfum|vetement|ia|application|page)/.test(low))return true;
+  return false;
+}
+function extractSiteHtml(t){
+  const txt=String(t||"");
+  const m=txt.match(/```html\s*([\s\S]*?)```/i);
+  if(m)return m[1].trim();
+  const start=txt.search(/<!DOCTYPE html|<html[\s>]/i);
+  if(start>=0){
+    const end=txt.toLowerCase().lastIndexOf("</html>");
+    if(end>start)return txt.slice(start,end+7).trim();
+    return txt.slice(start).replace(/```\s*$/,"").trim();
+  }
+  return "";
+}
+function validateSiteHtml(html){
+  const issues=[];const h=String(html||"");
+  if(h.length<9000)issues.push("site trop court/basique ("+h.length+" caractères, vise au moins 18000)");
+  if(!/<!DOCTYPE html>/i.test(h))issues.push("doctype absent");
+  if(!/<\/html>\s*$/i.test(h.trim()))issues.push("HTML tronqué, </html> absent en fin");
+  if(!/name=["']viewport["']/i.test(h))issues.push("viewport mobile absent");
+  if(!/<nav[\s>]/i.test(h))issues.push("navigation absente");
+  if(!/<footer[\s>]/i.test(h))issues.push("footer absent");
+  const sections=(h.match(/<section[\s>]/gi)||[]).length;
+  if(sections<5)issues.push("seulement "+sections+" sections, il en faut au moins 6 utiles");
+  if(/lorem ipsum/i.test(h))issues.push("lorem ipsum interdit");
+  if(/cdn\.tailwindcss|cdnjs|font-awesome/i.test(h))issues.push("framework/CDN externe interdit");
+  if(!/@media/i.test(h))issues.push("responsive @media absent");
+  const scripts=[...h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]);
+  if(!scripts.length)issues.push("aucun JavaScript interactif");
+  scripts.forEach((code,i)=>{try{new Function(code)}catch(e){issues.push("erreur de syntaxe JS script "+(i+1)+" : "+e.message)}});
+  const ids=new Set([...h.matchAll(/\bid=["']([^"']+)["']/gi)].map(x=>x[1]));
+  const used=new Set([...h.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map(x=>x[1]));
+  used.forEach(id=>{if(!ids.has(id))issues.push("JS cherche l'id absent #"+id)});
+  return{ok:!issues.length,issues,sections,chars:h.length};
+}
+function setWorkStatus(txt){
+  const el=$("workStatus");if(!el)return;
+  el.textContent=txt||"";el.classList.toggle("show",!!txt);
+}
+async function siteModelCall(prompt){
+  /* Modèle fort d'abord, un nouvel essai s'il est en quota, puis modèle rapide avec le même prompt pro */
+  try{return await geminiText(prompt,undefined,"gemini-3-flash-preview",90000)}
+  catch(e1){
+    setWorkStatus("⏳ Le modèle le plus fort est très demandé, je réessaie une fois pour garder la qualité…");
+    await sleep(4000);
+    try{return await geminiText(prompt,undefined,"gemini-3-flash-preview",90000)}
+    catch(e2){
+      setWorkStatus("⏳ Modèle fort indisponible, je continue avec le modèle rapide et le même niveau d'exigence…");
+      return await geminiText(prompt,undefined,undefined,90000);
+    }
+  }
+}
+async function siteFlow(text,u){
+  const editing=isProjectEdit(text);
+  const current=editing?(loadProject().code||""):"";
+  openWorkPanel(editing?"Modification du site":"Création du site",current||"Mentora prépare ton site…","site",false);
+  setWorkStep(0);
+  setWorkStatus(editing?"🧠 Je relis ton site actuel et j'applique seulement ta modification, sans tout recommencer…":"🧠 Brief en cours : sujet, public, couleurs, sections et interactions adaptées à ta demande…");
+  const memKey="lia_memoire_";let perso="";try{perso=localStorage.getItem(memKey+(sessionEmail()||"guest"))||""}catch(e){}
+  const prompt=SITE_DESIGN_RULES
+    +(perso?"\nMémoire personnelle de l'utilisateur : "+perso:"")
+    +feedbackPrompt()
+    +(editing?"\n\nMODIFICATION DEMANDÉE : "+text+"\nApplique uniquement cette modification au site ci-dessous, garde tout le reste (design, sections, textes, interactions), et renvoie le bloc html complet mis à jour au même niveau de qualité.\n--- SITE ACTUEL ---\n"+current+"\n--- FIN DU SITE ACTUEL ---"
+      :"\n\nDEMANDE DE L'UTILISATEUR : "+text+"\nCrée maintenant le site complet correspondant, prêt à montrer à un client.")
+    +"\nPseudo : "+u.pseudo+".";
+  setTimeout(()=>{setWorkStep(1);setWorkStatus("🎨 Je construis le design, les sections et les interactions… Ça peut prendre 20 à 60 secondes pour un vrai site complet, ne ferme pas la fenêtre.");},700);
+  let reply=await siteModelCall(prompt);
+  let html=extractSiteHtml(reply);
+  let check=validateSiteHtml(html);
+  if(!check.ok){
+    setWorkStep(2);setWorkStatus("🔎 Je relis le site généré : "+check.issues.slice(0,3).join(" · ")+". Je corrige avant de te le montrer…");
+    const repairPrompt=SITE_DESIGN_RULES+"\n\nLe site ci-dessous ne passe pas le contrôle qualité. Corrige TOUS ces problèmes :\n- "+check.issues.join("\n- ")
+      +"\nGarde le sujet et les bons éléments, enrichis jusqu'au niveau agence, et renvoie une phrase courte puis le bloc html complet corrigé.\nDemande d'origine : "+text+"\n--- SITE À CORRIGER ---\n"+html+"\n--- FIN ---";
+    try{
+      const repaired=await siteModelCall(repairPrompt);
+      const html2=extractSiteHtml(repaired),check2=validateSiteHtml(html2);
+      if(html2&&(check2.ok||check2.issues.length<check.issues.length)){html=html2;check=check2;reply=repaired;}
+    }catch(e){/* on garde la meilleure version obtenue */}
+  }
+  if(!html)throw new Error("site-vide");
+  setWorkStep(2);setWorkStatus("▶️ Site prêt, je le teste dans l'aperçu…");
+  const titleMatch=html.match(/<title>([^<]+)<\/title>/i);
+  const title=titleMatch?titleMatch[1].trim().slice(0,60):"Site Mentora";
+  openWorkPanel(title,html,"site");
+  setTimeout(()=>setWorkStatus(check.ok?"✅ Site complet et testé : aperçu ci-dessus, code dans l'onglet Code, téléchargeable. Dis-moi une modification, je l'applique sans tout recommencer.":"⚠️ Site affiché, mais contrôle qualité incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille."),2000);
+  const intro=editing?"✅ Modification appliquée, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code.";
+  return intro+"\n\n```html\n"+html+"\n```\n\nPour le mettre en ligne : télécharge le fichier avec le bouton ⬇️, nomme-le index.html, puis dépose-le sur GitHub Pages ou Vercel. Dis-moi ce que tu veux changer (couleurs, sections, prix, textes), je modifie ce site sans tout recommencer.";
 }
 async function discordServerFlow(text,u){
   openWorkPanel("Serveur Discord","Préparation du plan de ton serveur…","discord",false);
@@ -2070,7 +2203,7 @@ async function robloxFlow(text,u){
     +"=== FICHIER: README.md ===\n(guide en français : présentation du jeu, arborescence Explorer exacte, où placer chaque script, comment tester avec Play, comment publier)\n"
     +"Règles : au minimum un script serveur, un script client si l'interface le demande, un module de configuration, et le README. Si la demande parle de magasin, monnaie, personnages/PNJ, sauvegarde ou niveaux, implémente vraiment ces systèmes (leaderstats, DataStore avec pcall, RemoteEvents, interface GUI créée par code). Noms de fichiers = chemin Explorer exact + nom. Extensions : .server.lua pour Script, .client.lua pour LocalScript, .lua pour ModuleScript. Code commenté en français, prêt à coller dans Roblox Studio.";
   let t;
-  try{t=await geminiText(prompt,undefined,"gemini-3-flash-preview",60000)}catch(e){t=await geminiText(prompt)}
+  try{t=await geminiText(prompt,undefined,"gemini-3-flash-preview",90000)}catch(e){t=await geminiText(prompt)}
   const files=parseRobloxFiles(t);
   if(!files.length||!files.some(f=>/\.lua$/i.test(f.name)))throw new Error("roblox-empty");
   openWorkPanel("Projet Roblox",t.trim(),"roblox");
