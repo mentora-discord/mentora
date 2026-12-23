@@ -486,7 +486,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
    <button class="btn btn-primary" type="submit">Créer mon compte</button>
   </form>
   <div class="sep">ou</div>
-  <a class="btn btn-discord" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" target="_blank" rel="noopener">💬 Continuer avec Discord</a>
+  <a class="btn btn-discord" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" rel="noopener">💬 Continuer avec Discord</a>
   <p class="center" style="margin-top:18px;color:var(--mut)">Déjà un compte ? <button class="link" onclick="showView('login')">Se connecter</button></p>
  </div>
 </div>
@@ -522,7 +522,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
   </form>
   <p class="center" style="margin-top:14px"><button class="link" onclick="showView('forgot')">Mot de passe oublié ?</button></p>
   <div class="sep">ou</div>
-  <a class="btn btn-discord" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" target="_blank" rel="noopener">💬 Continuer avec Discord</a>
+  <a class="btn btn-discord" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" rel="noopener">💬 Continuer avec Discord</a>
   <p class="center" style="margin-top:18px;color:var(--mut)">Pas encore de compte ? <button class="link" onclick="showView('register')">Créer un compte</button></p>
  </div>
 </div>
@@ -977,13 +977,16 @@ function renderDash(){
 }
 function setPlan(plan){
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
-  if(!u) return; u.plan=plan; saveUsers(users); renderDash();
+  if(!u) return;
+  if(plan!=="gratuit"&&!isPatronUser(u)){mentoraToast("🔒 Les formules Premium s'activent après paiement confirmé ou don du Patron.");return}
+  u.plan=plan; saveUsers(users); renderDash();
 }
 $("formProfile").addEventListener("submit", e=>{
   e.preventDefault();
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
   const email=$("profEmail").value.trim().toLowerCase();
   if(email!==u.email && users.some(x=>x.email===email)) return mentoraToast("Cet e-mail est déjà utilisé.");
+  if(email===PATRON_EMAIL && !isPatronUser(u)) return mentoraToast("🔒 Cet e-mail est réservé au Patron.");
   u.pseudo=$("profPseudo").value.trim()||u.pseudo; u.email=email;
   saveUsers(users); updateSessionEmail(email);
   refreshNav(); renderDash();
@@ -1116,7 +1119,7 @@ const PAID_FEATURES=[
 ];
 let currentChatId=null;
 function chatsKey(){return "mentora_chats_"+(sessionEmail()||"guest")}
-function loadChats(){try{return JSON.parse(localStorage.getItem(chatsKey())||"[]")}catch(e){return[]}}
+function loadChats(){try{const c=JSON.parse(localStorage.getItem(chatsKey())||"[]");if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map(x=>({id:x.id||Date.now(),title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string")}))}catch(e){return[]}}
 function saveChats(c){try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e){let kept=false;for(let i=c.length-1;i>=0;i--)for(let j=c[i].messages.length-1;j>=0;j--){if(c[i].messages[j].images||c[i].messages[j].image){if(kept){delete c[i].messages[j].images;delete c[i].messages[j].image}else kept=true}}try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e2){c.forEach(x=>x.messages.forEach(m=>{delete m.images;delete m.image}));try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e3){}}}}
 function ensureChat(u){
   let chats=loadChats();
@@ -1139,7 +1142,10 @@ function copyCodeBlock(i,btn){if(navigator.clipboard&&codeBlocks[i]!=null)naviga
 function mentoraFmt(t){
   const blocks=[];
   let s=String(t||"").replace(/```(\w*)\n([\s\S]*?)```/g,(m,lang,code)=>{blocks.push({lang,code:code.trim()});return "\u0001"+(blocks.length-1)+"\u0001"});
-  const inline=x=>escapeHtml(x).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/!\[[^\]]*\]\((https:[^)\s]+)\)/g,'<img class="gen-img" loading="lazy" alt="Image générée par Mentora Ex" src="$1">').replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const inline=x=>{const imgs=[];let y=escapeHtml(x).replace(/!\[[^\]]*\]\((https:[^)\s]+)\)/g,(m,u)=>{imgs.push(u);return "\u0002"+(imgs.length-1)+"\u0002"});
+    y=y.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
+      .replace(/(https:\/\/[^\s<]+)/g,(m)=>{let trail="";while(/[.,;:!?)]$/.test(m)){trail=m.slice(-1)+trail;m=m.slice(0,-1)}return '<a href="'+m+'" target="_blank" rel="noopener">'+m+"</a>"+trail});
+    return y.replace(/\u0002(\d+)\u0002/g,(m,i)=>'<img class="gen-img" loading="lazy" alt="Image générée par Mentora Ex" src="'+imgs[+i]+'">')};
   const lines=s.split("\n");let out="",list=null,table=[];
   const flushList=()=>{if(list){out+="</"+list+">";list=null}};
   const flushTable=()=>{if(table.length>1){const rows=table.filter(r=>!/^\|[\s:|-]+\|$/.test(r.trim()));out+="<table>"+rows.map((r,i)=>"<tr>"+r.trim().replace(/^\||\|$/g,"").split("|").map(c=>"<"+(i?"td":"th")+">"+inline(c.trim())+"</"+(i?"td":"th")+">").join("")+"</tr>").join("")+"</table>"}else if(table.length)out+=inline(table[0])+"<br>";table=[]};
@@ -1177,9 +1183,10 @@ function speakMsg(text,btn){
   if(btn)btn.textContent="⏹️";
   speechSynthesis.speak(u);
 }
-function renderChatLog(){ renderLiaCounter();
+function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
+  const sr=$("suggestRow");if(sr){const cc=loadChats().find(x=>x.id===currentChatId);const last=cc&&cc.messages[cc.messages.length-1];sr.style.display=(cc&&cc.messages.length>1&&last&&last.who==="ai"&&!/Mentora (Ex )?(écrit|cherche|lit|réfléchit|crée|modifie|prépare)/.test(last.text))?"":"none"}
   const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";
-  if(c)c.messages.forEach(m=>{
+  if(c)c.messages.forEach((m,mi)=>{
     const d=document.createElement("div");d.className="msg "+m.who;
     if(m.who==="ai"){
       const fmt=mentoraFmt;
@@ -1198,7 +1205,8 @@ function renderChatLog(){ renderLiaCounter();
       }else if(m.text.includes("```html")){
         d.textContent="Création de ton site…";
       }else{
-        d.innerHTML=fmt(m.text);
+        d.innerHTML=fmt(m.text.replace(/\[\[MENTORA_PDF\]\]/g,""));
+        if(m.text.includes("[[MENTORA_PDF]]")){const b=document.createElement("button");b.type="button";b.className="gen-dl";b.textContent="📄 Télécharger le PDF";b.onclick=downloadMentoraPdf;d.appendChild(b)}
       }
       if(Array.isArray(m.images)&&m.images.length){
         const grid=document.createElement("div");grid.className="gen-grid";
@@ -1242,28 +1250,40 @@ function renderChatLog(){ renderLiaCounter();
         form.append(inp,send);a.after(form);inp.focus();
       };
       const sp=document.createElement("button");sp.textContent="🔊";sp.title="Écouter la réponse";sp.onclick=()=>speakMsg(m.text,sp);
-      a.append(cp,sp,lk,dl);log.appendChild(a);
+      a.append(cp,sp,lk,dl);
+      if(mi===c.messages.length-1&&c.messages.some(x=>x.who==="me")){const rg=document.createElement("button");rg.textContent="↻";rg.title="Régénérer la réponse";rg.onclick=()=>{const lastMe=[...c.messages].reverse().find(x=>x.who==="me");if(lastMe&&lastMe.text)quickAsk(lastMe.text)};a.appendChild(rg)}
+      log.appendChild(a);
     }
   });
   log.scrollTop=log.scrollHeight;
 }
 function eraseMemory(){try{localStorage.removeItem("lia_memoire_"+(sessionEmail()||"guest"))}catch(e){}renderDash();mentoraToast("🧠 Mémoire Mentora effacée.")}
+let pendingDeleteId=null,pendingDeleteTimer=null;
 function deleteConversation(id){
+  if(pendingDeleteId!==id){pendingDeleteId=id;mentoraToast("🗑️ Clique encore sur 🗑️ pour supprimer cette conversation.");clearTimeout(pendingDeleteTimer);pendingDeleteTimer=setTimeout(()=>pendingDeleteId=null,4000);return}
+  pendingDeleteId=null;clearTimeout(pendingDeleteTimer);
   let chats=loadChats().filter(c=>c.id!==id);
   if(!chats.length)chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 😌 On parle de quoi ?"}]}];
   saveChats(chats);
   if(currentChatId===id)currentChatId=chats[0].id;
   renderHistory();renderChatLog();mentoraToast("🗑️ Conversation supprimée.");
 }
+function isPdfRequest(text){const low=normFr(text);return /\bpdf\b/.test(low)&&/(fais|fait|cree|genere|prepare|donne|veux|besoin|telecharge|document|fiche|cours|planning|devoir)/.test(low)}
+function downloadMentoraPdf(){
+  try{const d=JSON.parse(localStorage.getItem("mentora_last_pdf_"+(sessionEmail()||"guest"))||"null");
+  if(!d||!d.text){mentoraToast("Aucun PDF prêt pour le moment.");return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(makeTextPdf(d.title||"Document Mentora Ex",d.text));a.download="mentora-document.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }catch(e){mentoraToast("Je n'ai pas réussi à créer le PDF. Réessaie.")}
+}
 function exportChat(){
   const c=loadChats().find(x=>x.id===currentChatId);
   if(!c){mentoraToast("Aucune conversation à télécharger.");return}
-  const txt="MENTORA EX IA — "+c.title+"\nExporté le "+new Date().toLocaleString("fr-FR")+"\n\n"+c.messages.map(m=>(m.who==="me"?"Moi : ":"Mentora Ex : ")+(m.text||"")).join("\n\n");
+  const txt="Exporté le "+new Date().toLocaleString("fr-FR")+"\n\n"+c.messages.map(m=>(m.who==="me"?"Moi : ":"Mentora Ex : ")+(m.text||"")).join("\n\n");
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
-  a.download="mentora-conversation.txt";a.click();
+  a.href=URL.createObjectURL(makeTextPdf("MENTORA EX IA - "+c.title,txt));
+  a.download="mentora-conversation.pdf";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  mentoraToast("⬇️ Conversation téléchargée.");
+  mentoraToast("⬇️ Conversation téléchargée en PDF.");
 }
 function openConversation(id){currentChatId=id;renderHistory();renderChatLog();toggleHistory(false)}
 function newChat(){
@@ -1445,9 +1465,10 @@ function cleanSearchQuery(text){
     .replace(/[?!.]+/g," ")
     .replace(/\s+/g," ").trim();
 }
+async function fetchTimeout(url,ms){const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),ms||8000);try{return await fetch(url,{signal:ctrl.signal})}finally{clearTimeout(t)}}
 async function wikiSearch(lang,query){
   const api="https://"+lang+".wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch="+encodeURIComponent(query);
-  const r=await fetch(api);
+  const r=await fetchTimeout(api);
   if(!r.ok)throw new Error("wiki "+r.status);
   const j=await r.json();
   const hits=(j.query&&j.query.search)||[];
@@ -1455,7 +1476,7 @@ async function wikiSearch(lang,query){
     let extract=String(h.snippet||"").replace(/<[^>]+>/g,"");
     let url="https://"+lang+".wikipedia.org/wiki/"+encodeURIComponent(h.title.replace(/ /g,"_"));
     try{
-      const sr=await fetch("https://"+lang+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(h.title.replace(/ /g,"_")));
+      const sr=await fetchTimeout("https://"+lang+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(h.title.replace(/ /g,"_")));
       if(sr.ok){const sj=await sr.json();if(sj.extract)extract=sj.extract;
         if(sj.content_urls&&sj.content_urls.desktop&&sj.content_urls.desktop.page)url=sj.content_urls.desktop.page;}
     }catch(e){}
@@ -1464,7 +1485,7 @@ async function wikiSearch(lang,query){
   return sources.filter(x=>x.extract);
 }
 async function ddgSearch(query){
-  const r=await fetch("https://api.duckduckgo.com/?format=json&no_html=1&skip_disambig=1&q="+encodeURIComponent(query));
+  const r=await fetchTimeout("https://api.duckduckgo.com/?format=json&no_html=1&skip_disambig=1&q="+encodeURIComponent(query));
   if(!r.ok)throw new Error("ddg "+r.status);
   const j=await r.json();
   if(j.AbstractText&&j.AbstractURL)return[{title:j.Heading||query,url:j.AbstractURL,extract:String(j.AbstractText).slice(0,900)}];
@@ -1812,7 +1833,10 @@ $("formChat").addEventListener("submit", e=>{
         }
       }
       const t=await liaApi(text,u,uploaded,docs,sources,mode);
-      replaceLastAi(sources?t+sourcesBlock(sources):t);
+      if(isPdfRequest(text)&&!docs){
+        try{localStorage.setItem("mentora_last_pdf_"+(sessionEmail()||"guest"),JSON.stringify({title:"Document Mentora Ex",text:t,at:Date.now()}))}catch(e){}
+        replaceLastAi(t+"\n\n[[MENTORA_PDF]]");
+      }else replaceLastAi(sources?t+sourcesBlock(sources):t);
     })().catch(()=>{ replaceLastAi(liaFallback(text,u)||"Désolée, je n'ai pas réussi à répondre cette fois. Réessaie dans quelques secondes."); }).finally(()=>renderDashStats(u));
   }
 });
@@ -2833,13 +2857,14 @@ function applyLang(){
 }
 const FEATURE_ROWS=[
 ["Discussion Mentora Ex",1,1,1,1],["Utilisation 100 %, réinitialisation tous les 8 ou 10 jours",1,0,0,0],["Réserve d'utilisation ×10 / ×40",0,1,1,1],
-["Photos et devoirs",1,1,1,1],["Images générées dans le chat",1,1,1,1],["Sites affichés dans le chat + code",1,1,1,1],
+["Photos et devoirs",1,1,1,1],["Images générées dans le chat",1,1,1,1],["Sites affichés dans le chat + code",0,1,1,1],
 ["Documents PDF/texte/CSV/code analysés",1,1,1,1],["Recherche Internet avec sources",1,1,1,1],["Modes automatiques (raisonnement, rédaction, code…)",1,1,1,1],["Mémoire des corrections 👍/👎",1,1,1,1],["Projets complexes en priorité",0,0,1,1],
 ["MENTORA EX IA 14 jours (modes ChatGPT / Muse / Claude)",0,0,0,1],["Messages illimités, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création avancée sites/applis/projets",0,0,0,1]
 ];
 function renderFeatures(){const el=$("featureRows");if(!el)return;el.innerHTML=FEATURE_ROWS.map(r=>"<tr><td>"+escapeHtml(r[0])+"</td>"+r.slice(1).map(v=>"<td>"+(v?"✅":"❌")+"</td>").join("")+"</tr>").join("")}
 
 refreshNav();
+try{const _q=new URLSearchParams(location.search);if(_q.get("code")){history.replaceState(null,"",location.pathname);showView(currentUser()?"dashboard":"login");setTimeout(()=>mentoraToast("💬 Discord a répondu, mais la connexion du compte Mentora par Discord demande le backend : crée ton compte avec e-mail pour l'instant, rien n'est perdu."),400);}}catch(e){}
 </script>
 </body>
 </html>
