@@ -186,6 +186,9 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 .gpt details.site-code pre{background:#0d1117;color:#e6edf3;padding:14px;border-radius:12px;overflow:auto;font-size:.82rem;white-space:pre}
 .gpt .hosting-steps{margin-top:12px;background:#f4f7ff;border:1px solid #dbe4ff;border-radius:14px;padding:12px 16px}
 .gpt .hosting-steps ol{margin:8px 0 0 18px;padding:0}
+.gpt-title{display:inline-flex;align-items:center;gap:8px}.demo-badge{background:#f59e0b;color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:999px}
+#photoPreview{position:relative;flex:0 0 auto;width:46px;height:46px}#photoPreview[hidden]{display:none}#photoPreview img{width:46px;height:46px;object-fit:cover;border-radius:12px;display:block}#photoPreview button{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border:none;border-radius:50%;background:#111;color:#fff;font-size:.72rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.gpt .msg.me img.user-photo{max-width:min(260px,100%);height:auto;border-radius:14px;display:block;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -443,16 +446,16 @@ body.lia-mode .gpt-note{flex:0 0 auto}
     <div class="gpt">
      <div class="gpt-top">
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
-      <span class="gpt-title">Mentora Ex</span>
+      <span class="gpt-title">Mentora Ex <span class="demo-badge">DÉMO</span></span>
       <span class="gpt-right">
 <button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬</button>
       </span>
      </div>
      <div class="chat-log" id="chatLog"></div>
      <form class="gpt-form" id="formChat">
-      <button class="gpt-plus" type="button" aria-label="Ajouter une photo" onclick="document.getElementById('photoInput').click()">＋</button><input id="photoInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="photoChoisie(this)">
+      <button class="gpt-plus" type="button" aria-label="Choisir une photo dans la galerie" onclick="document.getElementById('photoInput').click()">＋</button><input id="photoInput" type="file" accept="image/*" style="display:none" onchange="photoChoisie(this)">
+      <div id="photoPreview" hidden></div>
       <input id="chatInput" placeholder="Demander à Mentora Ex" autocomplete="off">
-      <button class="gpt-mic" type="button" aria-label="Micro" onclick="dictee()">🎤</button>
       <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
      </form>
      <p class="gpt-note"><span id="liaCounter"></span> Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
@@ -743,7 +746,7 @@ const PAID_FEATURES=[
 let currentChatId=null;
 function chatsKey(){return "mentora_chats_"+(sessionEmail()||"guest")}
 function loadChats(){try{return JSON.parse(localStorage.getItem(chatsKey())||"[]")}catch(e){return[]}}
-function saveChats(c){try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e){let kept=false;for(let i=c.length-1;i>=0;i--)for(let j=c[i].messages.length-1;j>=0;j--){if(c[i].messages[j].images){if(kept)delete c[i].messages[j].images;else kept=true}}try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e2){c.forEach(x=>x.messages.forEach(m=>delete m.images));try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e3){}}}}
+function saveChats(c){try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e){let kept=false;for(let i=c.length-1;i>=0;i--)for(let j=c[i].messages.length-1;j>=0;j--){if(c[i].messages[j].images||c[i].messages[j].image){if(kept){delete c[i].messages[j].images;delete c[i].messages[j].image}else kept=true}}try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e2){c.forEach(x=>x.messages.forEach(m=>{delete m.images;delete m.image}));try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e3){}}}}
 function ensureChat(u){
   let chats=loadChats();
   if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" 😏 Moi c'est Mentora Ex. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
@@ -791,7 +794,10 @@ function renderChatLog(){ renderLiaCounter();
         });
         d.appendChild(grid);
       }
-    }else d.textContent=m.text;
+    }else{
+      if(m.image){const im=document.createElement("img");im.className="user-photo";im.alt="Photo envoyée";im.src=m.image;d.appendChild(im)}
+      const tx=document.createElement("span");tx.textContent=m.text;d.appendChild(tx);
+    }
     log.appendChild(d);
     if(m.who==="ai"){
       const a=document.createElement("div");a.className="gpt-actions";
@@ -810,10 +816,10 @@ function newChat(){
   const c={id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 😌 On parle de quoi ?"}]};
   chats.unshift(c);saveChats(chats);currentChatId=c.id;renderHistory();renderChatLog();toggleHistory(false);
 }
-function addMsg(who,text){
+function addMsg(who,text,image){
   let chats=loadChats();let c=chats.find(x=>x.id===currentChatId);
   if(!c){c={id:Date.now(),title:"Nouvelle conversation",messages:[]};chats.unshift(c);currentChatId=c.id}
-  c.messages.push({who,text});
+  const msg={who,text};if(image)msg.image=image;c.messages.push(msg);
   if(who==="me"&&c.title==="Nouvelle conversation")c.title=text.slice(0,42);
   saveChats(chats);renderHistory();renderChatLog();
 }
@@ -824,7 +830,8 @@ async function dictee(){if(rec&&rec.state==="recording"){rec.stop();return}
  rec.ondataavailable=e=>chunks.push(e.data);
  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:rec.mimeType});const r=new FileReader();r.onload=()=>{photoData=r.result;$("chatInput").placeholder="Vocal prêt 🎤 écris ou envoie";$("chatInput").value="🎤 Message vocal"};r.readAsDataURL(b)};
  rec.start();$("chatInput").placeholder="Enregistrement… retouche 🎤 pour arrêter"}catch(e){alert("Micro refusé")}}
-function photoChoisie(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");const sc=Math.min(1,1024/Math.max(im.width,im.height));c.width=im.width*sc;c.height=im.height*sc;c.getContext("2d").drawImage(im,0,0,c.width,c.height);photoData=c.toDataURL("image/jpeg",.85);let p=document.getElementById("photoPreview");if(p)p.querySelector("img").src=photoData};im.src=r.result;photoData=r.result;let p=document.getElementById("photoPreview");if(!p){p=document.createElement("div");p.id="photoPreview";p.style.cssText="position:fixed;left:16px;bottom:110px;width:110px;z-index:999;background:#fff;border-radius:16px";document.body.appendChild(p)}p.innerHTML='<img src="'+photoData+'" style="width:110px;height:110px;object-fit:cover;border-radius:16px"><button onclick="photoData=null;this.parentNode.remove()" style="position:absolute;top:4px;right:4px;border-radius:50%;border:none;background:#0008;color:#fff;width:26px;height:26px">✕</button>';$("chatInput").focus()};r.readAsDataURL(f)}
+function clearPhoto(){photoData=null;const p=document.getElementById("photoPreview");if(p){p.hidden=true;p.innerHTML=""}const inp=document.getElementById("photoInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Demander à Mentora Ex"}
+function photoChoisie(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{photoData=r.result;const p=document.getElementById("photoPreview");p.hidden=false;p.innerHTML='<img src="'+photoData+'" alt="Photo choisie"><button type="button" aria-label="Enlever la photo" onclick="clearPhoto()">✕</button>';const im=new Image();im.onload=()=>{if(!photoData)return;const c=document.createElement("canvas");const sc=Math.min(1,1024/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);photoData=c.toDataURL("image/jpeg",.85);const pv=p.querySelector("img");if(pv)pv.src=photoData};im.src=r.result;$("chatInput").focus()};r.readAsDataURL(f)}
 function aiBrain(text,u){
   const norm=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const low=norm(text);
@@ -848,7 +855,7 @@ function liaFallback(text,u){
   
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function liaApi(text,u){
+async function liaApi(text,u,uploaded){
   if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
   const sys="Tu es Mentora Ex, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu discutes naturellement de tout : journée, jeux, business, histoires. Tu ne ramènes PAS tout à la création. Exemple salut ca va -> oui El hamdoulileh et toi. Tu retiens ce que l utilisateur t apprend (expressions, préférences) et tu réutilises. Les IMAGES (photo, personnage, logo, miniature, affiche) sont créées directement par Mentora Ex et affichées dans la conversation, y compris 2 images ensemble pour une miniature si demandé : ne donne jamais de lien d'image externe ni de prompt à copier pour une image. Si on te demande un LIEN, donne le lien en texte, jamais en image ni en site. Si on te demande un SITE, crée un vrai site professionnel complet : une courte phrase, puis UN bloc ```html autonome (CSS et JS intégrés, boutons et animations fonctionnels), puis les étapes pour le mettre en ligne (fichier index.html, GitHub Pages ou Vercel). Jamais CodePen. Si on te demande de MODIFIER un site déjà créé dans la conversation, renvoie le bloc html complet mis à jour. Si on te demande un PROMPT, rédige un vrai prompt professionnel détaillé adapté exactement à la demande et au contexte de la conversation, directement copiable, jamais de modèle générique avec crochets. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Premium 9,99€/mois, Premium 29,99€/mois, Premium 49,99€/mois illimité. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
@@ -856,7 +863,7 @@ async function liaApi(text,u){
   const memKey="lia_memoire_"+(sessionEmail()||"guest");let perso="";try{perso=localStorage.getItem(memKey)||""}catch(e){}
   const msgs=[{role:"system",content:sys+(perso?"\nCe que cet utilisateur t a appris, retiens-le : "+perso:"")}];
   if(c)c.messages.forEach(m=>{if(m.text!=="…"&&!/^Mentora Ex écrit/.test(m.text))msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
-  if(msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text}); if(photoData){msgs[msgs.length-1].image=photoData;photoData=null;$("chatInput").placeholder="Demander à Mentora Ex"}
+  if(msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text}); if(uploaded){msgs[msgs.length-1].image=uploaded}
   const attempts=[
     async()=>{const r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:msgs.map(m=>m.role+": "+m.content).join("\n"),image:(msgs[msgs.length-1]||{}).image})});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.text)throw new Error("empty");return j.text;},
     async()=>{const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
@@ -879,9 +886,9 @@ async function liaApi(text,u){
 }
 
 /* ---------- Mentora Ex : génération d'images (Cloudflare FLUX) ---------- */
-function imageRequest(text){
+function imageRequest(text,uploaded){
   const low=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  if(photoData&&/(devoir|exercice|corrige|repond|analyse|explique)/.test(low)&&!/(miniature|minia)/.test(low))return null;
+  if(uploaded&&/(devoir|exercice|corrige|repond|analyse|explique)/.test(low)&&!/(miniature|minia)/.test(low))return null;
   if(/(prompt|comment|pourquoi)/.test(low))return null;
   if(/(site|page web|application|appli|bot discord|serveur discord)/.test(low)&&!/(miniature|minia|logo)/.test(low))return null;
   const noun=/(image|miniature|minia|logo|affiche|illustration|dessin|personnage|photo)/.test(low);
@@ -974,7 +981,8 @@ function liaReply(text,u){
 $("formChat").addEventListener("submit", e=>{
   e.preventDefault();
   const text=$("chatInput").value.trim(); if(!text) return;
-  $("chatInput").value=""; addMsg("me",text);
+  const uploaded=photoData; clearPhoto();
+  $("chatInput").value=""; addMsg("me",text,uploaded);
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
   if(u&&!quotaExempt(u)){
     const q=loadQuota();
@@ -989,9 +997,8 @@ $("formChat").addEventListener("submit", e=>{
   saveUsers(users);
   if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450); }
   else{
-    const imgReq=imageRequest(text);
+    const imgReq=imageRequest(text,uploaded);
     if(imgReq){
-      const uploaded=photoData;photoData=null;const pv=document.getElementById("photoPreview");if(pv)pv.remove();
       addMsg("ai",imgReq.count===2?"🎨 Mentora Ex crée tes 2 images…":"🎨 Mentora Ex crée ton image…");
       createImages(text,imgReq,uploaded)
         .then(images=>replaceLastAi(images.length===2?"Voici tes 2 images 🎨 Tu peux les télécharger pour ta miniature.":"Voici ton image 🎨",images))
@@ -999,7 +1006,7 @@ $("formChat").addEventListener("submit", e=>{
         .finally(()=>renderDashStats(u));
     }else{
       addMsg("ai","Mentora Ex écrit…"); startTyping();
-      liaApi(text,u).then(t=>{ replaceLastAi(t); }).catch(()=>{ replaceLastAi(liaFallback(text,u)); }).finally(()=>renderDashStats(u));
+      liaApi(text,u,uploaded).then(t=>{ replaceLastAi(t); }).catch(()=>{ replaceLastAi(liaFallback(text,u)); }).finally(()=>renderDashStats(u));
     }
   }
 });
