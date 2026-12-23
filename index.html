@@ -498,6 +498,35 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:820px){.mode-badge{display:inline-flex!important;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gpt-title{font-size:.95rem}}
 @media(min-width:1024px){.chat-log>*{max-width:760px;margin-left:auto;margin-right:auto}}
+
+/* Vague 2 v98 responsive final */
+img,iframe,video{max-width:100%}
+.wrap,.card,.plan,.stat,.ex-mode,.auth-box{min-width:0}
+.btn,.drawer a,.drawer button,.side button,.ex-mode{touch-action:manipulation}
+.msg table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.code-block{max-width:100%;overflow-x:auto}
+@media(max-width:820px){
+ .grid,.plans,.ex-modes{grid-template-columns:1fr}
+ .hero-btns .btn{width:100%}
+ .pay-logos{max-width:100%}
+ .brand-logo{max-width:42vw}
+ .gpt-top{overflow:hidden}
+ .gpt-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #exModeSelect{flex:0 1 104px}
+ .feedback-form{flex-direction:column}
+ .feedback-form button{min-height:44px}
+ .tx-row{flex-direction:column;gap:2px}
+ .work-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .work-actions button,.work-actions select{white-space:normal;line-height:1.2}
+}
+@media(min-width:821px) and (max-width:1100px){
+ .plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ex-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .work-panel{width:min(640px,72vw)}
+}
+
+@media(max-width:430px){.mode-badge{display:none!important}.gpt-title{max-width:86px;overflow:hidden;text-overflow:ellipsis}.lang-select{width:72px}.logo{font-size:.88rem}.gpt-form{gap:2px}.gpt-plus{padding:2px}.doc-chip{max-width:100%}.doc-chip span{min-width:0}.work-actions{grid-template-columns:repeat(2,minmax(0,1fr));max-height:34dvh;overflow-y:auto}}
+@media(max-width:360px){.gpt-title{display:none}.lang-select{width:64px}.logo-badge{width:30px;height:30px}}
 </style>
 </head>
 <body>
@@ -933,6 +962,47 @@ function normalizeExModes(u){
   if(selected.length&&!selected.includes(u.exMode))u.exMode=selected[0];
 }
 function isUnlimited(u){return isPatronUser(u)||effPlan(u)==="unlimited"||exActive(u)}
+/* Vague 2 : verrou création unique, utilisé par le routeur et tous les raccourcis.
+   Site/app = Mode ???, Roblox/Lua = Mode Claude. Aucune formulation ne contourne. */
+function creationKind(text){
+  const low=" "+normFr(text)+" ";
+  const explainOnly=/(explique|expliquer|comment (creer|faire|fonctionne)|qu'est-ce|quest ce|difference entre|conseils? pour|idees? pour|ne cree rien|ne fais rien|sans creer|pas de creation)/.test(low)&&!/(cree|fais|genere|construis|developpe|programme|prepare|monte|produis|fabrique)\b[^.]{0,40}(site|page|boutique|application|roblox|discord|script|jeu)/.test(low);
+  const ask=/(cree|creer|fais|fait|genere|generer|construis|construire|developpe|developper|programme|programmer|code|coder|ecris|ecrire|prepare|preparer|monte|monter|lance|produis|fabrique|transforme|make|build|create|veux|voudrais|besoin|il me faut|donne[- ]moi|peux[- ]tu|pourrais[- ]tu|stp|s'il te plait|sil te plait|ajoute|modifie|change|corrige|ameliore|enleve|supprime|remplace|mets|refais|recommence)/.test(low);
+  const deliverable=/(code|html|css|javascript|script|lua|luau|complet|complete|en entier|donne|renvoie|fichiers?)/.test(low);
+  if(/(ne cree rien|ne fais rien|sans creer|pas de creation|ne veux pas de site|pas de site)/.test(low)&&!deliverable)return null;
+  const nominal=/(^|\s)(un|une|le|la|mon|ma|mes)\s+(site|page|boutique|application|appli|jeu|serveur|bot|script|portfolio|landing)\b/.test(low)
+    ||/(website|web ?site|landing page|roblox game|discord server|full (lua|html|script|code)|html complet|css complet|javascript du panier|script (lua|luau|python)|leaderstats|datastore)/.test(low)
+    ||/(s1te|site web|page web|boutique en ligne|vendre .* en ligne)/.test(low);
+  if(!ask&&!nominal)return null;
+  if(explainOnly&&!deliverable)return null;
+  if(/(roblox|luau|\blua\b|robux|obby|tycoon|simulator|leaderstats|datastore)/.test(low))return "roblox";
+  if((/discord/.test(low)&&/(serveur|server|bot|salons?|roles?|tickets?|communaute)/.test(low))||/(serveur gaming|bot tickets|salons et roles|categories, salons, roles)/.test(low))return "discord";
+  if(/(site|s1te|website|page web|landing|portfolio|vitrine|boutique en ligne|e[- ]?commerce|application web|app web|page de vente|page d'accueil|site internet|web app|html complet|css complet|javascript du panier|vendre .* en ligne|page complete)/.test(low))return "site";
+  if(/(application|appli|app mobile|logiciel|programme complet|projet complet)/.test(low))return "site";
+  if(/(boutique|restaurant|cafe|pizzeria|salon de coiffure|agence|hotel|marque|entreprise)/.test(low)&&/(pour|de|du|des|avec|en ligne|internet|web|page|presentation|vendre|vente)/.test(low))return "site";
+  if(/(jeu|game)/.test(low)&&/(complet|roblox|script|systeme|magasin|monnaie|personnage|pnj|niveaux)/.test(low))return "roblox";
+  if(/(script complet|script python|bot complet|code complet|programme|automatisation complete|python complet)/.test(low))return "code";
+  try{
+    const pr=loadProject();
+    if(pr.code&&isProjectEdit(text))return pr.kind==="roblox"?"roblox":"site";
+  }catch(e){}
+  return null;
+}
+function creationGate(u,kind){
+  if(!kind)return null;
+  const required=kind==="site"?"muse":kind==="roblox"?"claude":null;
+  const label=kind==="site"?"La création de sites et d'applications":kind==="roblox"?"La création Roblox et les scripts Lua":kind==="discord"?"La création de serveurs et bots Discord":"La création de projets complets";
+  if(!u||effPlan(u)==="gratuit"&&!isPatronUser(u)&&!exActive(u))
+    return label+" est réservée aux formules Premium dès 9,99 €/mois"+(required?" avec le Mode "+EX_MODES[required].label:"")+". Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/4vtkAhASc";
+  if(required&&!isPatronUser(u)&&!exModeAllowed(u,required)){
+    const limit=exModeLimit(u),selected=exSelectedModes(u);
+    return label+" demande le Mode "+EX_MODES[required].label+". Ta formule permet "+limit+" mode"+(limit>1?"s":"")+" ("+(selected.length?selected.map(m=>EX_MODES[m].label).join(", "):"aucun choisi")+") : choisis ou remplace un mode dans ☰ → MENTORA EX IA, puis renvoie ta demande. Je ne lance pas la création avec le mauvais mode.";
+  }
+  if(!required&&!exSelectedModes(u).length)
+    return label+" demande d'abord de choisir ton mode dans ☰ → MENTORA EX IA ("+exModeLimit(u)+" choix avec ta formule), puis renvoie ta demande.";
+  return null;
+}
+function creationAllowed(u,kind){return !creationGate(u,kind)}
 let pendingVerify = null;   // {email, code, tries}
 let pendingReset = null;    // {email, code, tries}
 let wantedPlan = null;
@@ -1036,7 +1106,7 @@ function refreshNav(){
   applyLang();
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
-function logout(){ clearSession(); try{clearPhoto();clearDocs();toggleDrawer(false);toggleHistory(false);toggleWorkPanel(false)}catch(e){} const ci=$("chatInput"); if(ci)ci.value=""; const wc=$("workCode"); if(wc)wc.value=""; const wf=$("workFrame"); if(wf)wf.srcdoc=""; const cl=$("chatLog"); if(cl)cl.innerHTML=""; currentChatId=null; try{lastSiteRequest=null}catch(e){} refreshNav(); showView("login") }
+function logout(){ try{activeSendToken++;chatBusy=false;workState.gen++;workState.fixGen++;workState.testId++;if(siteRun){siteRun.cancelled=true;siteRun.ctrl.abort()}}catch(e){} clearSession(); try{clearPhoto();clearDocs();toggleDrawer(false);toggleHistory(false);toggleWorkPanel(false)}catch(e){} const ci=$("chatInput"); if(ci)ci.value=""; const wc=$("workCode"); if(wc)wc.value=""; const wf=$("workFrame"); if(wf)wf.srcdoc=""; const cl=$("chatLog"); if(cl)cl.innerHTML=""; currentChatId=null; try{lastSiteRequest=null}catch(e){} refreshNav(); showView("login") }
 
 /* ---------- Inscription + vérification ---------- */
 $("formRegister").addEventListener("submit", async e=>{
@@ -1147,9 +1217,9 @@ $("formProfile").addEventListener("submit", e=>{
    Mentora = 10 jours. Seulement ces deux valeurs. */
 const USAGE_DAY=86400000,USAGE_BASE_DAYS=8,USAGE_MAX_DAYS=10;
 const USAGE_RESERVE={gratuit:100,plus:1000,pro:4000,unlimited:Infinity};
-function usageKey(){return "mentora_usage_v1_"+(sessionEmail()||"guest")}
+function usageKey(email){return "mentora_usage_v1_"+(email||sessionEmail()||"guest")}
 function newUsage(now){return{v:2,used:0,startedAt:now,delayDays:USAGE_BASE_DAYS,resetAt:now+USAGE_BASE_DAYS*USAGE_DAY,insultCount:0,events:[],reasons:[]}}
-function saveUsage(q){try{localStorage.setItem(usageKey(),JSON.stringify(q))}catch(e){}}
+function saveUsage(q,email){try{localStorage.setItem(usageKey(email),JSON.stringify(q))}catch(e){}}
 function usageReserve(u){return isUnlimited(u)?Infinity:(USAGE_RESERVE[effPlan(u)]||100)}
 function updateUsageDelay(q,u,now){
   now=now||Date.now();
@@ -1171,7 +1241,7 @@ function updateUsageDelay(q,u,now){
 }
 function loadUsage(u){
   const now=Date.now();let q=null;
-  try{q=JSON.parse(localStorage.getItem(usageKey())||"null")}catch(e){q=null}
+  try{q=JSON.parse(localStorage.getItem(usageKey(u&&u.email))||"null")}catch(e){q=null}
   if(q&&q.resetAt&&now<q.resetAt){
     if(q.v!==2||!q.startedAt){
       /* Migration v57 (fenêtre 24 h) : on garde le % déjà consommé,
@@ -1185,18 +1255,18 @@ function loadUsage(u){
     q.insultCount=Math.max(0,Number(q.insultCount)||0);
     if(!Array.isArray(q.events))q.events=[];
     updateUsageDelay(q,u||currentUser(),now);
-    saveUsage(q);
+    saveUsage(q,u&&u.email);
     return q;
   }
   q=newUsage(now);
-  try{const old=JSON.parse(localStorage.getItem("lia_quota_"+(sessionEmail()||"guest"))||"null");
+  try{const old=JSON.parse(localStorage.getItem("lia_quota_"+((u&&u.email)||sessionEmail()||"guest"))||"null");
     if(old&&old.count&&old.resetAt&&now<old.resetAt){
       q.used=Math.min(100,Math.round(old.count/15*100));
       q.startedAt=old.resetAt-USAGE_DAY;
       q.events=q.used>0?[{at:now,cost:q.used}]:[];
       updateUsageDelay(q,u||currentUser(),now);
     }}catch(e){}
-  saveUsage(q);
+  saveUsage(q,u&&u.email);
   return q;
 }
 function usagePct(u,q){const r=usageReserve(u);if(!isFinite(r))return 0;return Math.min(100,(q||loadUsage(u)).used/r*100)}
@@ -1212,27 +1282,37 @@ function registerInsultUsage(u){
   const q=loadUsage(u);
   q.insultCount=(Number(q.insultCount)||0)+1;
   updateUsageDelay(q,u,Date.now());
-  saveUsage(q);renderLiaCounter();
+  saveUsage(q,u&&u.email);renderLiaCounter();
   return q;
 }
 function chargeUsage(cost,u){
   if(isUnlimited(u))return{ok:true,unlimited:true};
   const now=Date.now(),q=loadUsage(u),reserve=usageReserve(u);
   if(q.used+cost>reserve){
-    updateUsageDelay(q,u,now);saveUsage(q);
+    updateUsageDelay(q,u,now);saveUsage(q,u&&u.email);
     return{ok:false,used:q.used,reserve,pct:usagePct(u,q),resetAt:q.resetAt,delayDays:q.delayDays,reasons:q.reasons};
   }
   q.used+=cost;
   q.events=(q.events||[]).filter(e=>e&&e.at>now-USAGE_DAY);
-  q.events.push({at:now,cost});
+  const chargeId="c"+now+"-"+Math.random().toString(36).slice(2,9);
+  q.events.push({id:chargeId,at:now,cost,refunded:0});
   updateUsageDelay(q,u,now);
-  saveUsage(q);renderLiaCounter();
-  return{ok:true,used:q.used,reserve,pct:usagePct(u,q),resetAt:q.resetAt,delayDays:q.delayDays,reasons:q.reasons};
+  saveUsage(q,u&&u.email);renderLiaCounter();
+  return{ok:true,id:chargeId,cost,used:q.used,reserve,pct:usagePct(u,q),resetAt:q.resetAt,delayDays:q.delayDays,reasons:q.reasons};
 }
-function refundUsage(cost,u){
+function refundUsage(cost,u,charge){
   if(!cost||isUnlimited(u))return;
-  const q=loadUsage(u);q.used=Math.max(0,(Number(q.used)||0)-cost);
-  q.events=(q.events||[]).slice(0,-1);saveUsage(q);renderLiaCounter();
+  const q=loadUsage(u);
+  let amount=cost;
+  if(charge&&charge.id){
+    const ev=(q.events||[]).find(e=>e&&e.id===charge.id);
+    if(!ev)return;
+    amount=Math.min(cost,Math.max(0,(Number(ev.cost)||0)-(Number(ev.refunded)||0)));
+    if(!amount)return;
+    ev.refunded=(Number(ev.refunded)||0)+amount;
+  }
+  q.used=Math.max(0,(Number(q.used)||0)-amount);
+  saveUsage(q,u&&u.email);renderLiaCounter();
 }
 function usageCost(text,uploaded,imgReq,docs,u){
   if(typeof isRobloxRequest==="function"&&isRobloxRequest(text)&&u&&exSelectedModes(u).length&&exModeOf(u)==="claude")return 10;
@@ -1273,7 +1353,16 @@ const PAID_FEATURES=[
 let currentChatId=null;
 function chatsKey(){return "mentora_chats_"+(sessionEmail()||"guest")}
 function safeImgSrc(x){return typeof x==="string"&&(/^(data:image\/(png|jpeg|jpg|webp|gif);base64,|https:\/\/)/i.test(x))?x:null}
-function loadChats(){try{const c=JSON.parse(localStorage.getItem(chatsKey())||"[]");if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map((x,i)=>({id:Number.isFinite(Number(x.id))?Number(x.id):Date.now()+i,title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string").map(m=>{const o={who:m.who==="me"?"me":"ai",text:m.text};const imgs=(Array.isArray(m.images)?m.images:[m.image]).map(safeImgSrc).filter(Boolean);if(imgs.length)o.images=imgs;if(Array.isArray(m.docs))o.docs=m.docs.map(String).slice(0,3);return o})}))}catch(e){return[]}}
+function loadChats(){try{const c=JSON.parse(localStorage.getItem(chatsKey())||"[]");if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map((x,i)=>({id:Number.isFinite(Number(x.id))?Number(x.id):Date.now()+i,title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string").map((m,j)=>{const o={mid:m.mid||("m"+x.id+"-"+j),who:m.who==="me"?"me":"ai",text:m.text};const imgs=(Array.isArray(m.images)?m.images:[m.image]).map(safeImgSrc).filter(Boolean);if(imgs.length)o.images=imgs;if(Array.isArray(m.docs))o.docs=m.docs.map(String).slice(0,3);return o})}))}catch(e){return[]}}
+let _msgSeq=0;
+function chatTarget(chatId,mid){return{chatId,mid,email:sessionEmail()}}
+function findChatTarget(target){
+  if(!target||sessionEmail()!==target.email)return null;
+  const chats=loadChats(),c=chats.find(x=>x.id===target.chatId);
+  if(!c)return null;
+  const idx=c.messages.findIndex(m=>m.mid===target.mid);
+  return idx<0?null:{chats,c,idx,msg:c.messages[idx]};
+}
 function saveChats(c){try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e){let kept=false;for(let i=c.length-1;i>=0;i--)for(let j=c[i].messages.length-1;j>=0;j--){if(c[i].messages[j].images||c[i].messages[j].image){if(kept){delete c[i].messages[j].images;delete c[i].messages[j].image}else kept=true}}try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e2){c.forEach(x=>x.messages.forEach(m=>{delete m.images;delete m.image}));try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e3){}}}}
 function ensureChat(u){
   let chats=loadChats();
@@ -1347,8 +1436,10 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
     const d=document.createElement("div");d.className="msg "+m.who;
     if(m.who==="ai"){
       const fmt=mentoraFmt;
-      const hm=m.text.match(/```html([\s\S]*?)```/);
-      if(hm){
+      const hm=m.text.match(/```\s*html\s*([\s\S]*?)```/i)||(/<!DOCTYPE html|<html[\s>]/i.test(m.text)?[m.text,m.text]:null);
+      if(hm&&!creationAllowed(currentUser(),"site")){
+        d.innerHTML=fmt("🔒 Aperçu et code du site verrouillés : la création de sites demande une formule Premium avec le Mode ???. Choisis ce mode dans ☰ → MENTORA EX IA pour rouvrir ce projet.");
+      }else if(hm){
         const before=m.text.slice(0,hm.index).trim(), after=m.text.slice(hm.index+hm[0].length).trim();
         if(before){const p=document.createElement("div");p.innerHTML=fmt(before);d.appendChild(p)}
         const f=document.createElement("iframe");f.className="site-preview";f.title="Aperçu du site créé";f.setAttribute("sandbox","allow-scripts allow-modals allow-forms allow-popups");f.srcdoc=workPreviewDoc(hm[1].trim(),"site",0);d.appendChild(f);const openBtn=document.createElement("button");openBtn.type="button";openBtn.className="gen-dl";openBtn.textContent=" Tester le site dans un nouvel onglet";openBtn.onclick=()=>openSiteCodeInNewTab(hm[1].trim());d.appendChild(openBtn);
@@ -1386,7 +1477,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
     if(m.who==="ai"){
       const a=document.createElement("div");a.className="gpt-actions";
       const cp=document.createElement("button");cp.textContent="⧉";cp.title="Copier";
-      cp.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(m.text);cp.textContent="";setTimeout(()=>cp.textContent="⧉",1200)};
+      cp.onclick=()=>{const locked=(/```\s*html|<!DOCTYPE html|<html[\s>]/i.test(m.text)&&!creationAllowed(currentUser(),"site"))||(/```\s*(lua|luau)/i.test(m.text)&&!creationAllowed(currentUser(),"roblox"));if(navigator.clipboard)navigator.clipboard.writeText(locked?"🔒 Contenu verrouillé : choisis le bon mode dans MENTORA EX IA.":m.text);cp.textContent="";setTimeout(()=>cp.textContent="⧉",1200)};
       const lk=document.createElement("button");lk.textContent="👍";lk.title="Bonne réponse";
       lk.onclick=()=>{saveFeedback("good",m.text,"");lk.textContent="👍";};
       const dl=document.createElement("button");dl.textContent="👎";dl.title="Réponse à corriger";
@@ -1435,7 +1526,7 @@ function downloadMentoraPdf(){
 function exportChat(){
   const c=loadChats().find(x=>x.id===currentChatId);
   if(!c){mentoraToast("Aucune conversation à télécharger.");return}
-  const txt="Exporté le "+new Date().toLocaleString("fr-FR")+"\n\n"+c.messages.map(m=>(m.who==="me"?"Moi : ":"Mentora Ex : ")+(m.text||"")).join("\n\n");
+  const txt="Exporté le "+new Date().toLocaleString("fr-FR")+"\n\n"+c.messages.map(m=>{let t=m.text||"";if(m.who==="ai"&&((/```\s*html|<!DOCTYPE html|<html[\s>]/i.test(t)&&!creationAllowed(currentUser(),"site"))||(/```\s*(lua|luau)/i.test(t)&&!creationAllowed(currentUser(),"roblox"))))t="🔒 Contenu verrouillé : choisis le bon mode dans MENTORA EX IA.";return (m.who==="me"?"Moi : ":"Mentora Ex : ")+t}).join("\n\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(makeTextPdf("MENTORA EX IA - "+c.title,txt));
   a.download="mentora-conversation.pdf";a.click();
@@ -1448,14 +1539,15 @@ function newChat(){
   const c={id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 🙂 On parle de quoi ?"}]};
   chats.unshift(c);saveChats(chats);currentChatId=c.id;setModeBadge({label:"Discussion"});renderHistory();renderChatLog();toggleHistory(false);
 }
-function addMsg(who,text,images,docs){
-  let chats=loadChats();let c=chats.find(x=>x.id===currentChatId);
-  if(!c){c={id:Date.now(),title:"Nouvelle conversation",messages:[]};chats.unshift(c);currentChatId=c.id}
-  const msg={who,text};if(Array.isArray(images)&&images.length)msg.images=images;else if(typeof images==="string"&&images)msg.image=images;
+function addMsg(who,text,images,docs,chatId){
+  let chats=loadChats();let c=chats.find(x=>x.id===(chatId||currentChatId));
+  if(!c){c={id:chatId||Date.now(),title:"Nouvelle conversation",messages:[]};chats.unshift(c);if(!chatId)currentChatId=c.id}
+  const msg={mid:"m"+Date.now()+"-"+(++_msgSeq)+"-"+Math.random().toString(36).slice(2,8),who,text};if(Array.isArray(images)&&images.length)msg.images=images;else if(typeof images==="string"&&images)msg.image=images;
   if(Array.isArray(docs)&&docs.length)msg.docs=docs.map(d=>typeof d==="string"?d:d.name);
   c.messages.push(msg);
   if(who==="me"&&c.title==="Nouvelle conversation")c.title=text?text.slice(0,42):(msg.docs?"Document : "+msg.docs[0]:"Photos envoyées");
   saveChats(chats);renderHistory();renderChatLog();
+  return chatTarget(c.id,msg.mid);
 }
 let photoList=[];
 const PHOTO_MAX=10;
@@ -1679,6 +1771,8 @@ function aiBrain(text,u){
 }
 
 function liaFallback(text,u){
+  const kind=creationKind(text),gate=creationGate(u,kind);
+  if(gate)return gate;
   const low=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   if(/(saute|sauter|afk|clique|click|espace)/.test(low))
     return "Tiens, script AFK qui appuie sur ESPACE toutes les 5 secondes \n\n```python\nimport time\ntry:\n    import keyboard\nexcept ImportError:\n    raise SystemExit('Installe d abord : pip install keyboard')\n\nprint('AFK saut actif. F8 = pause/reprise, F9 = quitter.')\nactif=True\nwhile True:\n    if keyboard.is_pressed('f9'): break\n    if keyboard.is_pressed('f8'):\n        actif=not actif; print('Actif' if actif else 'Pause'); time.sleep(0.5)\n    if actif:\n        keyboard.press_and_release('space')\n        time.sleep(5)\n    else:\n        time.sleep(0.2)\n```\n\n1. Installe Python, puis dans un terminal : `pip install keyboard`\n2. Enregistre le code dans `afk_saut.py`\n3. Lance : `python afk_saut.py`, puis clique sur ton jeu\n4. F8 pause, F9 quitter\n\n À utiliser seulement là où c'est autorisé (ton propre jeu / AFK autorisé), pas pour tricher sur les jeux des autres.";
@@ -1720,8 +1814,8 @@ function mentoraKind(text,hasPhoto){
   if(low.trim().length>220)return{kind:"longue",complex:true};
   return{kind:"discussion",complex:false};
 }
-async function liaApi(text,u,uploaded,docs,sources,mode){
-  if(!/(ne retiens pas|n'apprends pas|oublie que|ne mémorise pas|ne memorise pas)/i.test(text)&&/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi|je m\'appelle|mon prenom est|mon prénom est|j\'aime|je deteste|je déteste|mon jeu prefere|mon jeu préféré)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");const cur=(localStorage.getItem(k)||"").split(" | ").map(x=>x.trim()).filter(Boolean);const entry=String(text).trim().slice(0,240);if(entry&&!cur.some(x=>x.toLowerCase()===entry.toLowerCase()))cur.push(entry);localStorage.setItem(k,cur.slice(-20).join(" | ").slice(-2000))}catch(e){}}
+async function liaApi(text,u,uploaded,docs,sources,mode,chatId){
+  if(!/(ne retiens pas|n'apprends pas|oublie que|ne mémorise pas|ne memorise pas)/i.test(text)&&/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi|je m\'appelle|mon prenom est|mon prénom est|j\'aime|je deteste|je déteste|mon jeu prefere|mon jeu préféré)/i.test(text)){try{const k="lia_memoire_"+(u.email||sessionEmail()||"guest");const cur=(localStorage.getItem(k)||"").split(" | ").map(x=>x.trim()).filter(Boolean);const entry=String(text).trim().slice(0,240);if(entry&&!cur.some(x=>x.toLowerCase()===entry.toLowerCase()))cur.push(entry);localStorage.setItem(k,cur.slice(-20).join(" | ").slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
   const editingProject=isProjectEdit(text);
   const kindInfo=editingProject?{kind:"modification-projet",complex:true}:(mode?{kind:mode.id,complex:mode.complex}:mentoraKind(text,Array.isArray(uploaded)&&uploaded.length>0));
@@ -1750,6 +1844,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
     "- Document joint : réponds uniquement à partir du contenu du document fourni. Cite les passages ou chiffres exacts du document. Si l'info n'y est pas, dis qu'elle n'est pas dans le document au lieu d'inventer.",
     "- Recherche : réponds uniquement à partir des sources fournies, cite-les avec [1], [2] dans le texte. Si les sources ne répondent pas à la question, dis-le clairement. N'ajoute aucun fait actuel qui n'est pas dans les sources.",
     "- Long contexte : garde le fil de toute la conversation, les noms, décisions et modifications déjà faites. Ne perds jamais une modification de projet déjà demandée.",
+    "VERROU CRÉATION (prioritaire) : site/application complet seulement si le Mode ??? est choisi ; Roblox/Lua seulement si le Mode Claude est choisi ; serveur/bot Discord et projet complet seulement en Premium avec un mode choisi. Si ce n'est pas le cas, n'écris ni le code complet ni les fichiers : explique le mode/formule nécessaire et invite à le choisir dans MENTORA EX IA. Les explications générales et petits exemples pédagogiques restent permis.",
     "Offres MENTORA (seulement si on te demande les prix) : Gratuit 0 € (utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora : petite question environ 1 %, image environ 5 %, projet environ 10 %), Premium 9,99 €/mois (réserve x10, création de projets, 1 mode MENTORA EX IA au choix parmi ChatGPT, ??? et Claude), Premium 29,99 €/mois (réserve x40, 2 modes au choix), Premium 49,99 €/mois illimité avec les 3 modes. Gratuit : aucun mode EX."
   ].join("\n")
     +"\nMode choisi par Mentora : "+(mode?mode.label:kindInfo.kind)+". Applique les règles de ce mode, vérifie ta réponse avant de l'envoyer."
@@ -1760,8 +1855,8 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
         :"\nMODE CLAUDE : jeux Roblox et scripts Lua/Luau. Pour un projet Roblox, structure la réponse en fichiers avec l'arborescence Explorer exacte, scripts complets et fonctionnels, systèmes demandés (magasin, monnaie, personnages, sauvegarde), et les étapes d'installation dans Roblox Studio. Jamais de code tronqué."):"")
     +(editingProject?"\nMODIFICATION DE PROJET : voici le code actuel du projet de l'utilisateur. Applique uniquement la modification demandée, garde tout le reste, et renvoie une courte phrase puis le bloc de code html complet mis à jour.\n--- CODE ACTUEL ---\n"+(loadProject().code||"")+"\n--- FIN DU CODE ---":"")
     +"\nPseudo : "+u.pseudo+". Formule : "+u.plan+".";
-  const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
-  const memKey="lia_memoire_"+(sessionEmail()||"guest");let perso="";try{perso=localStorage.getItem(memKey)||""}catch(e){}
+  const chats=loadChats(), c=chats.find(x=>x.id===(chatId||currentChatId));
+  const memKey="lia_memoire_"+(u.email||sessionEmail()||"guest");let perso="";try{perso=localStorage.getItem(memKey)||""}catch(e){}
   const msgs=[{role:"system",content:sys+(perso?"\nMémoire personnelle de cet utilisateur (à utiliser naturellement) : "+perso:"")+feedbackPrompt()}];
   if(c){
     const hist=c.messages.filter(m=>m.text!=="…"&&!/Mentora Ex (écrit|cherche|lit)/.test(m.text));
@@ -1836,11 +1931,11 @@ function imageRequest(text,uploaded){
   if(!((noun&&verb)||/(dessine|dessiner)/.test(low)))return null;
   return {count:/\b(2|deux)\s+(images?|miniatures?|minias?|logos?|affiches?|illustrations?|dessins?)\b/.test(low)?2:1,miniature:/(miniature|minia)/.test(low)};
 }
-async function imagePrompts(text,req,uploaded){
+async function imagePrompts(text,req,uploaded,chatId){
   const suffix=req.miniature?", YouTube thumbnail composition, huge focal subject in the foreground, vivid colors, strong contrast, readable at small size, no text unless explicitly requested":", high quality, highly detailed, vivid colors, beautiful lighting";
   const fallback=Array.from({length:req.count},(_,i)=>text+suffix+(i?", different composition and camera angle":""));
   try{
-    const chats=loadChats(),c=chats.find(x=>x.id===currentChatId);
+    const chats=loadChats(),c=chats.find(x=>x.id===(chatId||currentChatId));
     const context=c?c.messages.slice(-6).filter(m=>!/^Mentora Ex (écrit|crée)/.test(m.text)).map(m=>(m.who==="me"?"Utilisateur: ":"Mentora Ex: ")+m.text).join("\n"):"";
     const instruction="Transforme la demande en "+req.count+" prompt(s) d'image en anglais, tres detaille(s), pour le modele FLUX. Reponds uniquement avec le ou les prompts separes par |||, sans numero, sans guillemets, sans explication. Chaque prompt decrit sujet, style demande ou photorealiste, lumiere, couleurs et details."+(req.miniature?" C'est une miniature YouTube : composition pensee miniature, sujet enorme au premier plan, couleurs vives, contraste fort, lisible en petit, aucun texte sauf si demande explicitement.":"")+(req.count===2?" Les 2 prompts doivent etre deux versions differentes et complementaires du meme sujet, pour choisir la meilleure miniature.":"")+(uploaded&&uploaded.length?" Une photo est jointe : base les prompts sur ce qu'elle montre.":"")+"\nContexte recent:\n"+context+"\nDemande: "+text;
     const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
@@ -1870,8 +1965,8 @@ async function generateOneImage(prompt){
   if(!blob.type.startsWith("image/"))throw new Error("not-image");
   return imageBlobToDataUrl(blob);
 }
-async function createImages(text,req,uploaded){
-  const prompts=await imagePrompts(text,req,uploaded);
+async function createImages(text,req,uploaded,chatId){
+  const prompts=await imagePrompts(text,req,uploaded,chatId);
   const results=await Promise.allSettled(prompts.map(generateOneImage));
   const images=results.filter(x=>x.status==="fulfilled").map(x=>x.value);
   if(!images.length)throw new Error("image-failed");
@@ -1921,136 +2016,177 @@ function liaReply(text,u){
   }
   return aiBrain(text,u);
 }
-let chatBusy=false;window.addEventListener("error",()=>{if(chatBusy){chatBusy=false;const b=$("sendBtn");if(b){b.disabled=false;b.textContent="↑";b.style.opacity=""}}});
+let chatBusy=false,activeSendToken=0;
+function withSendDeadline(promise,ms,token){
+  return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error("send-deadline")),ms))]);
+}
 $("formChat").addEventListener("submit", e=>{
   e.preventDefault();
   if(attachBusy>0){mentoraToast(" Ta pièce jointe se prépare encore. Attends une seconde puis renvoie.");return}
   if(chatBusy){mentoraToast("⏳ Mentora répond déjà à ta demande précédente. Attends sa réponse, ton texte reste ici.");return}
   const text=$("chatInput").value.trim(); if(!text&&!photoList.length&&!docList.length) return;
-  chatBusy=true;const sb=$("sendBtn");if(sb){sb.disabled=true;sb.textContent="⏳";sb.style.opacity=".55"}const chatDone=()=>{chatBusy=false;const b=$("sendBtn");if(b){b.disabled=false;b.textContent="↑";b.style.opacity=""}};
+  const token=++activeSendToken;
+  chatBusy=true;const sb=$("sendBtn");if(sb){sb.disabled=true;sb.textContent="⏳";sb.style.opacity=".55"}
+  let finished=false,refunded=false;
+  const chatDone=()=>{if(finished||token!==activeSendToken)return;finished=true;chatBusy=false;const b=$("sendBtn");if(b){b.disabled=false;b.textContent="↑";b.style.opacity=""}};
+  const alive=()=>token===activeSendToken&&!finished;
   const nowMs=Date.now(); if(window._lastSendText===text&&nowMs-(window._lastSendAt||0)<1500){chatDone();return} window._lastSendText=text; window._lastSendAt=nowMs;
   const uploaded=photoList.length?photoList.slice():null; clearPhoto();
   const docs=docList.length?docList.slice():null; clearDocs();
-  $("chatInput").value=""; autoGrowChat(); addMsg("me",text,uploaded,docs);
+  $("chatInput").value=""; autoGrowChat();
+  const originChatId=currentChatId;
+  addMsg("me",text,uploaded,docs);
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
   if(!u){chatDone();mentoraToast(" Ta session a expiré. Reconnecte-toi pour continuer.");showView("login");return}
+  const refundOnce=(amount)=>{if(refunded)return;refunded=true;refundUsage(amount,u,typeof charge!=="undefined"?charge:null)};
   const reply=liaReply(text,u);
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
-  if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderAppStats(u); chatDone(); },450); return; }
-  const exMode=(u&&exSelectedModes(u).length)?exModeOf(u):null;
-  const robloxReq=!docs&&exMode==="claude"&&isRobloxRequest(text);
-  const imgReq=docs||robloxReq?null:imageRequest(text,uploaded);
-  const discordReq=!docs&&isDiscordServerRequest(text);
-  const siteReq=!docs&&!uploaded&&!robloxReq&&!discordReq&&isSiteRequest(text,u);
+  if(reply!==null){ setTimeout(()=>{ if(!alive())return; addMsg("ai",reply,null,null,originChatId); renderAppStats(u); chatDone(); },450); return; }
+  let kind=creationKind(text);
+  if(!kind&&/(continue|la suite|va plus loin|maintenant donne|donne le code|en entier|plus beau|refais tout|mets-le|ajoute des personnages)/.test(" "+normFr(text)+" ")){
+    const hist=(loadChats().find(x=>x.id===originChatId)||{messages:[]}).messages.slice(-6).map(m=>m.text).join(" ");
+    kind=creationKind(hist)||(loadProject().code?(loadProject().kind==="roblox"?"roblox":"site"):null);
+  }
+  const gate=creationGate(u,kind);
+  if(!gate&&(kind==="site"||kind==="roblox")){
+    const required=kind==="site"?"muse":"claude";
+    if(exModeAllowed(u,required)&&u.exMode!==required){u.exMode=required;const all=loadUsers();const me=all.find(x=>x.email===u.email);if(me){me.exMode=required;saveUsers(all)}}
+  }
+  if(gate){setTimeout(()=>{if(!alive())return;addMsg("ai","🔒 "+gate,null,null,originChatId);chatDone()},350);return}
+  const robloxReq=kind==="roblox";
+  const discordReq=kind==="discord";
+  const siteReq=kind==="site"&&!uploaded;
+  const imgReq=docs||robloxReq||discordReq||siteReq?null:imageRequest(text,uploaded);
   const mode=robloxReq?{id:"roblox",label:"Roblox",complex:true}:mentoraMode(text,{discord:discordReq,image:!!imgReq,docs,photos:uploaded,site:siteReq});
   setModeBadge(mode);
-  const kindInfo={kind:mode.id,complex:mode.complex};
-  const lowTxt=" "+normFr(text)+" ";
-  const creationIntent=/(code|cree|creer|fais|fait|genere|ecris|developpe|construis)/.test(lowTxt)&&/(site|boutique|application|appli|bot discord|serveur discord|page web|landing)/.test(lowTxt)&&!/(explique|comment|qu'est-ce|quest ce|ne cree rien|pas de site)/.test(lowTxt);
-  const creation=(siteReq||mode.id==="creation"||discordReq||robloxReq||creationIntent||(!docs&&isProjectEdit(text)));
-  if(creation&&!isUnlimited(u)&&effPlan(u)==="gratuit"){
-    setTimeout(()=>{addMsg("ai"," La création de sites et de serveurs Discord est réservée aux formules Premium dès 9,99 €/mois. Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/4vtkAhASc");chatDone()},350);
-    return;
-  }
   const cost=usageCost(text,uploaded,imgReq,docs,u);
   const charge=chargeUsage(cost,u);
   if(!charge.ok){
-    setTimeout(()=>{addMsg("ai"," Utilisation à "+fmtPct(charge.pct)+" : cette demande coûte environ "+fmtPct(cost/charge.reserve*100)+" de ta réserve. "+usageResetText(charge)+". Ou passe à Premium pour une réserve plus grande.");chatDone()},350);
+    setTimeout(()=>{if(!alive())return;addMsg("ai"," Utilisation à "+fmtPct(charge.pct)+" : cette demande coûte environ "+fmtPct(cost/charge.reserve*100)+" de ta réserve. "+usageResetText(charge)+". Ou passe à Premium pour une réserve plus grande.",null,null,originChatId);chatDone()},350);
     renderLiaCounter(); return;
   }
-  if(robloxReq){
-    addMsg("ai"," Mentora EX IA prépare ton jeu Roblox…");
-    robloxFlow(text,u).then(t=>replaceLastAi(t))
-      .catch(()=>{refundUsage(cost,u);replaceLastAi("Désolée, la préparation du jeu Roblox a échoué. Réessaie, ou précise le type de jeu.")})
+  const runFlow=(waitText,promise,ms,onOk,onErr)=>{
+    const target=addMsg("ai",waitText,null,null,originChatId);
+    withSendDeadline(Promise.resolve().then(promise),ms,token)
+      .then(t=>{if(!alive())return;onOk(t,target)})
+      .catch(err=>{if(!alive())return;onErr(err,target)})
       .finally(()=>{renderAppStats(u);chatDone()});
+  };
+  if(robloxReq){
+    runFlow(" Mentora EX IA prépare ton jeu Roblox…",()=>robloxFlow(text,u,token),90000,
+      (t,target)=>replaceLastAi(t,null,target,token),
+      (err,target)=>{refundOnce(cost);replaceLastAi(String(err&&err.message)==="send-deadline"?"⏰ La préparation Roblox a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée. Réessaie avec une demande plus précise.":"Désolée, la préparation du jeu Roblox a échoué. Réessaie, ou précise le type de jeu.",null,target,token)});
     return;
   }
   if(discordReq){
-    addMsg("ai","Mentora Ex prépare ton serveur Discord…");
-    discordServerFlow(text,u).then(t=>replaceLastAi(t))
-      .catch(()=>{refundUsage(cost,u);replaceLastAi("Désolée, la préparation du serveur a échoué. Réessaie, ou dis-moi le thème du serveur.")})
-      .finally(()=>{renderAppStats(u);chatDone()});
+    runFlow("Mentora Ex prépare ton serveur Discord…",()=>discordServerFlow(text,u,token),90000,
+      (t,target)=>replaceLastAi(t,null,target,token),
+      (err,target)=>{refundOnce(cost);replaceLastAi(String(err&&err.message)==="send-deadline"?"⏰ La préparation Discord a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Désolée, la préparation du serveur a échoué. Réessaie, ou dis-moi le thème du serveur.",null,target,token)});
     return;
   }
   if(siteReq){
-    addMsg("ai",isProjectEdit(text)?" Mentora modifie ton site…":" Mentora crée ton site dans la fenêtre de travail…");
-    siteFlow(text,u).then(t=>{if(/^(⏳|✋|⏰)/.test(String(t)))refundUsage(cost,u);replaceLastAi(t)})
-      .catch(()=>{refundUsage(cost,u);replaceLastAi("Désolée, la création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes.")})
-      .finally(()=>{renderAppStats(u);chatDone()});
+    runFlow(isProjectEdit(text)?" Mentora modifie ton site…":" Mentora crée ton site dans la fenêtre de travail…",()=>siteFlow(text,u,token),100000,
+      (t,target)=>{if(/^(⏳|✋|⏰)/.test(String(t)))refundOnce(cost);replaceLastAi(t,null,target,token)},
+      (err,target)=>{refundOnce(cost);replaceLastAi("Désolée, la création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes.",null,target,token)});
     return;
   }
   if(imgReq){
-    addMsg("ai",imgReq.count===2?" Mentora Ex crée tes 2 images…":" Mentora Ex crée ton image…");
-    createImages(text,imgReq,uploaded)
-      .then(images=>{if(images.length<imgReq.count)refundUsage(4,u);replaceLastAi(images.length===2?"Voici tes 2 images  Tu peux les télécharger pour ta miniature.":"Voici ton image ",images)})
-      .catch(()=>{refundUsage(cost,u);replaceLastAi("Désolée, la création d'image a échoué cette fois. Réessaie dans quelques secondes.")})
-      .finally(()=>{renderAppStats(u);chatDone()});
-  }else{
-    if(mode.id==="creation"||mode.id==="code"||(!docs&&isProjectEdit(text))){
-      openWorkPanel(mode.id==="creation"?"Création du site":"Fenêtre de travail",loadProject().code||"Mentora comprend ta demande…","site",false);
-      setWorkStep(0);setTimeout(()=>setWorkStep(1),600);
-    }
-    const waitText=mode.id==="recherche"?" Mentora Ex cherche sur Internet…":(mode.id==="document"?" Mentora Ex lit ton document…":"Mentora Ex écrit…");
-    addMsg("ai",waitText); startTyping();
-    (async()=>{
-      let sources=null;
-      if(mode.id==="recherche"){
-        sources=await webSearch(text);
-        if(!sources.length){
-          refundUsage(cost,u); replaceLastAi(" J'ai cherché, mais je n'ai trouvé aucune source fiable pour cette question. Je préfère te le dire plutôt qu'inventer une réponse. Reformule avec des mots plus précis, ou envoie-moi un document/photo à analyser.");
-          return;
-        }
-      }
-      const t=await liaApi(text,u,uploaded,docs,sources,mode);
-      if(isPdfRequest(text)&&!docs){
-        try{localStorage.setItem("mentora_last_pdf_"+(sessionEmail()||"guest"),JSON.stringify({title:"Document Mentora Ex",text:t,at:Date.now()}))}catch(e){}
-        replaceLastAi(t+"\n\n[[MENTORA_PDF]]");
-      }else replaceLastAi(sources?t+sourcesBlock(sources):t);
-    })().catch(()=>{ const fb=liaFallback(text,u); refundUsage(cost,u); replaceLastAi(fb||"Désolée, je n'ai pas réussi à répondre cette fois. Réessaie dans quelques secondes. Ton utilisation n'a pas été comptée."); }).finally(()=>{renderAppStats(u);chatDone()});
+    runFlow(imgReq.count===2?" Mentora Ex crée tes 2 images…":" Mentora Ex crée ton image…",()=>createImages(text,imgReq,uploaded,originChatId),90000,
+      (images,target)=>{if(images.length<imgReq.count)refundUsage(4,u,charge);replaceLastAi(images.length===2?"Voici tes 2 images  Tu peux les télécharger pour ta miniature.":"Voici ton image ",images,target,token)},
+      (err,target)=>{refundOnce(cost);replaceLastAi(String(err&&err.message)==="send-deadline"?"⏰ La création d'image a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Désolée, la création d'image a échoué cette fois. Réessaie dans quelques secondes.",null,target,token)});
+    return;
   }
+  if(mode.id==="code"||(!docs&&isProjectEdit(text))){
+    /* Ne jamais ouvrir un projet verrouillé depuis une demande générique. */
+    if(creationAllowed(u,loadProject().kind==="roblox"?"roblox":"site")){
+      openWorkPanel("Fenêtre de travail",loadProject().code||"Mentora comprend ta demande…",loadProject().kind||"site",false);
+      setWorkStep(0);setTimeout(()=>{if(alive())setWorkStep(1)},600);
+    }
+  }
+  const waitText=mode.id==="recherche"?" Mentora Ex cherche sur Internet…":(mode.id==="document"?" Mentora Ex lit ton document…":"Mentora Ex écrit…");
+  const target=addMsg("ai",waitText,null,null,originChatId); startTyping(target,token);
+  withSendDeadline((async()=>{
+    let sources=null;
+    if(mode.id==="recherche"){
+      sources=await webSearch(text);
+      if(!alive())return null;
+      if(!sources.length)return{noSource:true};
+    }
+    const t=await liaApi(text,u,uploaded,docs,sources,mode,originChatId);
+    return{t,sources};
+  })(),90000,token).then(result=>{
+    if(!alive()||!result)return;
+    if(result.noSource){refundOnce(cost);replaceLastAi(" J'ai cherché, mais je n'ai trouvé aucune source fiable pour cette question. Je préfère te le dire plutôt qu'inventer une réponse. Reformule avec des mots plus précis, ou envoie-moi un document/photo à analyser.",null,target,token);return}
+    const t=result.t;
+    if(isPdfRequest(text)&&!docs){
+      try{localStorage.setItem("mentora_last_pdf_"+u.email,JSON.stringify({title:"Document Mentora Ex",text:t,at:Date.now()}))}catch(e){}
+      replaceLastAi(t+"\n\n[[MENTORA_PDF]]",null,target,token);
+    }else replaceLastAi(result.sources?t+sourcesBlock(result.sources):t,null,target,token);
+  }).catch(err=>{
+    if(!alive())return;
+    refundOnce(cost);
+    if(String(err&&err.message)==="send-deadline"){replaceLastAi("⏰ La réponse a dépassé le temps maximal, je l'ai arrêtée pour ne pas te laisser bloqué. Ton utilisation est remboursée, réessaie.",null,target,token);return}
+    const fb=liaFallback(text,u);
+    replaceLastAi(fb||"Désolée, je n'ai pas réussi à répondre cette fois. Réessaie dans quelques secondes. Ton utilisation n'a pas été comptée.",null,target,token);
+  }).finally(()=>{renderAppStats(u);chatDone()});
 });
-let typingTimer=null;
-function startTyping(){
+let typingTimer=null,typingToken=0;
+function startTyping(target,token){
   const steps=[" Mentora réfléchit : elle comprend ta demande…"," Mentora réfléchit : elle cherche la meilleure réponse…"," Mentora réfléchit : elle vérifie avant de répondre…"," Mentora Ex écrit sa réponse…"];
-  let n=0;clearInterval(typingTimer);
+  let n=0;clearInterval(typingTimer);typingToken=token||0;
   typingTimer=setInterval(()=>{
-    const chats=loadChats(),c=chats.find(x=>x.id===currentChatId);
-    if(c&&c.messages.length&&/Mentora (Ex )?(écrit|cherche|lit|réfléchit)/.test(c.messages[c.messages.length-1].text)){
-      if(!/cherche sur Internet|lit ton document/.test(c.messages[c.messages.length-1].text)||n>1){
-        c.messages[c.messages.length-1].text=steps[Math.min(n,steps.length-1)];
-        saveChats(chats);renderChatLog();
+    if(token&&token!==activeSendToken){clearInterval(typingTimer);return}
+    const found=findChatTarget(target);
+    if(found&&/Mentora (Ex )?(écrit|cherche|lit|réfléchit)/.test(found.msg.text)){
+      if(!/cherche sur Internet|lit ton document/.test(found.msg.text)||n>1){
+        found.msg.text=steps[Math.min(n,steps.length-1)];
+        saveChats(found.chats);if(currentChatId===target.chatId)renderChatLog();
       }
       n++;
     }else clearInterval(typingTimer);
   },1600);
 }
-function replaceLastAi(t,images){clearInterval(typingTimer);
-  if(Array.isArray(images)&&images.length){
-    const chats=loadChats(),c=chats.find(x=>x.id===currentChatId);
-    if(c&&c.messages.length&&c.messages[c.messages.length-1].who==="ai"){c.messages[c.messages.length-1].text=t;c.messages[c.messages.length-1].images=images;}
-    saveChats(chats);renderChatLog();return;
+function replaceLastAi(t,images,target,token){
+  if(token&&token!==activeSendToken)return;
+  clearInterval(typingTimer);
+  if(!target){
+    const c=loadChats().find(x=>x.id===currentChatId);
+    const last=c&&c.messages[c.messages.length-1];
+    if(!last)return;
+    target=chatTarget(c.id,last.mid);
   }
+  const writeFinal=(text,imgs)=>{
+    const found=findChatTarget(target);if(!found)return false;
+    found.msg.text=text;
+    if(Array.isArray(imgs)&&imgs.length)found.msg.images=imgs;
+    saveChats(found.chats);
+    if(currentChatId===target.chatId)renderChatLog();else renderHistory();
+    return true;
+  };
+  if(Array.isArray(images)&&images.length){writeFinal(t,images);return}
   if(String(t).includes("```html")){
-    const chats=loadChats(),c=chats.find(x=>x.id===currentChatId);
-    if(c&&c.messages.length&&c.messages[c.messages.length-1].who==="ai")c.messages[c.messages.length-1].text=t;
-    saveChats(chats);renderChatLog();
-    const w=extractWorkFromReply(t);if(w)openWorkPanel(w.title,w.code,w.kind);
+    if(!writeFinal(t))return;
+    const w=extractWorkFromReply(t);
+    if(w&&currentChatId===target.chatId)openWorkPanel(w.title,w.code,w.kind);
     return;
   }
   let i=0;const words=String(t).split(/(\s+)/);
-  const targetChat=currentChatId;
-  const targetIdx=(()=>{const c0=loadChats().find(x=>x.id===targetChat);return c0?c0.messages.length-1:-1})();
-  const iv=setInterval(()=>{i+=3;const part=words.slice(0,i).join("");
-    const chats=loadChats(), c=chats.find(x=>x.id===targetChat);
-    if(c&&targetIdx>=0&&c.messages[targetIdx]&&c.messages[targetIdx].who==="ai")c.messages[targetIdx].text=part;
-    saveChats(chats); renderChatLog();
-    if(i>=words.length){clearInterval(iv);const w=extractWorkFromReply(t);if(w)openWorkPanel(w.title,w.code,w.kind);} },30);
+  const iv=setInterval(()=>{
+    if(token&&token!==activeSendToken){clearInterval(iv);return}
+    i+=3;const part=words.slice(0,i).join("");
+    if(!writeFinal(part)){clearInterval(iv);return}
+    if(i>=words.length){
+      clearInterval(iv);
+      const w=extractWorkFromReply(t);
+      if(w&&currentChatId===target.chatId)openWorkPanel(w.title,w.code,w.kind);
+    }
+  },30);
 }
 function renderAppStats(u){}
 
 /* ---------- Fenêtre de travail Mentora (projets, test, versions, Discord) ---------- */
-let workState={kind:"site",error:"",tested:false,testPassed:false,testId:0,step:0,health:null,fixing:false,placeholder:false,_resolve:null,_timer:null,_grace:null};
+let workState={kind:"site",error:"",tested:false,testPassed:false,testId:0,step:0,health:null,fixing:false,placeholder:false,_resolve:null,_timer:null,_grace:null,gen:0,fixGen:0};
 function projectKey(){return "mentora_project_v1_"+(sessionEmail()||"guest")}
 function loadProject(){try{const pr=JSON.parse(localStorage.getItem(projectKey())||"null")||{title:"",code:"",kind:"site",versions:[]};if(!Array.isArray(pr.versions))pr.versions=[];pr.versions=pr.versions.filter(v=>v&&typeof v.code==="string");return pr}catch(e){return{title:"",code:"",kind:"site",versions:[]}}}
 function saveProject(pr){try{localStorage.setItem(projectKey(),JSON.stringify(pr))}catch(e){pr.versions=(pr.versions||[]).slice(-3);try{localStorage.setItem(projectKey(),JSON.stringify(pr))}catch(e2){}}}
@@ -2068,15 +2204,22 @@ function isDiscordServerRequest(text){
   return /discord/.test(low)&&/(serveur|server)/.test(low)&&/(cree|creer|fais|fait|genere|monte|construis|veux)/.test(low);
 }
 let _workRestoring=false;
-function toggleWorkPanel(open){const el=$("workPanel");if(el){el.classList.toggle("open",!!open);if(!open){el.classList.remove("work-full");const fb=$("workFullBtn");if(fb)fb.textContent=" Plein écran";}}
+function workGate(){
+  const pr=loadProject();
+  const kind=workState.kind==="roblox"||pr.kind==="roblox"?"roblox":workState.kind==="discord"||pr.kind==="discord"?"discord":"site";
+  return creationGate(currentUser(),kind);
+}
+function toggleWorkPanel(open){
+  if(open){const gate=workGate();if(gate&&loadProject().code){mentoraToast("🔒 "+gate);return}}
+  const el=$("workPanel");if(el){el.classList.toggle("open",!!open);if(!open){el.classList.remove("work-full");const fb=$("workFullBtn");if(fb)fb.textContent=" Plein écran";}}
   const rb=$("workReopen");if(rb&&loadProject().code)rb.style.display="";
-  if(open&&!_workRestoring){const pr=loadProject();
+  if(open&&!_workRestoring&&!(typeof siteFlowRunning!=="undefined"&&siteFlowRunning)&&!workState.fixing){const pr=loadProject();
     if(pr.code&&!isWorkPlaceholder(pr.code)&&$("workCode").value!==pr.code){
       _workRestoring=true;
       try{openWorkPanel(pr.title||"Projet Mentora",pr.code,pr.kind||"site",false);}finally{_workRestoring=false;}
     }}}
 function toggleWorkFullscreen(){const el=$("workPanel");if(!el)return;const on=el.classList.toggle("work-full");const b=$("workFullBtn");if(b){b.textContent=on?" Réduire":" Plein écran";b.setAttribute("aria-pressed",on?"true":"false");}}
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=97";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=98";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
@@ -2103,6 +2246,8 @@ function workLoadingDoc(msg){
 }
 function openWorkPanel(title,code,kind,saveVersion,opts){
   opts=opts||{};
+  if(opts.gen&&opts.gen!==workState.gen)return Promise.resolve({ok:false,superseded:true,error:"Travail remplacé ou annulé."});
+  if(opts.gen)workState.activeGen=opts.gen;
   const placeholder=!!opts.placeholder||isWorkPlaceholder(code)||/mentoraTestId|id=["']mentora-app["']/.test(String(code||""));
   /* Même code déjà testé avec succès : ne pas retester en boucle (chat + fenêtre) */
   if(!placeholder&&code&&code===$("workCode").value&&workState.testPassed&&(kind||"site")===workState.kind&&$("workPanel").classList.contains("open")){
@@ -2115,6 +2260,8 @@ function openWorkPanel(title,code,kind,saveVersion,opts){
   $("workDiscordLinks").style.display=workState.kind==="discord"?"":"none";
   renderWorkVersions();
   if(placeholder){
+    workState.testId++;clearTimeout(workState._timer);clearTimeout(workState._grace);clearTimeout(workState._reload);
+    if(workState._resolve){const r=workState._resolve;workState._resolve=null;r({ok:false,superseded:true,error:"Test remplacé."})}
     /* Jamais exécuter ni afficher le texte d'attente comme du code : cause du Script error + écran noir */
     $("workCode").value="";
     toggleWorkPanel(true);workTab("preview");setWorkStep(0);showWorkRunButtons(true,false);$("workError").className="work-error";$("workError").textContent="";
@@ -2256,13 +2403,13 @@ function openSiteCodeInNewTab(code,title){
     return true;
   }
   toggleWorkPanel(true);workTab("preview");const wp=$("workPanel");if(wp&&!wp.classList.contains("work-full"))toggleWorkFullscreen();
-  const id=++workState.testId;
-  $("workFrame").srcdoc=workPreviewDoc(code,"site",id);
+  $("workFrame").srcdoc=workPreviewDoc(code,"site",0);
   setWorkStatus(" Ton navigateur a bloqué le nouvel onglet. Je t'affiche donc le site en plein écran ici : teste ses boutons et son menu, puis appuie sur «  Fermer » en haut pour revenir à Mentora. Ton projet reste enregistré.");
   if(url)setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},120000);
   return false;
 }
 function openSiteInNewTab(){
+  const gate=creationGate(currentUser(),"site");if(gate){mentoraToast("🔒 "+gate);return false}
   if(workState.placeholder||(typeof siteFlowRunning!=="undefined"&&siteFlowRunning)){setWorkStatus("⏳ Création en cours : attends la fin du test, puis appuie sur «  Tester le site ». Je n'ouvre pas l'ancien site à la place.");return false}
   const code=$("workCode").value||loadProject().code||"";
   if(code&&!isWorkPlaceholder(code)){
@@ -2371,12 +2518,14 @@ window.addEventListener("message",e=>{
   }
 });
 function copyWorkCode(){
+  const gate=workGate();if(gate){mentoraToast("🔒 "+gate);return}
   const ta=$("workCode");
   if(!ta.value.trim()){mentoraToast("Aucun code à copier pour le moment.");return}
   if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>mentoraToast("⧉ Code copié."));
   else{ta.style.display="";ta.select();document.execCommand("copy");mentoraToast("⧉ Code copié.");}
 }
 function downloadWorkCode(){
+  const gate=workGate();if(gate){mentoraToast("🔒 "+gate);return}
   if(!$("workCode").value.trim()){mentoraToast("Aucun projet à télécharger pour le moment.");return}
   const ext=workState.kind==="python"?"py":((workState.kind==="discord"||workState.kind==="roblox")?"txt":(/<html[\s>]/i.test($("workCode").value)?"html":"js"));
   const a=document.createElement("a");
@@ -2386,6 +2535,7 @@ function downloadWorkCode(){
 }
 function restoreWorkVersion(idx){
   if(idx==="")return;
+  const gate=workGate();if(gate){mentoraToast("🔒 "+gate);renderWorkVersions();return}
   const pr=loadProject(),v=(Array.isArray(pr.versions)?pr.versions:[])[Number(idx)];if(!v)return;
   if(pr.code&&pr.code!==v.code&&!pr.versions.some(x=>x.code===pr.code)){pr.versions.push({at:Date.now(),code:pr.code,label:"Avant restauration"});pr.versions=pr.versions.slice(-10)}
   pr.code=v.code;saveProject(pr);renderWorkVersions();
@@ -2394,13 +2544,17 @@ function restoreWorkVersion(idx){
 async function fixWorkError(){
   if(workState.fixing)return;
   const u=currentUser();if(!u)return;
-  const charge=chargeUsage(3,u);
-  if(!charge.ok){addMsg("ai"," Utilisation à "+fmtPct(charge.pct)+". "+usageResetText(charge)+".");return}
+  const gate=creationGate(u,workState.kind==="roblox"?"roblox":workState.kind==="discord"?"discord":"site");
+  if(gate){mentoraToast("🔒 "+gate);return}
+  const fixGen=++workState.fixGen,originChatId=currentChatId;
+  let refunded=false;const refundOnce=()=>{if(!refunded){refunded=true;refundUsage(3,u,fixCharge)}};
+  const fixCharge=chargeUsage(3,u);
+  if(!fixCharge.ok){addMsg("ai"," Utilisation à "+fmtPct(fixCharge.pct)+". "+usageResetText(fixCharge)+".");return}
   workState.fixing=true;workState.fixCancelled=false;
   const explanations=[];
   try{
     for(let attempt=1;attempt<=3;attempt++){
-      if(workState.fixCancelled){refundUsage(3,u);setWorkStatus(" Correction annulée, utilisation remboursée. L'erreur reste affichée, rien n'est bloqué.");showWorkRunButtons(false,true);return;}
+      if(workState.fixCancelled){refundOnce();setWorkStatus(" Correction annulée, utilisation remboursée. L'erreur reste affichée, rien n'est bloqué.");showWorkRunButtons(false,true);return;}
       const code=$("workCode").value;
       const err=workState.error||"Erreur inconnue pendant le test";
       setWorkStep(1);
@@ -2412,7 +2566,7 @@ async function fixWorkError(){
       showWorkRunButtons(true,false);
       try{t=await geminiText(prompt+"\n--- CODE ---\n"+code,undefined,undefined,45000)}
       catch(e){setWorkStatus("⏳ Le modèle le plus fort est très demandé, je continue la correction avec le modèle rapide, sans interrompre…");t=await geminiText(prompt+"\n--- CODE ---\n"+code,undefined,undefined,45000)}
-      if(workState.fixCancelled){refundUsage(3,u);setWorkStatus(" Correction annulée, utilisation remboursée. L'erreur reste affichée, rien n'est bloqué.");showWorkRunButtons(false,true);return;}
+      if(workState.fixCancelled||fixGen!==workState.fixGen){refundOnce();setWorkStatus(" Correction annulée, utilisation remboursée. L'erreur reste affichée, rien n'est bloqué.");showWorkRunButtons(false,true);return;}
       const expl=(t.match(/CORRECTION\s*:\s*(.+)/i)||[])[1];
       if(expl)explanations.push("Tentative "+attempt+" : "+expl.trim());
       const m=t.match(/```(?:html|javascript|js)?\s*([\s\S]*?)```/);
@@ -2428,30 +2582,30 @@ async function fixWorkError(){
       setWorkStep(2);
       setWorkStatus("▶ Correction appliquée, je reteste automatiquement (tentative "+attempt+"/3)…");
       const result=await testWork();
-      if(workState.fixCancelled){refundUsage(3,u);setWorkStatus(" Correction annulée, utilisation remboursée.");showWorkRunButtons(false,true);return;}
+      if(workState.fixCancelled||fixGen!==workState.fixGen){refundOnce();setWorkStatus(" Correction annulée, utilisation remboursée.");showWorkRunButtons(false,true);return;}
       if(result.ok){
         setWorkStatus(" Correction réussie et retestée : l'aperçu s'affiche sans erreur.\n"+explanations.join("\n"));
-        addMsg("ai"," Correction réussie et retestée dans la fenêtre de travail \n"+explanations.join("\n"));
+        addMsg("ai"," Correction réussie et retestée dans la fenêtre de travail \n"+explanations.join("\n"),null,null,originChatId);
         return;
       }
       explanations.push("Retest "+attempt+" : encore en échec — "+String(result.error||"").slice(0,160));
     }
-    refundUsage(3,u);setWorkStep(2,"err");
+    refundOnce();setWorkStep(2,"err");
     setWorkStatus(" Je n'ai pas réussi à corriger après 3 tentatives. Ton utilisation a été remboursée. Je préfère te le dire plutôt que d'afficher une fausse réussite.\n"+explanations.join("\n")+"\nErreur restante : "+workState.error);
-    addMsg("ai"," Correction non réussie après 3 tentatives, je ne vais pas faire semblant.\n"+explanations.join("\n")+"\nErreur restante affichée dans la fenêtre de travail. Tu peux réappuyer sur « Corriger avec Mentora » ou me décrire ce que tu vois.");
+    addMsg("ai"," Correction non réussie après 3 tentatives, je ne vais pas faire semblant.\n"+explanations.join("\n")+"\nErreur restante affichée dans la fenêtre de travail. Tu peux réappuyer sur « Corriger avec Mentora » ou me décrire ce que tu vois.",null,null,originChatId);
   }catch(e){
-    refundUsage(3,u);setWorkStep(2,"err");
+    refundOnce();setWorkStep(2,"err");
     setWorkStatus(" La correction automatique a été interrompue, ton utilisation a été remboursée. Le service IA a interrompu la correction. L'erreur reste affichée ci-dessous, le code n'a pas été perdu.");
-    addMsg("ai","Désolée, la correction automatique a été interrompue par le service IA. L'erreur reste affichée dans la fenêtre de travail.");
+    addMsg("ai","Désolée, la correction automatique a été interrompue par le service IA. L'erreur reste affichée dans la fenêtre de travail.",null,null,originChatId);
   }finally{workState.fixing=false;showWorkRunButtons(false,!!workState.error);}
 }
 function extractWorkFromReply(t){
   const hm=String(t).match(/```html\s*([\s\S]*?)```/i);
-  if(hm)return{title:"Site Mentora",code:hm[1].trim(),kind:"site"};
+  if(hm)return creationAllowed(currentUser(),"site")?{title:"Site Mentora",code:hm[1].trim(),kind:"site"}:null;
   const jm=String(t).match(/```(?:javascript|js)\s*([\s\S]*?)```/);
   if(jm)return{title:"Code JavaScript",code:jm[1].trim(),kind:"javascript"};
   const lm=String(t).match(/```(?:lua|luau)\s*([\s\S]*?)```/);
-  if(lm)return{title:"Script Roblox",code:lm[1].trim(),kind:"roblox"};
+  if(lm)return creationAllowed(currentUser(),"roblox")?{title:"Script Roblox",code:lm[1].trim(),kind:"roblox"}:null;
   const pm=String(t).match(/```python\s*([\s\S]*?)```/);
   if(pm)return{title:"Code Python",code:pm[1].trim(),kind:"python"};
   return null;
@@ -2648,30 +2802,39 @@ function showWorkRunButtons(running,canRetry){
   if(r)r.style.display=(!running&&canRetry)?"":"none";
 }
 function cancelSiteCreation(){
+  workState.gen++;workState.testId++;
+  if(workState._resolve){const r=workState._resolve;workState._resolve=null;r({ok:false,cancelled:true,error:"Annulé"})}
+  clearTimeout(workState._timer);clearTimeout(workState._grace);clearTimeout(workState._reload);
   if(siteRun){siteRun.cancelled=true;try{siteRun.ctrl.abort()}catch(e){}}
-  if(workState.fixing){workState.fixCancelled=true;}
+  if(workState.fixing){workState.fixCancelled=true;workState.fixGen++;}
   siteFlowQueued=null;
   showWorkRunButtons(false,true);
   setWorkStep(2,"err");
   setWorkStatus(" Création annulée. Rien n'est bloqué : appuie sur « Réessayer en mode rapide » ou écris une nouvelle demande.");
 }
 function retrySiteCreation(){
-  if(!lastSiteRequest||siteFlowRunning||workState.fixing)return;
+  if(!lastSiteRequest||siteFlowRunning||workState.fixing||chatBusy)return;
   const{text,u}=lastSiteRequest;
   if(!u||sessionEmail()!==u.email){mentoraToast(" Reconnecte-toi avec le même compte pour réessayer.");return}
-  if(!isUnlimited(u)&&effPlan(u)==="gratuit"){mentoraToast(" La création de sites est réservée aux formules Premium dès 9,99 €/mois.");return}
-  const charge=chargeUsage(isProjectEdit(text)?5:10,u);
+  const gate=creationGate(currentUser(),"site");
+  if(gate){mentoraToast("🔒 "+gate);return}
+  const cost=isProjectEdit(text)?5:10;
+  const charge=chargeUsage(cost,u);
   if(!charge.ok){mentoraToast(" Utilisation à "+fmtPct(charge.pct)+". "+usageResetText(charge));return}
+  const token=++activeSendToken;chatBusy=true;
+  const sb=$("sendBtn");if(sb){sb.disabled=true;sb.textContent="⏳";sb.style.opacity=".55"}
+  let refunded=false;const refundOnce=()=>{if(!refunded){refunded=true;refundUsage(cost,u,charge)}};
   showWorkRunButtons(false,false);
-  addMsg("ai","🔄 Je réessaie en mode rapide…");
-  siteFlow(text,u).then(t=>{if(/^(⏳|✋|⏰)/.test(String(t)))refundUsage(isProjectEdit(text)?5:10,u);replaceLastAi(t)})
-    .catch(()=>{refundUsage(isProjectEdit(text)?5:10,u);replaceLastAi("Désolée, la création a encore échoué. Réessaie dans quelques secondes.")})
-    .finally(()=>renderAppStats(u));
+  const target=addMsg("ai","🔄 Je réessaie en mode rapide…");
+  withSendDeadline(siteFlow(text,currentUser(),token),100000,token)
+    .then(t=>{if(token!==activeSendToken)return;if(/^(⏳|✋|⏰)/.test(String(t)))refundOnce();replaceLastAi(t,null,target,token)})
+    .catch(()=>{if(token!==activeSendToken)return;refundOnce();replaceLastAi("Désolée, la création a encore échoué. Réessaie dans quelques secondes.",null,target,token)})
+    .finally(()=>{if(token===activeSendToken){chatBusy=false;const b=$("sendBtn");if(b){b.disabled=false;b.textContent="↑";b.style.opacity=""}}renderAppStats(u)});
 }
 function startSiteElapsed(run,baseMsg){
   clearInterval(run.timer);
   const tick=()=>{
-    if(run.cancelled||run.done||workState.step>=2){clearInterval(run.timer);return;}
+    if(run.cancelled||run.gen!==workState.gen||run.done||workState.step>=2){clearInterval(run.timer);return;}
     const s=Math.round((Date.now()-run.started)/1000);
     const over=s>run.estimate;
     setWorkStatus(baseMsg+" ⏱ "+s+" s écoulées (estimé : environ "+run.estimate+" s)."+(over?" C'est plus long que prévu : tu peux annuler avec le bouton  Annuler et réessayer en mode rapide.":""));
@@ -2684,7 +2847,7 @@ async function siteModelCall(prompt,signal,timeoutMs){
   return await geminiText(prompt,undefined,undefined,timeoutMs||55000,signal);
 }
 let siteFlowRunning=false;let siteFlowQueued=null;
-async function siteFlow(text,u){
+async function siteFlow(text,u,token){
   /* Une seule création à la fois, file bornée : jamais d'attente infinie */
   if(siteFlowRunning){
     siteFlowQueued={text,u};
@@ -2698,7 +2861,7 @@ async function siteFlow(text,u){
     siteFlowQueued=null;
   }
   siteFlowRunning=true;
-  try{return await siteFlowOnce(text,u);}
+  try{return await siteFlowOnce(text,u,token);}
   finally{siteFlowRunning=false;const hasSite=/<html[\s>]/i.test($("workCode").value||"");showWorkRunButtons(false,!workState.testPassed&&!hasSite&&!!lastSiteRequest);}
 }
 
@@ -2757,14 +2920,14 @@ function fallbackBrief(text,simple){
     faq:[{q:"Comment commander ?",r:"Choisis ton produit et écris-nous via le formulaire."},{q:"Quels sont les délais ?",r:"Réponse en moins de 24 h."},{q:"Puis-je personnaliser ?",r:"Oui, dis à Mentora ce que tu veux changer."}],
     contact:"Écris-nous, on répond vite !"};
 }
-async function siteFlowOnce(text,u){
+async function siteFlowOnce(text,u,token){
   const editing=isProjectEdit(text);
   const current=editing?(loadProject().code||""):"";
   const simple=!editing&&isSimpleSite(text);
   lastSiteRequest={text,u};
-  const run={ctrl:new AbortController(),cancelled:false,started:Date.now(),estimate:simple?10:20,timer:null};
+  const run={ctrl:new AbortController(),cancelled:false,started:Date.now(),estimate:simple?10:20,timer:null,gen:++workState.gen,token};
   siteRun=run;
-  openWorkPanel(editing?"Modification du site":"Création du site",editing?"Mentora modifie ton site…":"Mentora prépare ton site…","site",false,{placeholder:true});
+  openWorkPanel(editing?"Modification du site":"Création du site",editing?"Mentora modifie ton site…":"Mentora prépare ton site…","site",false,{placeholder:true,gen:run.gen});
   showWorkRunButtons(true,false);
   setWorkStep(0);
   const deadlineMs=simple?40000:90000;
@@ -2808,15 +2971,15 @@ async function siteFlowOnce(text,u){
         if(h2&&(c2.ok||!html)){html=h2;check=c2;}
       }
     }
-    if(run.cancelled)throw new Error("cancelled");
+    if(run.cancelled||run.gen!==workState.gen)throw new Error("cancelled");
     if(!html)throw new Error("site-vide");
     run.done=true;clearInterval(run.timer);
     setWorkStep(2);setWorkStatus("▶ Site prêt en "+Math.round((Date.now()-run.started)/1000)+" s, je le teste dans l'aperçu…");
     const titleMatch=html.match(/<title>([^<]+)<\/title>/i);
     const title=titleMatch?titleMatch[1].trim().slice(0,60):"Site Mentora";
-    if(run.cancelled)throw new Error("cancelled");
-    const testResult=await openWorkPanel(title,html,"site");
-    if(run.cancelled)throw new Error("cancelled");
+    if(run.cancelled||run.gen!==workState.gen)throw new Error("cancelled");
+    const testResult=await openWorkPanel(title,html,"site",true,{gen:run.gen});
+    if(run.cancelled||run.gen!==workState.gen)throw new Error("cancelled");
     const secs=Math.round((Date.now()-run.started)/1000);
     if(testResult&&testResult.ok){
       setWorkStatus(check.ok?" Étape 4/4 · Terminé en "+secs+" s : site complet, aperçu testé sans erreur, code dans l'onglet Code, téléchargeable. Dis-moi une modification, je l'applique sans tout recommencer.":" Aperçu testé sans erreur, mais contrôle qualité incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.");
@@ -2827,7 +2990,7 @@ async function siteFlowOnce(text,u){
     return intro+"\n\n```html\n"+html+"\n```\n\nPour le mettre en ligne : télécharge le fichier avec le bouton ⬇️, nomme-le index.html, puis dépose-le sur GitHub Pages ou Vercel. Dis-moi ce que tu veux changer (couleurs, sections, prix, textes), je modifie ce site sans tout recommencer.";
   })();
   try{
-    return await Promise.race([work,new Promise((_,rej)=>setTimeout(()=>{run.timedOut=true;run.cancelled=true;try{run.ctrl.abort()}catch(e){}rej(new Error("deadline"))},deadlineMs))]);
+    return await Promise.race([work,new Promise((_,rej)=>setTimeout(()=>{run.timedOut=true;run.cancelled=true;if(workState.gen===run.gen)workState.gen++;workState.testId++;try{run.ctrl.abort()}catch(e){}rej(new Error("deadline"))},deadlineMs))]);
   }catch(e){
     clearInterval(run.timer);
     if(run.timedOut||String(e&&e.message)==="deadline"){
@@ -2847,14 +3010,16 @@ async function siteFlowOnce(text,u){
     throw e;
   }finally{clearInterval(run.timer);if(siteRun===run)siteRun=null;}
 }
-async function discordServerFlow(text,u){
-  openWorkPanel("Serveur Discord","Mentora prépare le plan de ton serveur…","discord",false,{placeholder:true});
+async function discordServerFlow(text,u,token){
+  const gen=++workState.gen;
+  openWorkPanel("Serveur Discord","Mentora prépare le plan de ton serveur…","discord",false,{placeholder:true,gen});
   setWorkStep(0);
   const prompt="Tu es Mentora Ex. L'utilisateur veut créer un serveur Discord. Demande : "+text+"\nPrépare le PLAN COMPLET et concret du serveur, en français simple : nom proposé, catégories et salons dans l'ordre (avec emojis), rôles dans l'ordre, permissions de chaque rôle, salon de bienvenue, règlement court, tickets, vocal. Si le thème n'est pas précisé, propose un serveur communautaire propre et dis à la fin quelle question poser pour personnaliser. Texte clair, étapes numérotées, pas de code.";
   setWorkStep(1);
   let plan;
   try{plan=await geminiText(prompt,undefined,undefined,40000)}catch(e){plan=await geminiText(prompt,undefined,undefined,40000)}
-  openWorkPanel("Serveur Discord",plan,"discord");
+  if(gen!==workState.gen||(token&&token!==activeSendToken))throw new Error("cancelled");
+  openWorkPanel("Serveur Discord",plan,"discord",true,{gen});
   return "Voici le plan complet de ton serveur Discord dans la fenêtre de travail 🛠️\n\n1. Clique « Connexion Discord officielle » (jamais ton mot de passe dans le chat).\n2. Crée ton serveur vide sur Discord, puis invite MENTORA avec le bouton d'invitation.\n3. Le plan affiche les catégories, salons, rôles et permissions dans l'ordre.\n\nHonnêtement : la création automatique complète demande le bot MENTORA sur ton serveur + le backend. Je ne simule pas un serveur créé. Dis-moi le thème exact (jeux, business, communauté…) et je refais le plan sur mesure.";
 }
 
@@ -3121,8 +3286,9 @@ function downloadRobloxPdf(){
   a.href=URL.createObjectURL(makeTextPdf("Guide du projet Roblox - MENTORA EX IA",guide));
   a.download="mentora-projet-roblox-guide.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-async function robloxFlow(text,u){
-  openWorkPanel("Projet Roblox","Mentora comprend ton jeu…","roblox",false,{placeholder:true});
+async function robloxFlow(text,u,token){
+  const gen=++workState.gen;
+  openWorkPanel("Projet Roblox","Mentora comprend ton jeu…","roblox",false,{placeholder:true,gen});
   setWorkStep(0);setTimeout(()=>setWorkStep(1),600);
   const editing=isProjectEdit(text)&&loadProject().kind==="roblox";
   const prompt="Tu es Mentora EX IA, mode Claude de Mentora (tu n'es pas réellement Claude). Crée un projet Roblox COMPLET et fonctionnel en Luau, sans code tronqué, sans points de suspension.\n"
@@ -3136,9 +3302,10 @@ async function robloxFlow(text,u){
     +"Règles : au minimum un script serveur, un script client si l'interface le demande, un module de configuration, et le README. Si la demande parle de magasin, monnaie, personnages/PNJ, sauvegarde ou niveaux, implémente vraiment ces systèmes (leaderstats, DataStore avec pcall, RemoteEvents, interface GUI créée par code). Noms de fichiers = chemin Explorer exact + nom. Extensions : .server.lua pour Script, .client.lua pour LocalScript, .lua pour ModuleScript. Code commenté en français, prêt à coller dans Roblox Studio.";
   let t;
   try{t=await geminiText(prompt,undefined,undefined,60000)}catch(e){t=await geminiText(prompt,undefined,undefined,60000)}
+  if(gen!==workState.gen||(token&&token!==activeSendToken))throw new Error("cancelled");
   const files=parseRobloxFiles(t);
   if(!files.length||!files.some(f=>/\.lua$/i.test(f.name)))throw new Error("roblox-empty");
-  openWorkPanel("Projet Roblox",t.trim(),"roblox");
+  openWorkPanel("Projet Roblox",t.trim(),"roblox",true,{gen});
   return "🎮 Ton jeu Roblox est prêt dans la fenêtre de travail !\n\n"
     +"Fichiers créés :\n"+files.map(f=>"• "+f.name).join("\n")
     +"\n\n1. Télécharge chaque fichier avec les boutons sous la fenêtre.\n"
