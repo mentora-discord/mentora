@@ -575,7 +575,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
   <div class="ex-hero">
    <span class="tag">🚀 OFFRE EXCLUSIVE</span>
    <h3>MENTORA EX IA — 49,99 €</h3>
-   <p style="color:var(--mut)">Démonstration premium de <b>14 jours</b> : 3 modes de Mentora pour réaliser des projets complets — <b>Mode ChatGPT</b> (réflexion, contenu, images), <b>Mode Muse</b> (sites complets dans la fenêtre de travail), <b>Mode Claude</b> (jeux Roblox, scripts Lua et fichiers du projet). Activation depuis ton compte, date d'expiration affichée, aucune limite artificielle pendant l'accès EX.</p>
+   <p style="color:var(--mut)">Démonstration premium de <b>14 jours</b> : 3 modes de Mentora pour réaliser des projets complets — <b>Mode ChatGPT</b> (réflexion, contenu, images), <b>Mode ???</b> (sites complets dans la fenêtre de travail), <b>Mode Claude</b> (jeux Roblox, scripts Lua et fichiers du projet). Activation depuis ton compte, date d'expiration affichée, aucune limite artificielle pendant l'accès EX.</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
     <button class="btn btn-primary" onclick="openExPage()">Découvrir MENTORA EX IA</button>
     <button class="btn" onclick="choosePlan('unlimited')">Choisir Premium 49,99 €</button>
@@ -734,7 +734,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
       <span class="gpt-title">MENTORA DÉMO</span><span class="mode-badge" id="modeBadge" title="Mentora choisit seule la meilleure méthode">Mode : Discussion</span>
       <span class="gpt-right">
 <select id="exModeSelect" style="display:none" onchange="setExMode(this.value)" aria-label="Mode MENTORA EX IA">
-<option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · Muse</option><option value="claude">EX · Claude</option>
+<option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · ???</option><option value="claude">EX · Claude</option>
 </select>
 <button class="gpt-ico" id="workReopen" onclick="toggleWorkPanel(true)" aria-label="Fenêtre de travail" title="Fenêtre de travail" style="display:none">🛠️</button>
 <button class="gpt-ico" onclick="exportChat()" aria-label="Télécharger la conversation" title="Télécharger la conversation">⬇️</button><button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬</button>
@@ -836,7 +836,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
  <section>
   <span class="pill">🚀 Offre exclusive · Démonstration premium 14 jours</span>
   <h2 style="text-align:left;margin-top:16px">MENTORA EX IA — 49,99 €</h2>
-  <p class="sub" style="text-align:left;margin:0 0 8px;max-width:820px">Une Mentora extrêmement puissante pour réaliser des projets complets. Ce sont trois modes de Mentora, avec sa propre identité : elle ne prétend pas être ChatGPT, Claude ou Muse, ni être connectée à leurs comptes.</p>
+  <p class="sub" style="text-align:left;margin:0 0 8px;max-width:820px">Une Mentora extrêmement puissante pour réaliser des projets complets. Ce sont trois modes de Mentora, avec sa propre identité : elle ne prétend pas être ChatGPT ou Claude, ni être connectée à leurs comptes.</p>
   <div id="exStatusBox"></div>
   <div class="ex-modes">
    <button type="button" class="card ex-mode" id="exModeCard-chatgpt" onclick="chooseExMode('chatgpt')">
@@ -844,7 +844,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
     <p>Réflexion, rédaction, analyse, génération de contenus et de projets. Images créées directement dans la conversation, téléchargeables.</p>
    </button>
    <button type="button" class="card ex-mode" id="exModeCard-muse" onclick="chooseExMode('muse')">
-    <div class="ico">🌐</div><h3>Mode Muse</h3>
+    <div class="ico">🌐</div><h3>Mode ???</h3>
     <p>Sites Internet complets dans la fenêtre de travail : code, design, aperçu en direct, test des erreurs, correction, fichiers téléchargeables et étapes d'hébergement.</p>
    </button>
    <button type="button" class="card ex-mode" id="exModeCard-claude" onclick="chooseExMode('claude')">
@@ -1666,7 +1666,7 @@ function aiBrain(text,u){
   const feat=PAID_FEATURES.find(f=>f.keys.some(k=>low.includes(norm(k))));
   const wantsCreate=/(ajoute|cree|mets|installe|fais|veux|besoin)/.test(low);
   if(/(prix|tarif|coute|offre|abonnement|combien (ca )?coute|combien pour)/.test(low)&&!feat)
-    return "Nos formules :\n• Gratuit — 0 € : utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora (petite question ≈1 %, image ≈5 %, projet ≈10 %)\n• Premium — 9,99 €/mois : réserve ×10 + création de projets\n• Premium — 29,99 €/mois : réserve ×40 + projets complexes\n• Premium — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres. Et l'offre exclusive MENTORA EX IA 49,99 € : démonstration premium 14 jours, 3 modes (ChatGPT, Muse, Claude), activation dans le menu ☰ → MENTORA EX IA.";
+    return "Nos formules :\n• Gratuit — 0 € : utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora (petite question ≈1 %, image ≈5 %, projet ≈10 %)\n• Premium — 9,99 €/mois : réserve ×10 + création de projets\n• Premium — 29,99 €/mois : réserve ×40 + projets complexes\n• Premium — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres. Et l'offre exclusive MENTORA EX IA 49,99 € : démonstration premium 14 jours, 3 modes (ChatGPT, ???, Claude), activation dans le menu ☰ → MENTORA EX IA.";
   if(/(fonctionnalite|que peux|tu sais faire|capacite|tes fonctions)/.test(low)&&!wantsCreate)
     return "Je choisis seule le bon mode : 💬 Discussion, 🧠 Raisonnement, ✍️ Rédaction, 💻 Code, 🌐 Création de site/app, 🖼️ Image, 📄 Document (PDF, texte, CSV, code), 🔎 Recherche Internet avec sources, 🎮 Discord, 📚 Devoir en photo. Liste complète : menu ☰ → Fonctionnalités.";
   return null;
@@ -2904,7 +2904,7 @@ function renderEx(){
 function renderExAccount(u){
   const box=$("exAccountBox");if(!box||!u)return;
   box.innerHTML=exActionHtml(u)
-    +'<p style="color:var(--mut);font-size:.9rem;margin-top:12px">Démonstration premium de 14 jours, 3 modes : ChatGPT, Muse, Claude. Activation enregistrée sur ton compte dans ce navigateur.</p>'
+    +'<p style="color:var(--mut);font-size:.9rem;margin-top:12px">Démonstration premium de 14 jours, 3 modes : ChatGPT, ???, Claude. Activation enregistrée sur ton compte dans ce navigateur.</p>'
     +'<button class="btn" style="margin-top:10px" onclick="openExPage()">Ouvrir la page MENTORA EX IA</button>';
 }
 function renderTransactions(u){
@@ -3160,7 +3160,7 @@ const FEATURE_ROWS=[
 ["Discussion Mentora Ex",1,1,1,1],["Utilisation 100 %, réinitialisation tous les 8 ou 10 jours",1,0,0,0],["Réserve d'utilisation ×10 / ×40",0,1,1,1],
 ["Photos et devoirs",1,1,1,1],["Images générées dans le chat",1,1,1,1],["Sites affichés dans le chat + code",0,1,1,1],
 ["Documents PDF/texte/CSV/code analysés",1,1,1,1],["Recherche Internet avec sources",1,1,1,1],["Modes automatiques (raisonnement, rédaction, code…)",1,1,1,1],["Mémoire des corrections 👍/👎",1,1,1,1],["Projets complexes (grande réserve)",0,0,1,1],
-["MENTORA EX IA 14 jours (modes ChatGPT / Muse / Claude)",0,0,0,1],["Utilisation illimitée, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création avancée sites/applis/projets",0,0,0,1]
+["MENTORA EX IA 14 jours (modes ChatGPT / ??? / Claude)",0,0,0,1],["Utilisation illimitée, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création avancée sites/applis/projets",0,0,0,1]
 ];
 function renderFeatures(){const el=$("featureRows");if(!el)return;el.innerHTML=FEATURE_ROWS.map(r=>"<tr><td>"+escapeHtml(r[0])+"</td>"+r.slice(1).map(v=>"<td>"+(v?"✅":"❌")+"</td>").join("")+"</tr>").join("")}
 
