@@ -2168,10 +2168,12 @@ window.addEventListener("message",e=>{
 });
 function copyWorkCode(){
   const ta=$("workCode");
-  if(navigator.clipboard)navigator.clipboard.writeText(ta.value);
-  else{ta.style.display="";ta.select();document.execCommand("copy");}
+  if(!ta.value.trim()){mentoraToast("Aucun code à copier pour le moment.");return}
+  if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>mentoraToast("⧉ Code copié."));
+  else{ta.style.display="";ta.select();document.execCommand("copy");mentoraToast("⧉ Code copié.");}
 }
 function downloadWorkCode(){
+  if(!$("workCode").value.trim()){mentoraToast("Aucun projet à télécharger pour le moment.");return}
   const ext=workState.kind==="python"?"py":((workState.kind==="discord"||workState.kind==="roblox")?"txt":(/<html[\s>]/i.test($("workCode").value)?"html":"js"));
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([$("workCode").value],{type:"text/plain;charset=utf-8"}));
@@ -2873,6 +2875,10 @@ const FEATURE_ROWS=[
 function renderFeatures(){const el=$("featureRows");if(!el)return;el.innerHTML=FEATURE_ROWS.map(r=>"<tr><td>"+escapeHtml(r[0])+"</td>"+r.slice(1).map(v=>"<td>"+(v?"✅":"❌")+"</td>").join("")+"</tr>").join("")}
 
 refreshNav();
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){toggleDrawer(false);toggleHistory(false);toggleWorkPanel(false);}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(currentUser())openChat();}
+});
 try{const _q=new URLSearchParams(location.search);if(_q.get("code")){history.replaceState(null,"",location.pathname);showView(currentUser()?"dashboard":"login");setTimeout(()=>mentoraToast("💬 Discord a répondu, mais la connexion du compte Mentora par Discord demande le backend : crée ton compte avec e-mail pour l'instant, rien n'est perdu."),400);}}catch(e){}
 </script>
 </body>
