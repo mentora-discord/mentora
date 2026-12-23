@@ -240,7 +240,7 @@ body.lia-mode .gpt-note{flex:0 0 auto}
   <h1 data-i18n-html="heroTitle">Discute avec <span class="grad">Mentora Ex</span>, ton IA personnelle</h1>
   <p>Mentora Ex discute de tout, analyse tes photos, fait tes devoirs, crée des PDF, des sites, des applis et des projets.</p>
   <div class="hero-btns">
-   <button class="btn btn-primary" data-i18n="startNow" onclick="showView('register')">🚀 Commencer maintenant</button>
+   <button class="btn btn-primary" data-i18n="startNow" onclick="startNow()">🚀 Commencer maintenant</button>
    <a class="btn" data-i18n="seeOffers" href="#offres">Découvrir les offres</a>
   </div>
   <div class="demo-note" style="max-width:720px;margin:34px auto 0;text-align:left">
@@ -582,6 +582,7 @@ function isUnlimited(u){return isPatronUser(u)||effPlan(u)==="unlimited"}
 let pendingVerify = null;   // {email, code, tries}
 let pendingReset = null;    // {email, code, tries}
 let wantedPlan = null;
+let wantChat = false;
 
 function loadUsers(){ try{return JSON.parse(localStorage.getItem("mentora_users_v3")||"[]")}catch(e){return[]} }
 function saveUsers(u){ localStorage.setItem("mentora_users_v3", JSON.stringify(u)) }
@@ -660,6 +661,7 @@ function openPanelById(id){if(!currentUser())return showView("login");showView("
 function syncLiaMode(){document.body.classList.toggle("lia-mode",$("view-dashboard").classList.contains("active")&&$("panel-chat").classList.contains("on"))}
 function exitLia(){toggleHistory(false);showView("home")}
 function openChat(){openPanelById("panel-chat");renderHistory()}
+function startNow(){if(currentUser())openChat();else{wantChat=true;showView("login")}}
 function refreshNav(){
   const u=currentUser();
   $("adminLink").style.display=isPatron()?"":"none";
@@ -696,6 +698,7 @@ $("formVerify").addEventListener("submit", e=>{
   }
   writeSession(pendingVerify.email,pendingVerify.trust!==false);
   pendingVerify=null; refreshNav();
+  if(wantChat){wantChat=false;wantedPlan=null;openChat();return}
   if(wantedPlan==="unlimited"){openPanelById("panel-plan");showPayment();}else if(wantedPlan && wantedPlan!=="gratuit") setPlan(wantedPlan);
   wantedPlan=null;
   showView("dashboard");
@@ -709,7 +712,7 @@ $("formLogin").addEventListener("submit", async e=>{
   if(!u || u.passHash!==await sha256($("logPass").value))
     return showErr("logErr","E-mail ou mot de passe incorrect.");
   writeSession(email,$("logTrust").checked);
-  refreshNav(); showView("dashboard");
+  refreshNav(); if(wantChat){wantChat=false;openChat()}else showView("dashboard");
 });
 
 /* ---------- Mot de passe oublié ---------- */
