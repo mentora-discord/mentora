@@ -356,7 +356,15 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 .work-progress i{display:block;height:100%;width:25%;background:linear-gradient(90deg,#2563eb,#16a34a);border-radius:99px;transition:width .4s}
 .work-inapp{display:none;margin:8px 10px 0;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.45}
 .work-inapp.show{display:block}
-.work-inapp button{margin-top:8px;background:#9a3412;color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:800;min-height:40px}
+.work-inapp button{margin-top:8px;background:#9a3412;color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:800;min-height:44px}
+/* v81 mobile robuste Snapchat/Safari */
+.ex-hero{position:relative}
+.msg{overflow-wrap:anywhere}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.work-panel{overflow-y:auto}
+.work-actions{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+@media(max-width:820px){.work-body iframe{min-height:0}.work-status{max-height:18dvh;overflow:auto}.gpt-plus,.gpt-actions button{min-width:44px;min-height:44px}}
+@media(max-width:360px){.logo{font-size:1rem}.lang-select{max-width:92px}}
 </style>
 </head>
 <body>
@@ -657,7 +665,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
       <button class="gpt-plus" type="button" aria-label="Joindre un document" title="Joindre un document (PDF, texte, CSV, code)" onclick="document.getElementById('docInput').click()">📎</button><input id="docInput" type="file" accept=".txt,.md,.csv,.json,.html,.js,.py,.pdf,text/plain,text/markdown,text/csv,application/json,text/html,text/javascript,text/x-python,application/pdf" multiple style="display:none" onchange="docChoisie(this)">
       <div id="photoPreview" hidden></div>
       <textarea id="chatInput" rows="1" placeholder="Demander à Mentora Ex" autocomplete="off" aria-label="Ton message à Mentora Ex"></textarea>
-      <button class="gpt-plus" type="button" id="micBtn" aria-label="Parler à Mentora" title="Parler à Mentora" onclick="startVoice()" style="display:none">🎤</button><button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
+      <button class="gpt-plus" type="button" id="micBtn" aria-label="Parler à Mentora" title="Parler à Mentora" onclick="startVoice()" style="display:none">🎤</button><button class="gpt-send" type="submit" id="sendBtn" aria-label="Envoyer">↑</button>
      </form>
      <p class="gpt-note"><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
@@ -670,7 +678,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
     <div class="work-progress" aria-hidden="true"><i id="workProgressFill"></i></div><div class="work-inapp" id="workInApp"></div><div class="work-status" id="workStatus" aria-live="polite"></div>
     <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">👀 Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button></div>
     <div class="work-body">
-     <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+     <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe>
      <textarea id="workCode" style="display:none" spellcheck="false" aria-label="Code du projet"></textarea>
     </div>
     <div class="work-error" id="workError"></div>
@@ -820,9 +828,9 @@ function effPlan(u){return !u?"gratuit":(planExpired(u)?"gratuit":u.plan)}
 function planLabel(u){if(isPatronUser(u))return "👑 Patron";const p=effPlan(u);let t=PLAN_NAMES[p]||"Gratuit";if(u&&p!=="gratuit"){if(u.planDuration==="vie"||!u.planUntil)t+=" · à vie";else t+=" · jusqu'au "+new Date(u.planUntil).toLocaleDateString("fr-FR")}return t}
 const EX_MODES={chatgpt:{label:"ChatGPT",ico:"💬"},muse:{label:"Muse",ico:"🌐"},claude:{label:"Claude",ico:"🎮"}};
 const EX_DURATION_MS=14*864e5;
-function exActive(u){return !!(u&&u.exExpiresAt&&Date.now()<u.exExpiresAt)}
+function exActive(u){return !!(u&&u.exExpiresAt&&Date.now()<u.exExpiresAt&&(u.exSource!=="plan"||effPlan(u)==="unlimited"||isPatronUser(u)))}
 function exExpired(u){return !!(u&&u.exExpiresAt&&Date.now()>=u.exExpiresAt)}
-function exEntitled(u){return isPatronUser(u)||effPlan(u)==="unlimited"||!!(u&&u.exGrant)}
+function exEntitled(u){if(!u)return false;if(isPatronUser(u)||u.exGrant)return true;return effPlan(u)==="unlimited"&&u.exUsedForPlanUntil!==(u.planUntil||"vie")}
 function exModeOf(u){return u&&EX_MODES[u.exMode]?u.exMode:"chatgpt"}
 function isUnlimited(u){return isPatronUser(u)||effPlan(u)==="unlimited"||exActive(u)}
 let pendingVerify = null;   // {email, code, tries}
@@ -930,7 +938,7 @@ function refreshNav(){
   applyLang();
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
-function logout(){ clearSession(); try{clearPhoto();clearDocs()}catch(e){} const ci=$("chatInput"); if(ci)ci.value=""; const wc=$("workCode"); if(wc)wc.value=""; const cl=$("chatLog"); if(cl)cl.innerHTML=""; refreshNav(); showView("home") }
+function logout(){ clearSession(); try{clearPhoto();clearDocs();toggleDrawer(false);toggleHistory(false);toggleWorkPanel(false)}catch(e){} const ci=$("chatInput"); if(ci)ci.value=""; const wc=$("workCode"); if(wc)wc.value=""; const wf=$("workFrame"); if(wf)wf.srcdoc=""; const cl=$("chatLog"); if(cl)cl.innerHTML=""; currentChatId=null; refreshNav(); showView("home") }
 
 /* ---------- Inscription + vérification ---------- */
 $("formRegister").addEventListener("submit", async e=>{
@@ -1028,7 +1036,9 @@ $("formProfile").addEventListener("submit", e=>{
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
   if(!u)return showView("login");
   const email=$("profEmail").value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mentoraToast("⚠️ Entre une adresse e-mail valide.");
   if(email!==u.email && users.some(x=>x.email===email)) return mentoraToast("Cet e-mail est déjà utilisé.");
+  if(email!==u.email){const old=u.email;["mentora_usage_v1_","mentora_chats_","mentora_project_v1_","lia_memoire_","lia_corrections_","lia_bouderie_"].forEach(k=>{try{const v=localStorage.getItem(k+old);if(v!=null&&localStorage.getItem(k+email)==null)localStorage.setItem(k+email,v)}catch(e){}})}
   if(email===PATRON_EMAIL && !isPatronUser(u)) return mentoraToast("🔒 Cet e-mail est réservé au Patron.");
   u.pseudo=$("profPseudo").value.trim()||u.pseudo; u.email=email;
   saveUsers(users); updateSessionEmail(email);
@@ -1130,16 +1140,16 @@ function refundUsage(cost,u){
   const q=loadUsage(u);q.used=Math.max(0,(Number(q.used)||0)-cost);
   q.events=(q.events||[]).slice(0,-1);saveUsage(q);renderLiaCounter();
 }
-function usageCost(text,uploaded,imgReq,docs){
-  if(typeof isRobloxRequest==="function"&&isRobloxRequest(text))return 10;
+function usageCost(text,uploaded,imgReq,docs,u){
+  if(typeof isRobloxRequest==="function"&&isRobloxRequest(text)&&u&&exActive(u)&&exModeOf(u)==="claude")return 10;
   const photos=Array.isArray(uploaded)?uploaded.length:0;
   if(imgReq)return imgReq.count===2?9:5;
   if(isDiscordServerRequest(text))return 10;
   if(Array.isArray(docs)&&docs.length)return 3+2*(docs.length-1)+(docs.some(d=>(d.text||"").length>12000)?2:0);
   if(needsSearch(text))return 3;
   const k=mentoraKind(text,photos>0);
+  if(typeof isProjectEdit==="function"&&isProjectEdit(text))return 5;
   if(k.kind==="site"||(typeof isSiteRequest==="function"&&isSiteRequest(text,currentUser())))return 10;
-  if(isProjectEdit(text))return 5;
   if(photos>0)return 3+2*(photos-1);
   if(k.complex)return 3;
   return 1;
@@ -1167,7 +1177,8 @@ const PAID_FEATURES=[
 ];
 let currentChatId=null;
 function chatsKey(){return "mentora_chats_"+(sessionEmail()||"guest")}
-function loadChats(){try{const c=JSON.parse(localStorage.getItem(chatsKey())||"[]");if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map(x=>({id:x.id||Date.now(),title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string")}))}catch(e){return[]}}
+function safeImgSrc(x){return typeof x==="string"&&(/^(data:image\/(png|jpeg|jpg|webp|gif);base64,|https:\/\/)/i.test(x))?x:null}
+function loadChats(){try{const c=JSON.parse(localStorage.getItem(chatsKey())||"[]");if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map((x,i)=>({id:Number.isFinite(Number(x.id))?Number(x.id):Date.now()+i,title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string").map(m=>{const o={who:m.who==="me"?"me":"ai",text:m.text};const imgs=(Array.isArray(m.images)?m.images:[m.image]).map(safeImgSrc).filter(Boolean);if(imgs.length)o.images=imgs;if(Array.isArray(m.docs))o.docs=m.docs.map(String).slice(0,3);return o})}))}catch(e){return[]}}
 function saveChats(c){try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e){let kept=false;for(let i=c.length-1;i>=0;i--)for(let j=c[i].messages.length-1;j>=0;j--){if(c[i].messages[j].images||c[i].messages[j].image){if(kept){delete c[i].messages[j].images;delete c[i].messages[j].image}else kept=true}}try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e2){c.forEach(x=>x.messages.forEach(m=>{delete m.images;delete m.image}));try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e3){}}}}
 function ensureChat(u){
   let chats=loadChats();
@@ -1189,17 +1200,17 @@ let codeBlocks=[];
 function copyCodeBlock(i,btn){if(navigator.clipboard&&codeBlocks[i]!=null)navigator.clipboard.writeText(codeBlocks[i]);if(btn){btn.textContent="✓ Copié";setTimeout(()=>btn.textContent="⧉ Copier le code",1200)}}
 function mentoraFmt(t){
   const blocks=[];
-  let s=String(t||"").replace(/```(\w*)\n([\s\S]*?)```/g,(m,lang,code)=>{blocks.push({lang,code:code.trim()});return "\u0001"+(blocks.length-1)+"\u0001"});
+  let s=String(t||"").replace(/[\u0001\u0002]/g,"").replace(/```([\w+-]*)\n?([\s\S]*?)```/g,(m,lang,code)=>{blocks.push({lang,code:code.trim()});return "\u0001"+(blocks.length-1)+"\u0001"});
   const inline=x=>{const imgs=[];let y=escapeHtml(x).replace(/!\[[^\]]*\]\((https:[^)\s]+)\)/g,(m,u)=>{imgs.push(u);return "\u0002"+(imgs.length-1)+"\u0002"});
-    y=y.replace(/\*\*\*([^*]+)\*\*\*/g,"<b><i>$1</i></b>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
+    const codes=[];y=y.replace(/`([^`]+)`/g,(m,c)=>{codes.push(c);return "\u0003"+(codes.length-1)+"\u0003"});y=y.replace(/\*\*\*([^*]+)\*\*\*/g,"<b><i>$1</i></b>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
       .replace(/(https:\/\/[^\s<]+)/g,(m)=>{let trail="";while(/[.,;:!?)]$/.test(m)){trail=m.slice(-1)+trail;m=m.slice(0,-1)}return '<a href="'+m+'" target="_blank" rel="noopener">'+m+"</a>"+trail});
-    return y.replace(/\u0002(\d+)\u0002/g,(m,i)=>'<img class="gen-img" loading="lazy" alt="Image générée par Mentora Ex" src="'+imgs[+i]+'">')};
+    y=y.replace(/\u0003(\d+)\u0003/g,(m,i)=>codes[+i]!=null?'<code>'+codes[+i]+'</code>':'');return y.replace(/\u0002(\d+)\u0002/g,(m,i)=>imgs[+i]?'<img class="gen-img" loading="lazy" alt="Image générée par Mentora Ex" src="'+imgs[+i]+'">':'')};
   const lines=s.split("\n");let out="",list=null,table=[];
   const flushList=()=>{if(list){out+="</"+list+">";list=null}};
   const flushTable=()=>{if(table.length>1){const rows=table.filter(r=>!/^\|[\s:|-]+\|$/.test(r.trim()));out+="<table>"+rows.map((r,i)=>"<tr>"+r.trim().replace(/^\||\|$/g,"").split("|").map(c=>"<"+(i?"td":"th")+">"+inline(c.trim())+"</"+(i?"td":"th")+">").join("")+"</tr>").join("")+"</table>"}else if(table.length)out+=inline(table[0])+"<br>";table=[]};
   for(const line of lines){
     const bm=line.trim().match(/^\u0001(\d+)\u0001$/);
-    if(bm){flushList();flushTable();const b=blocks[+bm[1]];codeBlocks.push(b.code);out+='<div class="code-block"><button type="button" class="code-copy" onclick="copyCodeBlock('+(codeBlocks.length-1)+',this)">⧉ Copier le code'+(b.lang?" · "+escapeHtml(b.lang):"")+'</button><pre>'+escapeHtml(b.code)+"</pre></div>";continue}
+    if(bm&&blocks[+bm[1]]){flushList();flushTable();const b=blocks[+bm[1]];codeBlocks.push(b.code);out+='<div class="code-block"><button type="button" class="code-copy" onclick="copyCodeBlock('+(codeBlocks.length-1)+',this)">⧉ Copier le code'+(b.lang?" · "+escapeHtml(b.lang):"")+'</button><pre>'+escapeHtml(b.code)+"</pre></div>";continue}
     if(/^\|.*\|$/.test(line.trim())){flushList();table.push(line);continue}
     flushTable();
     const h=line.match(/^#{1,3} (.+)$/);if(h){flushList();out+="<b>"+inline(h[1])+"</b><br>";continue}
@@ -1213,24 +1224,26 @@ function mentoraFmt(t){
 }
 if(window.SpeechRecognition||window.webkitSpeechRecognition){const mb=$("micBtn");if(mb)mb.style.display=""}
 function autoGrowChat(){const ci=$("chatInput");if(!ci)return;ci.style.height="auto";ci.style.height=Math.min(ci.scrollHeight,140)+"px"}
-function quickAsk(text){const ci=$("chatInput");if(!ci)return;ci.value=text;autoGrowChat();$("formChat").requestSubmit()}
+function quickAsk(text){const ci=$("chatInput");if(!ci)return;if(typeof chatBusy!=="undefined"&&chatBusy){mentoraToast("⏳ Mentora répond déjà. Attends sa réponse.");return}const draft=ci.value.trim()&&ci.value.trim()!==text?ci.value:"";ci.value=text;autoGrowChat();$("formChat").requestSubmit();if(draft)setTimeout(()=>{if(!ci.value){ci.value=draft;autoGrowChat()}},150)}
+let voiceRec=null;
 function startVoice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){mentoraToast("🎤 La dictée vocale n'est pas disponible dans ce navigateur.");return}
-  const rec=new SR();rec.lang="fr-FR";rec.interimResults=false;
-  mentoraToast("🎤 Je t'écoute… parle maintenant.");
-  rec.onresult=e=>{const txt=e.results[0][0].transcript;const ci=$("chatInput");if(ci){ci.value=txt;ci.focus()}};
-  rec.onerror=()=>mentoraToast("🎤 Je n'ai pas entendu. Réessaie près du micro.");
-  try{rec.start()}catch(e){}
+  if(voiceRec){try{voiceRec.stop()}catch(e){}voiceRec=null;mentoraToast("🎤 Dictée arrêtée.");return}
+  const rec=new SR();voiceRec=rec;rec.lang="fr-FR";rec.interimResults=false;
+  mentoraToast("🎤 Je t'écoute… parle maintenant. Retouche 🎤 pour arrêter.");
+  rec.onresult=e=>{const txt=e.results[0][0].transcript;const ci=$("chatInput");if(ci){ci.value=(ci.value.trim()?ci.value.trim()+" ":"")+txt;autoGrowChat();ci.focus()}};
+  rec.onerror=()=>{voiceRec=null;mentoraToast("🎤 Je n'ai pas entendu. Réessaie près du micro.")};
+  rec.onend=()=>{if(voiceRec===rec)voiceRec=null};
+  try{rec.start()}catch(e){voiceRec=null}
 }
 function speakMsg(text,btn){
   if(!window.speechSynthesis){mentoraToast("🔊 La lecture vocale n'est pas disponible dans ce navigateur.");return}
   if(speechSynthesis.speaking){speechSynthesis.cancel();if(btn)btn.textContent="🔊";return}
-  const clean=String(text||"").replace(/```[\s\S]*?```/g," code ").replace(/[*#>`]/g,"").slice(0,1200);
-  const u=new SpeechSynthesisUtterance(clean);u.lang="fr-FR";
-  u.onend=()=>{if(btn)btn.textContent="🔊"};
+  const clean=String(text||"").replace(/```[\s\S]*?```/g," code ").replace(/https?:\/\/\S+/g," lien ").replace(/[*#>`|]/g," ").replace(/\s+/g," ").trim();
+  const parts=clean.match(/[^.!?]{1,220}[.!?]?/g)||[clean];
   if(btn)btn.textContent="⏹️";
-  speechSynthesis.speak(u);
+  parts.forEach((part,i)=>{const u=new SpeechSynthesisUtterance(part.trim());u.lang="fr-FR";if(i===parts.length-1)u.onend=()=>{if(btn)btn.textContent="🔊"};speechSynthesis.speak(u)});
 }
 function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
   const sr=$("suggestRow");if(sr){const cc=loadChats().find(x=>x.id===currentChatId);const last=cc&&cc.messages[cc.messages.length-1];sr.style.display=(cc&&cc.messages.length>1&&last&&last.who==="ai"&&!/Mentora (Ex )?(écrit|cherche|lit|réfléchit|crée|modifie|prépare)/.test(last.text))?"":"none"}
@@ -1243,7 +1256,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
       if(hm){
         const before=m.text.slice(0,hm.index).trim(), after=m.text.slice(hm.index+hm[0].length).trim();
         if(before){const p=document.createElement("div");p.innerHTML=fmt(before);d.appendChild(p)}
-        const f=document.createElement("iframe");f.className="site-preview";f.title="Aperçu du site créé";f.setAttribute("sandbox","allow-scripts allow-modals allow-forms allow-popups allow-popups-to-escape-sandbox");f.srcdoc=workPreviewDoc(hm[1].trim(),"site",0);d.appendChild(f);const openBtn=document.createElement("button");openBtn.type="button";openBtn.className="gen-dl";openBtn.textContent="🌐 Tester le site dans un nouvel onglet";openBtn.onclick=()=>openSiteCodeInNewTab(hm[1].trim());d.appendChild(openBtn);
+        const f=document.createElement("iframe");f.className="site-preview";f.title="Aperçu du site créé";f.setAttribute("sandbox","allow-scripts allow-modals allow-forms allow-popups");f.srcdoc=workPreviewDoc(hm[1].trim(),"site",0);d.appendChild(f);const openBtn=document.createElement("button");openBtn.type="button";openBtn.className="gen-dl";openBtn.textContent="🌐 Tester le site dans un nouvel onglet";openBtn.onclick=()=>openSiteCodeInNewTab(hm[1].trim());d.appendChild(openBtn);
         const det=document.createElement("details");det.className="site-code";
         const sum=document.createElement("summary");sum.textContent="Voir le code du site";det.appendChild(sum);
         const pre=document.createElement("pre");pre.textContent=hm[1].trim();det.appendChild(pre);d.appendChild(det);
@@ -1317,7 +1330,7 @@ function deleteConversation(id){
   if(currentChatId===id)currentChatId=chats[0].id;
   renderHistory();renderChatLog();mentoraToast("🗑️ Conversation supprimée.");
 }
-function isPdfRequest(text){const low=normFr(text);return /\bpdf\b/.test(low)&&/(fais|fait|cree|genere|prepare|donne|veux|besoin|telecharge|document|fiche|cours|planning|devoir)/.test(low)}
+function isPdfRequest(text){const low=" "+normFr(text)+" ";if(!/\bpdf\b/.test(low))return false;if(/(pas de pdf|sans pdf|ne veux pas.*pdf|n'en veux pas|pas besoin de pdf)/.test(low))return false;return /(fais|fait|cree|genere|prepare|donne|veux|besoin|telecharge|document|fiche|cours|planning|devoir|stp|s'il te plait|sil te plait)/.test(low)||low.trim().length<=12}
 function downloadMentoraPdf(){
   try{const d=JSON.parse(localStorage.getItem("mentora_last_pdf_"+(sessionEmail()||"guest"))||"null");
   if(!d||!d.text){mentoraToast("Aucun PDF prêt pour le moment.");return}
@@ -1391,7 +1404,8 @@ async function photoChoisie(inp){
 function normFr(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function needsSearch(text){
   const low=" "+normFr(text)+" ";
-  if(/(cherche|recherche|sur internet|avec des sources|sources|actualite|actuel|actuelle|aujourd'hui|en ce moment|dernier|derniere|recemment)/.test(low))return true;
+  if(/(pas besoin de chercher|ne cherche pas|sans internet)/.test(low))return false;
+  if(/(cherche|recherche|sur internet|avec des sources|cite tes sources|actualite|en ce moment|dernieres nouvelles|dernier match|resultat du match)/.test(low))return true;
   if(/(qui est|qui sont|quand est|quand a|ou se trouve|quelle est la capitale|capitale de|capitale du|combien mesure|hauteur de|population de|date de naissance|date de creation|annee de)/.test(low))return true;
   return false;
 }
@@ -1514,7 +1528,7 @@ function cleanSearchQuery(text){
     .replace(/[?!.]+/g," ")
     .replace(/\s+/g," ").trim();
 }
-async function fetchTimeout(url,ms,opts){const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),ms||8000);try{return await fetch(url,Object.assign({},opts||{},{signal:ctrl.signal}))}finally{clearTimeout(t)}}
+async function fetchTimeout(url,ms,opts){const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),ms||8000);return await fetch(url,Object.assign({},opts||{},{signal:ctrl.signal}))}
 async function wikiSearch(lang,query){
   const api="https://"+lang+".wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch="+encodeURIComponent(query);
   const r=await fetchTimeout(api);
@@ -1692,15 +1706,8 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
   const fullPrompt=msgs.map(m=>m.role+": "+m.content).join("\n");
   const lastImage=(msgs[msgs.length-1]||{}).image;
   const attempts=[
-    ...(kindInfo.complex?[async()=>geminiText(fullPrompt,lastImage,"gemini-3-flash-preview",25000)]:[]),
-    async()=>geminiText(fullPrompt,lastImage),
-    ...((photos.length||(Array.isArray(docs)&&docs.length))?[]:[async()=>{const r=await fetchTimeout("https://text.pollinations.ai/openai",20000,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs.map(m=>({role:m.role,content:m.content}))})});
-      if(!r.ok)throw new Error(r.status);const j=await r.json();
-      const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();if(!t)throw new Error("empty");return t;},
-    async()=>{const hist=msgs.slice(-8).map(m=>(m.role==="user"?"Utilisateur: ":"Mentora Ex: ")+m.content).join("\n");
-      const r=await fetchTimeout("https://text.pollinations.ai/"+encodeURIComponent(sys.slice(0,400)+"\n\n"+hist+"\nMentora Ex:"),20000);
-      if(!r.ok)throw new Error(r.status);const t=(await r.text()).trim();
-      if(!t||t.startsWith("{"))throw new Error("empty");return t;}] ),
+    ...(kindInfo.complex?[async()=>geminiText(fullPrompt,lastImage,"gemini-3-flash-preview",20000)]:[]),
+    async()=>geminiText(fullPrompt,lastImage,undefined,30000),
   ];
   let lastErr;
   for(let round=0;round<2;round++){
@@ -1708,7 +1715,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
       try{const t=await fn();if(/Free limit reached/.test(t))throw new Error("ratelimit");return t;}
       catch(e){lastErr=e;}
     }
-    if(round===0)await sleep(4000);
+    if(round===0)await sleep(1500);
   }
   throw lastErr||new Error("api");
 }
@@ -1717,12 +1724,13 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
 function imageRequest(text,uploaded){
   const low=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   if(uploaded&&/(devoir|exercice|corrige|repond|analyse|explique)/.test(low)&&!/(miniature|minia)/.test(low))return null;
+  if(/(pas d'image|sans image|ne cree pas|n'en cree pas|pas de miniature|sans miniature)/.test(low))return null;
   if(/(prompt|comment|pourquoi)/.test(low))return null;
   if(/(site|page web|application|appli|bot discord|serveur discord)/.test(low)&&!/(miniature|minia|logo)/.test(low))return null;
   const noun=/(image|miniature|minia|logo|affiche|illustration|dessin|personnage|photo)/.test(low);
   const verb=/(cree|creer|fais|fait|genere|generer|dessine|dessiner|imagine|produis|fabrique|montre|veux)/.test(low);
   if(!((noun&&verb)||/(dessine|dessiner)/.test(low)))return null;
-  return {count:/\b(2|deux)\b/.test(low)?2:1,miniature:/(miniature|minia)/.test(low)};
+  return {count:/\b(2|deux)\s+(images?|miniatures?|minias?|logos?|affiches?|illustrations?|dessins?)\b/.test(low)?2:1,miniature:/(miniature|minia)/.test(low)};
 }
 async function imagePrompts(text,req,uploaded){
   const suffix=req.miniature?", YouTube thumbnail composition, huge focal subject in the foreground, vivid colors, strong contrast, readable at small size, no text unless explicitly requested":", high quality, highly detailed, vivid colors, beautiful lighting";
@@ -1807,19 +1815,22 @@ function liaReply(text,u){
   }
   return aiBrain(text,u);
 }
+let chatBusy=false;
 $("formChat").addEventListener("submit", e=>{
   e.preventDefault();
+  if(chatBusy){mentoraToast("⏳ Mentora répond déjà à ta demande précédente. Attends sa réponse, ton texte reste ici.");return}
   const text=$("chatInput").value.trim(); if(!text&&!photoList.length&&!docList.length) return;
-  const nowMs=Date.now(); if(window._lastSendText===text&&nowMs-(window._lastSendAt||0)<1500)return; window._lastSendText=text; window._lastSendAt=nowMs;
+  chatBusy=true;const sb=$("sendBtn");if(sb){sb.disabled=true;sb.textContent="⏳";sb.style.opacity=".55"}const chatDone=()=>{chatBusy=false;const b=$("sendBtn");if(b){b.disabled=false;b.textContent="↑";b.style.opacity=""}};
+  const nowMs=Date.now(); if(window._lastSendText===text&&nowMs-(window._lastSendAt||0)<1500){chatDone();return} window._lastSendText=text; window._lastSendAt=nowMs;
   const uploaded=photoList.length?photoList.slice():null; clearPhoto();
   const docs=docList.length?docList.slice():null; clearDocs();
   $("chatInput").value=""; autoGrowChat(); addMsg("me",text,uploaded,docs);
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
-  if(!u){mentoraToast("🔒 Ta session a expiré. Reconnecte-toi pour continuer.");showView("login");return}
+  if(!u){chatDone();mentoraToast("🔒 Ta session a expiré. Reconnecte-toi pour continuer.");showView("login");return}
   const reply=liaReply(text,u);
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
-  if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450); return; }
+  if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); chatDone(); },450); return; }
   const exMode=exActive(u)?exModeOf(u):null;
   const robloxReq=!docs&&exMode==="claude"&&isRobloxRequest(text);
   const imgReq=docs||robloxReq?null:imageRequest(text,uploaded);
@@ -1828,44 +1839,46 @@ $("formChat").addEventListener("submit", e=>{
   const mode=robloxReq?{id:"roblox",label:"Roblox",complex:true}:mentoraMode(text,{discord:discordReq,image:!!imgReq,docs,photos:uploaded,site:siteReq});
   setModeBadge(mode);
   const kindInfo={kind:mode.id,complex:mode.complex};
-  const creation=(siteReq||mode.id==="creation"||discordReq||robloxReq||(!docs&&isProjectEdit(text)));
+  const lowTxt=" "+normFr(text)+" ";
+  const creationIntent=/(code|cree|creer|fais|fait|genere|ecris|developpe|construis)/.test(lowTxt)&&/(site|boutique|application|appli|bot discord|serveur discord|page web|landing)/.test(lowTxt)&&!/(explique|comment|qu'est-ce|quest ce|ne cree rien|pas de site)/.test(lowTxt);
+  const creation=(siteReq||mode.id==="creation"||discordReq||robloxReq||creationIntent||(!docs&&isProjectEdit(text)));
   if(creation&&!isUnlimited(u)&&effPlan(u)==="gratuit"){
-    setTimeout(()=>addMsg("ai","🔒 La création de sites et de serveurs Discord est réservée aux formules Premium dès 9,99 €/mois. Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/4vtkAhASc"),350);
+    setTimeout(()=>{addMsg("ai","🔒 La création de sites et de serveurs Discord est réservée aux formules Premium dès 9,99 €/mois. Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/4vtkAhASc");chatDone()},350);
     return;
   }
-  const cost=usageCost(text,uploaded,imgReq,docs);
+  const cost=usageCost(text,uploaded,imgReq,docs,u);
   const charge=chargeUsage(cost,u);
   if(!charge.ok){
-    setTimeout(()=>addMsg("ai","⛔ Utilisation à "+fmtPct(charge.pct)+" : cette demande coûte environ "+fmtPct(cost/charge.reserve*100)+" de ta réserve. "+usageResetText(charge)+". Ou passe à Premium pour une réserve plus grande."),350);
+    setTimeout(()=>{addMsg("ai","⛔ Utilisation à "+fmtPct(charge.pct)+" : cette demande coûte environ "+fmtPct(cost/charge.reserve*100)+" de ta réserve. "+usageResetText(charge)+". Ou passe à Premium pour une réserve plus grande.");chatDone()},350);
     renderLiaCounter(); return;
   }
   if(robloxReq){
     addMsg("ai","🎮 Mentora EX IA prépare ton jeu Roblox…");
     robloxFlow(text,u).then(t=>replaceLastAi(t))
       .catch(()=>{refundUsage(cost,u);replaceLastAi("Désolée, la préparation du jeu Roblox a échoué. Réessaie, ou précise le type de jeu.")})
-      .finally(()=>renderDashStats(u));
+      .finally(()=>{renderDashStats(u);chatDone()});
     return;
   }
   if(discordReq){
     addMsg("ai","Mentora Ex prépare ton serveur Discord…");
     discordServerFlow(text,u).then(t=>replaceLastAi(t))
       .catch(()=>{refundUsage(cost,u);replaceLastAi("Désolée, la préparation du serveur a échoué. Réessaie, ou dis-moi le thème du serveur.")})
-      .finally(()=>renderDashStats(u));
+      .finally(()=>{renderDashStats(u);chatDone()});
     return;
   }
   if(siteReq){
     addMsg("ai",isProjectEdit(text)?"🛠️ Mentora modifie ton site…":"🛠️ Mentora crée ton site dans la fenêtre de travail…");
-    siteFlow(text,u).then(t=>replaceLastAi(t))
+    siteFlow(text,u).then(t=>{if(/^(⏳|✋)/.test(String(t)))refundUsage(cost,u);replaceLastAi(t)})
       .catch(()=>{refundUsage(cost,u);replaceLastAi("Désolée, la création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes.")})
-      .finally(()=>renderDashStats(u));
+      .finally(()=>{renderDashStats(u);chatDone()});
     return;
   }
   if(imgReq){
     addMsg("ai",imgReq.count===2?"🎨 Mentora Ex crée tes 2 images…":"🎨 Mentora Ex crée ton image…");
     createImages(text,imgReq,uploaded)
-      .then(images=>replaceLastAi(images.length===2?"Voici tes 2 images 🎨 Tu peux les télécharger pour ta miniature.":"Voici ton image 🎨",images))
+      .then(images=>{if(images.length<imgReq.count)refundUsage(4,u);replaceLastAi(images.length===2?"Voici tes 2 images 🎨 Tu peux les télécharger pour ta miniature.":"Voici ton image 🎨",images)})
       .catch(()=>{refundUsage(cost,u);replaceLastAi("Désolée, la création d'image a échoué cette fois. Réessaie dans quelques secondes.")})
-      .finally(()=>renderDashStats(u));
+      .finally(()=>{renderDashStats(u);chatDone()});
   }else{
     if(mode.id==="creation"||mode.id==="code"||(!docs&&isProjectEdit(text))){
       openWorkPanel(mode.id==="creation"?"Création du site":"Fenêtre de travail",loadProject().code||"Mentora comprend ta demande…","site",false);
@@ -1887,7 +1900,7 @@ $("formChat").addEventListener("submit", e=>{
         try{localStorage.setItem("mentora_last_pdf_"+(sessionEmail()||"guest"),JSON.stringify({title:"Document Mentora Ex",text:t,at:Date.now()}))}catch(e){}
         replaceLastAi(t+"\n\n[[MENTORA_PDF]]");
       }else replaceLastAi(sources?t+sourcesBlock(sources):t);
-    })().catch(()=>{ const fb=liaFallback(text,u); if(!fb)refundUsage(cost,u); replaceLastAi(fb||"Désolée, je n'ai pas réussi à répondre cette fois. Réessaie dans quelques secondes. Ton utilisation n'a pas été comptée."); }).finally(()=>renderDashStats(u));
+    })().catch(()=>{ const fb=liaFallback(text,u); refundUsage(cost,u); replaceLastAi(fb||"Désolée, je n'ai pas réussi à répondre cette fois. Réessaie dans quelques secondes. Ton utilisation n'a pas été comptée."); }).finally(()=>{renderDashStats(u);chatDone()});
   }
 });
 let typingTimer=null;
@@ -1938,13 +1951,13 @@ function renderDashStats(u){
 /* ---------- Fenêtre de travail Mentora (projets, test, versions, Discord) ---------- */
 let workState={kind:"site",error:"",tested:false,testPassed:false,testId:0,step:0,health:null,fixing:false,placeholder:false,_resolve:null,_timer:null,_grace:null};
 function projectKey(){return "mentora_project_v1_"+(sessionEmail()||"guest")}
-function loadProject(){try{return JSON.parse(localStorage.getItem(projectKey())||"null")||{title:"",code:"",kind:"site",versions:[]}}catch(e){return{title:"",code:"",kind:"site",versions:[]}}}
+function loadProject(){try{const pr=JSON.parse(localStorage.getItem(projectKey())||"null")||{title:"",code:"",kind:"site",versions:[]};if(!Array.isArray(pr.versions))pr.versions=[];pr.versions=pr.versions.filter(v=>v&&typeof v.code==="string");return pr}catch(e){return{title:"",code:"",kind:"site",versions:[]}}}
 function saveProject(pr){try{localStorage.setItem(projectKey(),JSON.stringify(pr))}catch(e){pr.versions=(pr.versions||[]).slice(-3);try{localStorage.setItem(projectKey(),JSON.stringify(pr))}catch(e2){}}}
 function isProjectEdit(text){
-  const pr=loadProject();if(!pr.code)return false;
+  const pr=loadProject();if(!pr.code||(pr.kind&&pr.kind!=="site"))return false;
   const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   if(/(nouveau site|nouvelle application|recommence|de zero|autre site)/.test(low))return false;
-  return /(change|modifie|ajoute|enleve|retire|remplace|mets|met |agrandis|reduis|couleur|titre|bouton|fond|texte|image|menu|plus grand|plus petit)/.test(low);
+  return /(change|modifie|ajoute|enleve|retire|remplace|mets|met |agrandis|reduis|couleur|titre|bouton|fond|texte|image|menu|plus grand|plus petit|fais-le|fais la|mets-le|mets-la)/.test(low);
 }
 function isDiscordServerRequest(text){
   const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -1958,8 +1971,8 @@ function toggleWorkPanel(open){const el=$("workPanel");if(el)el.classList.toggle
       _workRestoring=true;
       try{openWorkPanel(pr.title||"Projet Mentora",pr.code,pr.kind||"site",false);}finally{_workRestoring=false;}
     }}}
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=80";if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>mentoraToast("🔗 Lien copié : colle-le dans Safari."));else mentoraToast(url);}
-function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok/i.test(ua)?"TikTok":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML="📱 Tu es dans le navigateur de <b>"+app+"</b> : l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">🔗 Copier le lien pour Safari</button>";}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=81";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML="📱 Tu es dans le navigateur de <b>"+app+"</b> : l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">🔗 Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
   if(n===3&&!workState.testPassed){n=2;state="err";}
@@ -1976,8 +1989,8 @@ function workTab(tab){
 }
 function renderWorkVersions(){
   const pr=loadProject(),sel=$("workVersions");if(!sel)return;
-  sel.innerHTML='<option value="">Versions ('+(pr.versions||[]).length+')</option>'+
-    (pr.versions||[]).map((v,i)=>'<option value="'+i+'">v'+(i+1)+" · "+new Date(v.at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" · "+escapeHtml(v.label||"")+'</option>').join("");
+  const vers=Array.isArray(pr.versions)?pr.versions:[];sel.innerHTML='<option value="">Versions ('+vers.length+')</option>'+
+    vers.map((v,i)=>'<option value="'+i+'">v'+(i+1)+" · "+new Date(v.at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" · "+escapeHtml(v.label||"")+'</option>').join("");
 }
 function isWorkPlaceholder(code){return /^Mentora (prépare|comprend|modifie|crée)/.test(String(code||"").trim())}
 function workLoadingDoc(msg){
@@ -2140,6 +2153,7 @@ function openSiteCodeInNewTab(code,title){
   return false;
 }
 function openSiteInNewTab(){
+  if(workState.placeholder||(typeof siteFlowRunning!=="undefined"&&siteFlowRunning)){setWorkStatus("⏳ Création en cours : attends la fin du test, puis appuie sur « 🌐 Tester le site ». Je n'ouvre pas l'ancien site à la place.");return false}
   const code=$("workCode").value||loadProject().code||"";
   if(code&&!isWorkPlaceholder(code)){
     const pr=loadProject();
@@ -2204,6 +2218,7 @@ function testWork(){
   setWorkStep(2);
   setWorkStatus("▶️ Étape 3/4 · Tester : je charge l'aperçu et je vérifie qu'il s'affiche sans erreur…");
   const stat=staticPreviewCheck(code,workState.kind);
+  if(workState._resolve){const old=workState._resolve;workState._resolve=null;old({ok:false,superseded:true,error:"Test remplacé par un nouveau test."})}
   return new Promise(resolve=>{
     workState._resolve=resolve;
     clearTimeout(workState._timer);clearTimeout(workState._grace);clearTimeout(workState._reload);
@@ -2222,6 +2237,7 @@ function testWork(){
   });
 }
 window.addEventListener("message",e=>{
+  const wf=$("workFrame");if(!wf||e.source!==wf.contentWindow)return;
   if(!e.data||e.data.mentoraTestId!==workState.testId)return;
   workState._pinged=true;
   if(e.data.mentoraError){
@@ -2254,13 +2270,15 @@ function downloadWorkCode(){
   if(!$("workCode").value.trim()){mentoraToast("Aucun projet à télécharger pour le moment.");return}
   const ext=workState.kind==="python"?"py":((workState.kind==="discord"||workState.kind==="roblox")?"txt":(/<html[\s>]/i.test($("workCode").value)?"html":"js"));
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([$("workCode").value],{type:"text/plain;charset=utf-8"}));
-  a.download="projet-mentora."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  const content=ext==="html"&&typeof standaloneSiteDoc==="function"?standaloneSiteDoc($("workCode").value,loadProject().title||"Site Mentora"):$("workCode").value;
+  a.href=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));
+  a.download=ext==="html"?"index.html":"projet-mentora."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function restoreWorkVersion(idx){
   if(idx==="")return;
-  const pr=loadProject(),v=(pr.versions||[])[Number(idx)];if(!v)return;
-  pr.code=v.code;saveProject(pr);
+  const pr=loadProject(),v=(Array.isArray(pr.versions)?pr.versions:[])[Number(idx)];if(!v)return;
+  if(pr.code&&pr.code!==v.code&&!pr.versions.some(x=>x.code===pr.code)){pr.versions.push({at:Date.now(),code:pr.code,label:"Avant restauration"});pr.versions=pr.versions.slice(-10)}
+  pr.code=v.code;saveProject(pr);renderWorkVersions();
   openWorkPanel(pr.title||"Projet Mentora",v.code,pr.kind||"site",false);
 }
 async function fixWorkError(){
@@ -2281,7 +2299,7 @@ async function fixWorkError(){
         +"Analyse le code, trouve la vraie cause, corrige-la sans enlever les fonctionnalités ni le design. Vérifie : scripts externes interdits, IDs présents, balises fermées, aucun élément invisible (opacity:0 sans déclencheur), fond et texte contrastés, JS sans erreur de syntaxe ni de référence.\n"
         +"Réponds exactement ainsi : première ligne « CORRECTION: » suivie d'une phrase simple en français qui explique ce que tu as corrigé, puis le code complet corrigé dans un seul bloc de code.";
       let t;
-      workState.fixCancelled=false;showWorkRunButtons(true,false);
+      showWorkRunButtons(true,false);
       try{t=await geminiText(prompt+"\n--- CODE ---\n"+code,undefined,undefined,45000)}
       catch(e){setWorkStatus("⏳ Le modèle le plus fort est très demandé, je continue la correction avec le modèle rapide, sans interrompre…");t=await geminiText(prompt+"\n--- CODE ---\n"+code,undefined,undefined,45000)}
       const expl=(t.match(/CORRECTION\s*:\s*(.+)/i)||[])[1];
@@ -2306,17 +2324,17 @@ async function fixWorkError(){
       }
       explanations.push("Retest "+attempt+" : encore en échec — "+String(result.error||"").slice(0,160));
     }
-    setWorkStep(2,"err");
-    setWorkStatus("⚠️ Je n'ai pas réussi à corriger après 3 tentatives. Je préfère te le dire plutôt que d'afficher une fausse réussite.\n"+explanations.join("\n")+"\nErreur restante : "+workState.error);
+    refundUsage(3,u);setWorkStep(2,"err");
+    setWorkStatus("⚠️ Je n'ai pas réussi à corriger après 3 tentatives. Ton utilisation a été remboursée. Je préfère te le dire plutôt que d'afficher une fausse réussite.\n"+explanations.join("\n")+"\nErreur restante : "+workState.error);
     addMsg("ai","⚠️ Correction non réussie après 3 tentatives, je ne vais pas faire semblant.\n"+explanations.join("\n")+"\nErreur restante affichée dans la fenêtre de travail. Tu peux réappuyer sur « Corriger avec Mentora » ou me décrire ce que tu vois.");
   }catch(e){
-    setWorkStep(2,"err");
-    setWorkStatus("⚠️ La correction automatique a été interrompue par le service IA. L'erreur reste affichée ci-dessous, le code n'a pas été perdu.");
+    refundUsage(3,u);setWorkStep(2,"err");
+    setWorkStatus("⚠️ La correction automatique a été interrompue, ton utilisation a été remboursée. Le service IA a interrompu la correction. L'erreur reste affichée ci-dessous, le code n'a pas été perdu.");
     addMsg("ai","Désolée, la correction automatique a été interrompue par le service IA. L'erreur reste affichée dans la fenêtre de travail.");
   }finally{workState.fixing=false;showWorkRunButtons(false,!!workState.error);}
 }
 function extractWorkFromReply(t){
-  const hm=String(t).match(/```html\s*([\s\S]*?)```/);
+  const hm=String(t).match(/```html\s*([\s\S]*?)```/i);
   if(hm)return{title:"Site Mentora",code:hm[1].trim(),kind:"site"};
   const jm=String(t).match(/```(?:javascript|js)\s*([\s\S]*?)```/);
   if(jm)return{title:"Code JavaScript",code:jm[1].trim(),kind:"javascript"};
@@ -2347,7 +2365,9 @@ const SITE_DESIGN_RULES=[
 function isSiteRequest(text,u){
   const low=" "+normFr(text)+" ";
   if(isDiscordServerRequest(text)||isRobloxRequest(text))return false;
+  if(/(ne cree rien|ne veux pas de site|pas de site|sans site|comment creer|comment faire un site|explique.*site|qu'est-ce qu'un site|quest ce quun site)/.test(low))return false;
   if(isProjectEdit(text))return true;
+  if(/(recommence|refais).*(site|de zero)/.test(low))return true;
   const create=/(cree|creer|fais|fait|genere|construis|developpe|monte|veux|besoin)/.test(low);
   const subject=/(site|page web|landing|portfolio|boutique|restaurant|vitrine|application web|app web|page de vente|page d'accueil)/.test(low);
   if(create&&subject)return true;
@@ -2400,12 +2420,12 @@ function siteEsc(x){return escapeHtml(String(x||""))}
 function siteColor(c,d){return /^#[0-9a-f]{6}$/i.test(String(c||""))?c:d}
 function isSimpleSite(text){
   const low=" "+normFr(text)+" ";
-  if(/(boutique|restaurant|portfolio|entreprise|agence|hotel|salon|e-commerce|ecommerce|magasin|marque|landing|application)/.test(low))return false;
+  if(/(boutique|restaurant|portfolio|entreprise|agence|hotel|salon|e-commerce|ecommerce|magasin|marque|landing|application|panier|paiement|vendre|vente|prix|produit|parfum|vetement|chaussure)/.test(low))return false;
   return /(bonjour|simple|petit|petite|une page|page simple|juste|affiche|dit|dis )/.test(low)||String(text||"").trim().length<55;
 }
 function siteBriefPrompt(text,simple){
   return "Tu es Mentora Ex, directrice artistique. Pour cette demande de site, réponds UNIQUEMENT par un JSON valide compact, aucun texte autour, aucune balise markdown.\n"
-  +"Schéma exact : {\"marque\":\"nom inventé adapté\",\"slogan\":\"phrase hero accrocheuse\",\"sousTitre\":\"phrase concrète\",\"couleur\":\"#hex principale\",\"accent\":\"#hex accent\",\"emoji\":\"1 emoji\",\"cta\":\"texte du bouton principal\",\"items\":[{\"nom\":\"produit/service/plat\",\"desc\":\"description courte\",\"prix\":\"49 €\"}],\"avis\":[{\"nom\":\"prénom\",\"texte\":\"avis court crédible\"}],\"faq\":[{\"q\":\"question utile\",\"r\":\"réponse courte\"}],\"contact\":\"phrase de contact\"}\n"
+  +"Schéma exact : {\"marque\":\"nom inventé adapté\",\"slogan\":\"phrase hero accrocheuse\",\"sousTitre\":\"phrase concrète\",\"couleur\":\"#hex principale\",\"accent\":\"#hex accent\",\"emoji\":\"1 emoji\",\"cta\":\"texte du bouton principal\",\"items\":[{\"nom\":\"produit/service/plat\",\"desc\":\"description courte\",\"prix\":\"49 €\"}],\"avis\":[{\"nom\":\"prénom\",\"texte\":\"avis court à remplacer par un vrai avis\"}],\"faq\":[{\"q\":\"question utile\",\"r\":\"réponse courte\"}],\"contact\":\"phrase de contact\"}\n"
   +"Exactement 6 items, 3 avis, 3 faq. Textes français réalistes et précis, propres au sujet, prix plausibles en euros. JSON le plus compact possible, aucune répétition.\n"
   +(simple?"Demande simple : garde un ton chaleureux, le mot principal demandé doit être dans le slogan.\n":"")
   +"Demande : "+text;
@@ -2478,7 +2498,7 @@ function buildSiteFromBrief(br,text,simple){
   +"<article class=\"card reveal\"><div class=\"card-emo\">🚚</div><h3>Service rapide</h3><p>Réponse en moins de 24 h et suivi personnalisé de ta demande, du début à la fin.</p></article>"
   +"<article class=\"card reveal\"><div class=\"card-emo\">🤍</div><h3>Accueil chaleureux</h3><p>Une équipe à l'écoute, des conseils honnêtes et le sourire, en boutique comme en ligne.</p></article></div></section>"
   +"<section><div class=\"band reveal\"><h2>Pourquoi "+marque+" ?</h2><p>Qualité, accueil chaleureux et prix justes, tous les jours.</p>"
-  +"<div class=\"stats\"><div><b>4,9/5</b>avis clients</div><div><b>+2 000</b>clients heureux</div><div><b>7j/7</b>à ton service</div></div></div></section>"
+  +"<div class=\"stats\"><div><b>À personnaliser</b>tes chiffres ici</div><div><b>Ton avis</b>à ajouter</div><div><b>7j/7</b>à ton service</div></div></div></section>"
   +"<section id=\"avis\"><h2>Ils nous aiment</h2><p class=\"sub\">Les avis de nos clientes et clients.</p><div class=\"grid\">"+avisHtml+"</div></section>"
   +"<section id=\"faq\"><h2>Questions fréquentes</h2><p class=\"sub\">Tout ce qu'il faut savoir avant de commencer.</p>"+faqHtml+"</section>"
   +"<section id=\"contact\"><h2>Contact</h2><p class=\"sub\">"+siteEsc(br.contact||"Écris-nous, on répond vite !")+"</p>"
@@ -2495,7 +2515,7 @@ function buildSiteFromBrief(br,text,simple){
   +"document.querySelectorAll('.faq-q').forEach(function(q){q.addEventListener('click',function(){q.parentElement.classList.toggle('open')})});"
   +"document.getElementById('contactForm').addEventListener('submit',function(e){e.preventDefault();var n=document.getElementById('fName').value.trim(),m=document.getElementById('fMsg').value.trim();"
   +"if(!n||!m){document.getElementById('formMsg').textContent='⚠️ Remplis ton prénom et ton message.';return}"
-  +"document.getElementById('formMsg').textContent='✅ Merci '+n+' ! Ton message est bien envoyé, on te répond très vite.';toast('📩 Message envoyé !');e.target.reset()});"
+  +"document.getElementById('formMsg').textContent='✅ Merci '+n+' ! Message prêt (démo : branche ton e-mail pour le recevoir pour de vrai).';toast('📩 Message envoyé !');e.target.reset()});"
   +"var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)en.target.classList.add('vis')})},{threshold:.12});"
   +"document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});<\/script></body></html>";
 }
@@ -2568,19 +2588,44 @@ async function siteFlow(text,u){
 
 function localEditSite(text,current){
   const low=" "+normFr(text)+" ";
-  const colors={rouge:"#dc2626",bleu:"#2563eb",vert:"#16a34a",noir:"#111827",blanc:"#ffffff",violet:"#7c3aed",rose:"#ec4899",orange:"#ea580c",jaune:"#eab308",turquoise:"#0d9488",gris:"#6b7280",dore:"#b45309"};
-  const name=Object.keys(colors).find(c=>new RegExp("\\b"+c+"\\b").test(low));
-  if(!name||!current)return "";
-  const col=colors[name];let css="";
-  if(/titre|h1|bonjour/.test(low))css="h1{color:"+col+"!important;background:none!important;-webkit-text-fill-color:"+col+"!important}";
-  else if(/fond|background|arriere/.test(low))css="body{background:"+col+"!important}";
-  else if(/bouton/.test(low))css="button,.btn,.add{background:"+col+"!important;color:#fff!important}";
-  else if(/texte|paragraphe/.test(low))css="p{color:"+col+"!important}";
-  else return "";
-  const tag="<style data-mentora-edit>"+css+"</style>";
-  if(/data-mentora-edit/.test(current))return current.replace(/<style data-mentora-edit>[\s\S]*?<\/style>/,tag);
-  if(/<\/head>/i.test(current))return current.replace(/<\/head>/i,tag+"</head>");
-  return tag+current;
+  if(!current)return "";
+  if(/(ajoute|ajouter|cree|renomme|change le titre en(?! rouge| bleu| vert| noir| blanc| violet| rose| orange| jaune| turquoise| gris| dore))/.test(low)&&!/(couleur|fond|background)/.test(low))return "";
+  const colors={turquoise:"#0d9488",rouge:"#dc2626",bleu:"#2563eb",vert:"#16a34a",noir:"#111827",blanc:"#ffffff",violet:"#7c3aed",rose:"#ec4899",orange:"#ea580c",jaune:"#eab308",gris:"#6b7280",dore:"#b45309"};
+  const targets=[["titre",/(titre|h1|bonjour)/,"h1"],["fond",/(fond|background|arriere)/,"body"],["bouton",/bouton/,"button,.btn,.add"],["texte",/(texte|paragraphe)/,"p"]];
+  const edits={};
+  // couples cible+couleur dans l'ordre du texte, négation "pas rouge" ignorée
+  const re=/(titre|h1|bonjour|fond|background|arriere|bouton|texte|paragraphe)?[^a-z]{0,24}?(pas\s+)?(turquoise|rouge|bleu|vert|noir|blanc|violet|rose|orange|jaune|gris|dore)\b/g;
+  let m,lastTarget=null;
+  while((m=re.exec(low))){
+    if(m[1])lastTarget=m[1];
+    if(m[2])continue;
+    const tname=m[1]||lastTarget;if(!tname)continue;
+    const t=targets.find(x=>x[0]===tname||x[1].test(tname));if(!t)continue;
+    edits[t[0]]={sel:t[2],col:colors[m[3]]};
+  }
+  if(!Object.keys(edits).length){
+    const name=Object.keys(colors).find(c=>new RegExp("\\b"+c+"\\b").test(low)&&!/pas\s+/.test(low.slice(Math.max(0,low.indexOf(c)-5),low.indexOf(c))));
+    const t=targets.find(x=>x[1].test(low));
+    if(name&&t)edits[t[0]]={sel:t[2],col:colors[name]};
+  }
+  if(!Object.keys(edits).length)return "";
+  let out=current;
+  for(const [key,e] of Object.entries(edits)){
+    let css;
+    if(key==="titre")css="h1{color:"+e.col+"!important;background:none!important;-webkit-text-fill-color:"+e.col+"!important}";
+    else if(key==="fond")css="body{background:"+e.col+"!important}";
+    else if(key==="bouton"){const dark=["#eab308","#ffffff","#ec4899"].includes(e.col);css="button,.btn,.add{background:"+e.col+"!important;color:"+(dark?"#111827":"#fff")+"!important}"}
+    else css="p{color:"+e.col+"!important}";
+    const tag='<style data-mentora-edit="'+key+'">'+css+"</style>";
+    const old=new RegExp('<style data-mentora-edit="'+key+'">[\\s\\S]*?</style>');
+    if(old.test(out))out=out.replace(old,tag);
+    else if(/<\/head>/i.test(out))out=out.replace(/<\/head>/i,tag+"</head>");
+    else if(/<body/i.test(out))out=out.replace(/<body/i,tag+"<body");
+    else return "";
+  }
+  // ancien style global v80 : le retirer pour ne pas écraser les cibles
+  out=out.replace(/<style data-mentora-edit>[\s\S]*?<\/style>/g,"");
+  return out===current?"":out;
 }
 function fallbackBrief(text,simple){
   const low=" "+normFr(text)+" ";
@@ -2592,7 +2637,7 @@ function fallbackBrief(text,simple){
     couleur:resto?"#b45309":shop?"#7c3aed":"#2563eb",accent:"#f59e0b",emoji:bonjour?"👋":resto?"🍽️":shop?"🛍️":folio?"🎨":"✨",
     cta:resto?"Réserver une table":shop?"Voir la boutique":"Commencer",
     items:[1,2,3,4,5,6].map(i=>({nom:(resto?"Plat signature ":shop?"Produit phare ":folio?"Projet ":"Service ")+i,desc:"Description courte et claire, à personnaliser selon ton activité.",prix:(19+i*10)+" €"})),
-    avis:[{nom:"Léa",texte:"Super expérience, je recommande !"},{nom:"Karim",texte:"Service rapide et de qualité."},{nom:"Sofia",texte:"Exactement ce que je cherchais."}],
+    avis:[{nom:"À remplacer",texte:"Ajoute ici un vrai avis client."},{nom:"À remplacer",texte:"Ajoute ici un vrai avis client."},{nom:"À remplacer",texte:"Ajoute ici un vrai avis client."}],
     faq:[{q:"Comment commander ?",r:"Choisis ton produit et écris-nous via le formulaire."},{q:"Quels sont les délais ?",r:"Réponse en moins de 24 h."},{q:"Puis-je personnaliser ?",r:"Oui, dis à Mentora ce que tu veux changer."}],
     contact:"Écris-nous, on répond vite !"};
 }
@@ -2608,7 +2653,7 @@ async function siteFlowOnce(text,u){
   setWorkStep(0);
   const deadlineMs=simple?40000:90000;
   const work=(async()=>{
-    let html="",check=null,reply="";
+    let html="",check=null,reply="",usedFallback=false;
     if(editing){
       const local=localEditSite(text,current);
       if(local){html=local;check=validateSiteHtml(html).ok?validateSiteHtml(html):validateSimpleSite(html);reply="";}
@@ -2618,7 +2663,7 @@ async function siteFlowOnce(text,u){
       setWorkStep(1);
       reply=await siteModelCall(prompt,run.ctrl.signal,60000);
       html=extractSiteHtml(reply);check=validateSiteHtml(html);
-      if(!html){html=current;check=validateSimpleSite(html);}
+      if(!html||html===current)throw new Error("modification-vide");
       }
     }else{
       /* Voie rapide : contenu JSON par l'IA (mesuré 2-7 s), assemblage pro local immédiat */
@@ -2636,7 +2681,7 @@ async function siteFlowOnce(text,u){
       if(!html||!check.ok){
         const fb=buildSiteFromBrief(fallbackBrief(text,simple),text,simple);
         const fc=simple?validateSimpleSite(fb):validateSiteHtml(fb);
-        if(fc.ok){html=fb;check=fc;}
+        if(fc.ok){html=fb;check=fc;usedFallback=true;}
       }
       if(!html||!check.ok){
         /* Secours : génération HTML directe compacte, modèle rapide, timeout dur */
@@ -2653,14 +2698,16 @@ async function siteFlowOnce(text,u){
     setWorkStep(2);setWorkStatus("▶️ Site prêt en "+Math.round((Date.now()-run.started)/1000)+" s, je le teste dans l'aperçu…");
     const titleMatch=html.match(/<title>([^<]+)<\/title>/i);
     const title=titleMatch?titleMatch[1].trim().slice(0,60):"Site Mentora";
+    if(run.cancelled)throw new Error("cancelled");
     const testResult=await openWorkPanel(title,html,"site");
+    if(run.cancelled)throw new Error("cancelled");
     const secs=Math.round((Date.now()-run.started)/1000);
     if(testResult&&testResult.ok){
       setWorkStatus(check.ok?"✅ Étape 4/4 · Terminé en "+secs+" s : site complet, aperçu testé sans erreur, code dans l'onglet Code, téléchargeable. Dis-moi une modification, je l'applique sans tout recommencer.":"⚠️ Aperçu testé sans erreur, mais contrôle qualité incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.");
     }else{
       setWorkStatus("⚠️ Le site est créé mais le test de l'aperçu a trouvé un problème : "+String((testResult&&testResult.error)||workState.error||"erreur inconnue")+" Appuie sur « Corriger avec Mentora » : correction et retest automatiques.");
     }
-    const intro=(testResult&&testResult.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé en "+secs+" s dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code."):"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora ».";
+    const intro=(usedFallback?"⚠️ Le service IA n\u2019a pas répondu pour le contenu personnalisé : je t\u2019ai fait un site de secours générique à personnaliser, pas un faux site sur mesure.\n":"")+(testResult&&testResult.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé en "+secs+" s dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code."):"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora ».";
     return intro+"\n\n```html\n"+html+"\n```\n\nPour le mettre en ligne : télécharge le fichier avec le bouton ⬇️, nomme-le index.html, puis dépose-le sur GitHub Pages ou Vercel. Dis-moi ce que tu veux changer (couleurs, sections, prix, textes), je modifie ce site sans tout recommencer.";
   })();
   try{
@@ -2746,7 +2793,7 @@ function renderTransactions(u){
   loadPayments().filter(p=>p.email===u.email).forEach(p=>{
     rows.push({at:p.at,label:"Premium "+Number(p.amount||49.99).toFixed(2).replace(".",",")+" € — "+p.method,status:p.status,amount:p.amount});
   });
-  if(u.exActivatedAt)rows.push({at:new Date(u.exActivatedAt).toISOString(),label:"MENTORA EX IA — activation 14 jours",status:exActive(u)?"active jusqu'au "+fmtResetDate(u.exExpiresAt):"expirée",amount:49.99});
+  if(u.exActivatedAt)rows.push({at:new Date(u.exActivatedAt).toISOString(),label:"MENTORA EX IA — activation 14 jours",status:exActive(u)?"active jusqu'au "+fmtResetDate(u.exExpiresAt):"expirée",amount:u.exSource==="plan"?49.99:0});
   rows.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   el.innerHTML=rows.length?rows.map(r=>'<div class="tx-row"><span>'+new Date(r.at).toLocaleString("fr-FR")+" · "+escapeHtml(r.label)+'</span><b>'+Number(r.amount).toFixed(2).replace(".",",")+" € · "+escapeHtml(r.status)+"</b></div>").join("")
     :'<p style="color:var(--mut)">Aucun achat enregistré pour le moment.</p>';
@@ -2756,6 +2803,7 @@ function activateEx(){
   if(!u)return showView("login");
   if(exActive(u)){renderEx();return}
   if(!exEntitled(u)){mentoraToast("🔒 MENTORA EX IA est verrouillée : il faut la formule Premium 49,99 € ou un accès donné par le Patron.");return}
+  u.exSource=u.exGrant?"grant":(isPatronUser(u)?"patron":"plan");if(u.exSource==="plan")u.exUsedForPlanUntil=u.planUntil||"vie";
   u.exActivatedAt=Date.now();
   u.exExpiresAt=u.exActivatedAt+EX_DURATION_MS;
   u.exExpiredNotified=false;
@@ -2796,7 +2844,8 @@ function accessExAi(){
 function adminGiveEx(i){
   if(!isPatron())return mentoraToast("🔒 Réservé au Patron.");
   const users=loadUsers();
-  users[i].exGrant=!users[i].exGrant;
+  const wasActive=exActive(users[i]);users[i].exGrant=!users[i].exGrant;
+  if(wasActive&&!users[i].exGrant){users[i].exExpiresAt=Date.now();users[i].exSource="revoked"}
   saveUsers(users);renderAdmin();
   mentoraToast(users[i].exGrant?("🚀 Accès MENTORA EX IA donné à "+users[i].email+" : il peut activer son offre de 14 jours."):("Accès MENTORA EX IA retiré à "+users[i].email+"."));
 }
