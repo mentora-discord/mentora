@@ -371,6 +371,87 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 .work-panel.work-full .work-body{flex:1;min-height:0;padding:0 8px 8px}
 .work-panel.work-full .work-body iframe,.work-panel.work-full .work-body textarea{height:100%;min-height:0}
 @media(max-width:820px){.work-body{flex:none;height:54dvh;min-height:54dvh}.work-body iframe,.work-body textarea{height:100%;min-height:0}.work-panel.work-full .work-body{flex:1;height:auto;min-height:0}.work-steps span{font-size:.66rem;letter-spacing:-.02em}.work-status{max-height:14dvh}.work-tabs button{padding:11px 6px;font-size:.92rem}}
+/* v86 onglets travail nets petit ecran */
+.work-tabs button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:46px}
+@media(max-width:430px){.work-tabs #workFullBtn{font-size:.82rem;padding:11px 8px}.work-steps span{font-size:.62rem}.work-actions button{font-size:.86rem}}
+/* v86 mobile : panneau sans défilement, actions toujours visibles */
+@media(max-width:820px){
+ html,body{overflow-x:clip}
+ header{padding-top:env(safe-area-inset-top)}
+ .nav{gap:8px;padding:10px 0}
+ .logo{font-size:.95rem;letter-spacing:.07em;gap:7px;min-width:0}
+ .logo-badge{width:34px;height:34px}
+ .top-right{gap:6px;min-width:0}
+ .lang-select{width:84px;min-height:44px;padding:8px 6px}
+ .burger{min-width:44px;min-height:44px;padding:8px}
+ section[id],#paymentBox{scroll-margin-top:calc(80px + env(safe-area-inset-top))}
+ .hero{padding:34px 0 30px} h1{font-size:2rem}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat{padding:14px;min-width:0} .stat b{font-size:1.15rem;overflow-wrap:anywhere}
+ .ex-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .auth-box{padding:24px 18px}
+ .side{flex-wrap:nowrap;overflow-x:auto;padding:10px}
+ .side button{flex:0 0 auto;min-height:44px;white-space:nowrap}
+ .table-wrap{padding:0;-webkit-overflow-scrolling:touch}
+ .table-wrap table{min-width:620px} .feature-table{min-width:560px}
+ th,td{white-space:nowrap} td select{min-height:44px;font-size:16px}
+ .feature-table td:first-child{white-space:normal;min-width:180px;position:sticky;left:0;background:var(--bg2)}
+ footer{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+ .drawer{height:100vh;height:100dvh;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+ .chat-drawer{height:100vh;height:100dvh;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+ #chatHistory{flex:1;min-height:0;overflow-y:auto}
+ .chat-drawer .exit-lia{position:sticky;bottom:0;min-height:48px}
+ .drawer,.chat-drawer{visibility:hidden;transition:transform .25s,visibility 0s .25s}
+ .drawer.open,.chat-drawer.open{visibility:visible;transition:transform .25s}
+ body.lia-mode #panel-chat.on{width:auto;height:auto}
+ body.lia-mode .gpt{width:auto;height:100%}
+ .gpt-top{flex-wrap:nowrap;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+ .gpt-title{font-size:.86rem;white-space:nowrap}
+ .mode-badge{display:none}
+ .gpt-ico{width:44px;height:44px;flex:0 0 44px}
+ .gpt-right{gap:4px;margin-left:auto}
+ #exModeSelect{max-width:104px;min-height:44px}
+ .suggest-row{flex-wrap:nowrap;overflow-x:auto;margin:6px 10px 0;scrollbar-width:none}
+ .suggest-row button{flex:0 0 auto;min-height:44px}
+ .gpt-form{flex-wrap:wrap;margin:8px 10px 6px;border-radius:24px}
+ #photoPreview{order:-1;flex:1 1 100%;max-width:none}
+ .gpt-form textarea{flex:1 1 120px}
+ .gpt-plus,.gpt-send{width:44px;height:44px;min-width:44px}
+ .gpt-note{padding:0 10px calc(8px + env(safe-area-inset-bottom));color:#6b7280}
+ .usage-bar{width:90px}
+ #photoPreview button{width:36px;height:36px}
+ .doc-chip button{width:36px;height:36px;margin:-6px -6px -6px 0}
+ .code-copy,.feedback-form button,#workFiles button,#workFiles a{min-height:44px}
+ .link{min-height:44px;padding:10px 6px}
+ .gpt .msg .gen-grid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+ .gpt .msg iframe.site-preview{height:min(52dvh,520px)}
+ .work-panel{left:0;right:0;top:0;bottom:0;width:auto;height:auto;overflow:hidden;padding-top:env(safe-area-inset-top)}
+ .work-head{padding:8px 10px}
+ .work-steps{padding:6px 8px 2px;gap:4px}
+ .work-steps span{font-size:.72rem;line-height:1.25;padding:6px 1px}
+ .work-progress{display:none}
+ .work-inapp,.work-status{margin:6px 8px 0;padding:8px 10px;font-size:.84rem;max-height:none;overflow:visible}
+ .work-status{display:none}.work-status.show{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .work-tabs{padding:8px 8px 0;gap:5px}
+ .work-tabs button{min-height:44px;padding:9px 4px;font-size:.88rem}
+ .work-body{flex:1 1 auto;min-height:0;height:auto;padding:0 8px}
+ .work-body iframe,.work-body textarea{height:100%;min-height:0}
+ .work-error{margin:6px 8px 0;max-height:18dvh}
+ .work-actions{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#eef1f8}
+ .work-actions button,.work-actions select{min-height:44px;font-size:16px;padding:8px 4px}
+ .work-actions #workDiscordLinks{grid-column:1/-1}
+ .work-actions #workDiscordLinks a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
+ .work-panel.work-full .work-head{display:none}
+ .work-panel.work-full .work-tabs{padding-top:calc(6px + env(safe-area-inset-top))}
+ .work-panel.work-full .work-body{padding:0}
+ .work-panel.work-full .work-body iframe,.work-panel.work-full .work-body textarea{border:0;border-radius:0}
+}
+@media(max-height:520px) and (max-width:900px){
+ .work-steps,.work-inapp,.work-status,.suggest-row,.gpt-note{display:none!important}
+ .hero{padding:24px 0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -380,7 +461,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
   <a class="logo" href="#" onclick="showView('home');return false" aria-label="MENTORA accueil"><span class="logo-badge">🤖</span><span>MENTORA</span></a>
   <div class="top-right">
    <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Langue">
-    <option value="fr">🇫🇷 Français</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="ar">🇸🇦 العربية</option>
+    <option value="fr">🇫🇷 FR</option><option value="en">🇬🇧 EN</option><option value="es">🇪🇸 ES</option><option value="ar">🇸🇦 عربي</option>
    </select>
    <button class="burger" onclick="toggleDrawer(true)" aria-label="Menu">☰</button>
   </div>
@@ -680,23 +761,23 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 
    <aside class="work-panel" id="workPanel" aria-label="Fenêtre de travail Mentora">
     <div class="work-head"><b id="workTitle">🛠️ Fenêtre de travail</b><button type="button" onclick="toggleWorkPanel(false)" aria-label="Fermer la fenêtre de travail">✕ Fermer</button></div>
-    <div class="work-steps" id="workSteps"><span data-step="0">1 Comprendre</span><span data-step="1">2 Coder</span><span data-step="2">3 Tester</span><span data-step="3">4 Terminé</span></div>
+    <div class="work-steps" id="workSteps"><span data-step="0">1 Idée</span><span data-step="1">2 Code</span><span data-step="2">3 Test</span><span data-step="3">4 Fini</span></div>
     <div class="work-progress" aria-hidden="true"><i id="workProgressFill"></i></div><div class="work-inapp" id="workInApp"></div><div class="work-status" id="workStatus" aria-live="polite"></div>
+    <div class="work-error" id="workError"></div>
     <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">👀 Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button><button type="button" id="workFullBtn" onclick="toggleWorkFullscreen()" aria-label="Aperçu en plein écran">⛶ Plein écran</button></div>
     <div class="work-body">
      <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe>
      <textarea id="workCode" style="display:none" spellcheck="false" aria-label="Code du projet"></textarea>
     </div>
-    <div class="work-error" id="workError"></div>
     <div id="workFiles"></div>
     <div class="work-actions">
      <button type="button" id="workCancelBtn" onclick="cancelSiteCreation()" style="display:none;background:#fee2e2;border-color:#fecaca;color:#b91c1c">✋ Annuler</button>
      <button type="button" id="workRetryBtn" onclick="retrySiteCreation()" style="display:none;background:#dcfce7;border-color:#bbf7d0;color:#166534">🔄 Réessayer en mode rapide</button>
      <button type="button" id="workOpenBtn" onclick="openSiteInNewTab()" style="background:#2563eb;border-color:#2563eb;color:#fff">🌐 Tester le site</button>
-     <button type="button" onclick="testWork()" title="Vérification automatique de l'aperçu par Mentora">🔍 Test auto</button>
+     <button type="button" onclick="testWork()" title="Vérification automatique de l'aperçu par Mentora">🔍 Test</button>
      <button type="button" id="workFixBtn" onclick="fixWorkError()" style="display:none">🔧 Corriger avec Mentora</button>
-     <button type="button" onclick="copyWorkCode()">⧉ Copier le code</button>
-     <button type="button" onclick="downloadWorkCode()">⬇️ Télécharger</button>
+     <button type="button" onclick="copyWorkCode()">⧉ Copier</button>
+     <button type="button" onclick="downloadWorkCode()">⬇️ Fichier</button>
      <select id="workVersions" aria-label="Versions du projet" onchange="restoreWorkVersion(this.value)"></select>
      <span id="workDiscordLinks" style="display:none"><a href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" target="_blank" rel="noopener">Connexion Discord</a> · <a href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" target="_blank" rel="noopener">Inviter MENTORA</a></span>
     </div>
@@ -931,7 +1012,7 @@ function goSection(id){showView("home");setTimeout(()=>{const el=$(id);if(el)el.
 function openPanelById(id){if(!currentUser())return showView("login");showView("dashboard");document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");document.querySelectorAll(".side button").forEach(b=>b.classList.toggle("on",b.dataset.panel===id));toggleDrawer(false);syncLiaMode()}
 function syncLiaMode(){document.body.classList.toggle("lia-mode",$("view-dashboard").classList.contains("active")&&$("panel-chat").classList.contains("on"))}
 function exitLia(){toggleHistory(false);showView("home")}
-function openChat(){openPanelById("panel-chat");renderHistory()}
+function openChat(){openPanelById("panel-chat");renderHistory();const rb=$("workReopen");if(rb)rb.style.display=loadProject().code?"":"none";}
 function startNow(){if(currentUser())openChat();else{wantChat=true;showView("login")}}
 function refreshNav(){
   const u=currentUser();
@@ -1152,6 +1233,7 @@ function usageCost(text,uploaded,imgReq,docs,u){
   if(imgReq)return imgReq.count===2?9:5;
   if(isDiscordServerRequest(text))return 10;
   if(Array.isArray(docs)&&docs.length)return 3+2*(docs.length-1)+(docs.some(d=>(d.text||"").length>12000)?2:0);
+  if(typeof isPdfRequest==="function"&&isPdfRequest(text))return 3;
   if(needsSearch(text))return 3;
   const k=mentoraKind(text,photos>0);
   if(typeof isProjectEdit==="function"&&isProjectEdit(text))return 5;
@@ -1160,7 +1242,7 @@ function usageCost(text,uploaded,imgReq,docs,u){
   if(k.complex)return 3;
   return 1;
 }
-function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();const fill=$("usageFill");
+function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();const fill=$("usageFill");const bar=fill?fill.parentElement:null;if(bar)bar.style.display=(!u||isPatron()||isUnlimited(u))?"none":"";
   if(!u){el.textContent="";if(fill)fill.style.width="0";return}
   if(isPatron()){el.textContent="👑 Patron · Utilisation : illimitée";if(fill)fill.style.width="0";return}
   if(exActive(u)&&effPlan(u)!=="unlimited"){el.textContent="🚀 MENTORA EX IA · Utilisation : illimitée · expire le "+fmtResetDate(u.exExpiresAt);if(fill)fill.style.width="0";return}
@@ -1885,7 +1967,7 @@ $("formChat").addEventListener("submit", e=>{
   }
   if(siteReq){
     addMsg("ai",isProjectEdit(text)?"🛠️ Mentora modifie ton site…":"🛠️ Mentora crée ton site dans la fenêtre de travail…");
-    siteFlow(text,u).then(t=>{if(/^(⏳|✋)/.test(String(t)))refundUsage(cost,u);replaceLastAi(t)})
+    siteFlow(text,u).then(t=>{if(/^(⏳|✋|⏰)/.test(String(t)))refundUsage(cost,u);replaceLastAi(t)})
       .catch(()=>{refundUsage(cost,u);replaceLastAi("Désolée, la création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes.")})
       .finally(()=>{renderDashStats(u);chatDone()});
     return;
@@ -1991,8 +2073,8 @@ function toggleWorkPanel(open){const el=$("workPanel");if(el){el.classList.toggl
       _workRestoring=true;
       try{openWorkPanel(pr.title||"Projet Mentora",pr.code,pr.kind||"site",false);}finally{_workRestoring=false;}
     }}}
-function toggleWorkFullscreen(){const el=$("workPanel");if(!el)return;const on=el.classList.toggle("work-full");const b=$("workFullBtn");if(b)b.textContent=on?"⛶ Réduire":"⛶ Plein écran";if(on)workTab("preview");}
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=85";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function toggleWorkFullscreen(){const el=$("workPanel");if(!el)return;const on=el.classList.toggle("work-full");const b=$("workFullBtn");if(b){b.textContent=on?"⛶ Réduire":"⛶ Plein écran";b.setAttribute("aria-pressed",on?"true":"false");}}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=86";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML="📱 Tu es dans le navigateur de <b>"+app+"</b> : l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">🔗 Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
@@ -2143,6 +2225,9 @@ function standaloneSiteDoc(code,title){
     const safe=t.replace(/[<>&"]/g,"");
     if(/<\/head>/i.test(h))h=h.replace(/<\/head>/i,'<title>'+safe+'</title></head>');
   }
+  const guard="<script>(function(){var stub={getItem:function(){return null},setItem:function(){},removeItem:function(){},clear:function(){},key:function(){return null},length:0};try{Object.defineProperty(window,'localStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'sessionStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'indexedDB',{value:undefined,configurable:false})}catch(e){}try{Object.defineProperty(document,'cookie',{get:function(){return ''},set:function(){},configurable:false})}catch(e){}window.fetch=function(){return Promise.reject(new Error('reseau bloque dans le site teste'))};window.XMLHttpRequest=undefined;window.WebSocket=undefined;if(navigator&&navigator.sendBeacon)navigator.sendBeacon=function(){return false};})();<\/script>";
+  if(/<head[^>]*>/i.test(h))h=h.replace(/<head[^>]*>/i,function(m){return m+guard});
+  else h=guard+h;
   const nav=siteNavScript();
   if(/<\/body>/i.test(h))h=h.replace(/<\/body>/i,nav+'</body>');
   else h+=nav;
@@ -2166,7 +2251,7 @@ function openSiteCodeInNewTab(code,title){
     setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},120000);
     return true;
   }
-  toggleWorkPanel(true);workTab("preview");
+  toggleWorkPanel(true);workTab("preview");const wp=$("workPanel");if(wp&&!wp.classList.contains("work-full"))toggleWorkFullscreen();
   const id=++workState.testId;
   $("workFrame").srcdoc=workPreviewDoc(code,"site",id);
   setWorkStatus("⚠️ Ton navigateur a bloqué le nouvel onglet. Je t'affiche donc le site en plein écran ici : teste ses boutons et son menu, puis appuie sur « ✕ Fermer » en haut pour revenir à Mentora. Ton projet reste enregistré.");
@@ -2307,11 +2392,11 @@ async function fixWorkError(){
   const u=currentUser();if(!u)return;
   const charge=chargeUsage(3,u);
   if(!charge.ok){addMsg("ai","⛔ Utilisation à "+fmtPct(charge.pct)+". "+usageResetText(charge)+".");return}
-  workState.fixing=true;
+  workState.fixing=true;workState.fixCancelled=false;
   const explanations=[];
   try{
     for(let attempt=1;attempt<=3;attempt++){
-      if(workState.fixCancelled){setWorkStatus("✋ Correction annulée. L'erreur reste affichée, rien n'est bloqué.");showWorkRunButtons(false,true);return;}
+      if(workState.fixCancelled){refundUsage(3,u);setWorkStatus("✋ Correction annulée, utilisation remboursée. L'erreur reste affichée, rien n'est bloqué.");showWorkRunButtons(false,true);return;}
       const code=$("workCode").value;
       const err=workState.error||"Erreur inconnue pendant le test";
       setWorkStep(1);
@@ -2486,7 +2571,7 @@ function buildSiteFromBrief(br,text,simple){
     +"<main id=\"accueil\"><div class=\"emo\">"+emoji+"</div><h1>"+siteEsc(big)+"</h1><p>"+sous+"</p>"
     +"<button id=\"ctaBtn\" type=\"button\">"+cta+"</button><div id=\"msg\" role=\"status\"></div></main>"
     +"<footer><a href=\"#accueil\" style=\"color:inherit;font-weight:800\">Accueil</a> · "+marque+" · "+siteEsc(br.contact||"Merci de ta visite !")+"</footer>"
-    +"<script>var n=0,msgs=[\""+slogan+"\",\"Ravi de te voir ici ! 🎉\",\"Belle journée à toi ☀️\",\"À très vite ! 👋\"];"
+    +"<script>var n=0,msgs=["+JSON.stringify(slogan)+",\"Ravi de te voir ici ! 🎉\",\"Belle journée à toi ☀️\",\"À très vite ! 👋\"];"
     +"document.getElementById('ctaBtn').addEventListener('click',function(){n=(n+1)%msgs.length;document.getElementById('msg').textContent=msgs[n];document.body.style.background='linear-gradient(160deg,"+acc+"33,#fff 55%,"+col+"22)';});<\/script></body></html>";
   }
   const cards=items.map((it,i)=>"<article class=\"card reveal\"><div class=\"card-emo\">"+emoji+"</div><h3>"+siteEsc(it.nom)+"</h3><p>"+siteEsc(it.desc)+"</p><div class=\"row\"><b class=\"price\">"+siteEsc(it.prix||"")+"</b><button type=\"button\" class=\"add\" data-name=\""+siteEsc(it.nom)+"\" data-price=\""+siteEsc(it.prix||"")+"\">"+actionLabel+"</button></div></article>").join("");
@@ -2732,7 +2817,7 @@ async function siteFlowOnce(text,u){
     }else{
       setWorkStatus("⚠️ Le site est créé mais le test de l'aperçu a trouvé un problème : "+String((testResult&&testResult.error)||workState.error||"erreur inconnue")+" Appuie sur « Corriger avec Mentora » : correction et retest automatiques.");
     }
-    const intro=(usedFallback?"⚠️ Le service IA n\u2019a pas répondu pour le contenu personnalisé : je t\u2019ai fait un site de secours générique à personnaliser, pas un faux site sur mesure.\n":"")+(testResult&&testResult.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé en "+secs+" s dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code."):"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora ».";
+    const intro=(usedFallback?"⚠️ Le service IA n\u2019a pas répondu pour le contenu personnalisé : je t\u2019ai fait un site de secours générique à personnaliser, pas un faux site sur mesure.\n":"")+((testResult&&testResult.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé en "+secs+" s dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code."):"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora ».");
     return intro+"\n\n```html\n"+html+"\n```\n\nPour le mettre en ligne : télécharge le fichier avec le bouton ⬇️, nomme-le index.html, puis dépose-le sur GitHub Pages ou Vercel. Dis-moi ce que tu veux changer (couleurs, sections, prix, textes), je modifie ce site sans tout recommencer.";
   })();
   try{
