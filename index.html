@@ -249,6 +249,29 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 .work-actions select{border:1px solid #e0e0e0;border-radius:10px;padding:8px;background:#fff;max-width:180px}
 .work-actions a{font-weight:800;color:#2563eb}
 @media(max-width:820px){.work-panel{width:100vw}}
+/* Mentora nouvelle génération : modes, documents, sources, feedback, polish */
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.gpt{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.gpt-top{gap:10px}
+.mode-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,#eef2ff,#ecfeff);border:1px solid #dbe4ff;color:#3730a3;font-size:.74rem;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+@media(max-width:560px){.mode-badge{font-size:.68rem;padding:3px 8px}.gpt-title{font-size:.92rem}}
+.gpt-form{transition:box-shadow .2s,border-color .2s}
+.gpt-form:focus-within{border-color:#c7d2fe;box-shadow:0 4px 20px rgba(79,70,229,.14)}
+.gpt-plus:hover{background:#f4f4f5}
+#docPreview{display:flex;gap:8px;flex-wrap:wrap;margin:0 14px 2px}
+#docPreview[hidden]{display:none}
+.doc-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:#eef2ff;border:1px solid #dbe4ff;color:#1e3a8a;border-radius:12px;padding:7px 10px;font-size:.84rem;font-weight:700}
+.doc-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.doc-chip small{color:#64748b;font-weight:600}
+.doc-chip button{border:none;background:#fff;color:#b91c1c;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:.7rem;line-height:1;flex:0 0 auto}
+.msg .doc-names{display:block;margin-top:6px;font-size:.82rem;opacity:.85}
+.gpt .msg a{color:#2563eb;font-weight:700;text-decoration:underline;word-break:break-word}
+.feedback-form{display:flex;gap:8px;margin:2px 0 8px;max-width:640px}
+.feedback-form input{flex:1;border:1px solid #e0e0e0;border-radius:999px;padding:9px 14px;color:#0d0d0d;background:#fff;min-width:0}
+.feedback-form button{border:none;background:#2563eb;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
+.feedback-ok{color:#166534;font-size:.86rem;font-weight:700;margin:2px 0 8px}
+.work-panel{border-left:1px solid #e5e7eb}
+.usage-bar i{background:linear-gradient(90deg,#2563eb,#7c6cff,#ff5ca8)}
 
 </style>
 </head>
@@ -518,15 +541,17 @@ body.lia-mode .gpt-note{flex:0 0 auto}
     <div class="gpt">
      <div class="gpt-top">
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
-      <span class="gpt-title">MENTORA DÉMO</span>
+      <span class="gpt-title">MENTORA DÉMO</span><span class="mode-badge" id="modeBadge" title="Mentora choisit seule la meilleure méthode">Mode : Discussion</span>
       <span class="gpt-right">
 <button class="gpt-ico" id="workReopen" onclick="toggleWorkPanel(true)" aria-label="Fenêtre de travail" title="Fenêtre de travail" style="display:none">🛠️</button>
 <button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬</button>
       </span>
      </div>
      <div class="chat-log" id="chatLog"></div>
+     <div id="docPreview" hidden></div>
      <form class="gpt-form" id="formChat">
-      <button class="gpt-plus" type="button" aria-label="Choisir des photos dans la galerie" onclick="document.getElementById('photoInput').click()">＋</button><input id="photoInput" type="file" accept="image/*" multiple style="display:none" onchange="photoChoisie(this)">
+      <button class="gpt-plus" type="button" aria-label="Choisir des photos dans la galerie" title="Photos" onclick="document.getElementById('photoInput').click()">＋</button><input id="photoInput" type="file" accept="image/*" multiple style="display:none" onchange="photoChoisie(this)">
+      <button class="gpt-plus" type="button" aria-label="Joindre un document" title="Joindre un document (PDF, texte, CSV, code)" onclick="document.getElementById('docInput').click()">📎</button><input id="docInput" type="file" accept=".txt,.md,.csv,.json,.html,.js,.py,.pdf,text/plain,text/markdown,text/csv,application/json,text/html,text/javascript,text/x-python,application/pdf" multiple style="display:none" onchange="docChoisie(this)">
       <div id="photoPreview" hidden></div>
       <input id="chatInput" placeholder="Demander à Mentora Ex" autocomplete="off">
       <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
@@ -930,10 +955,12 @@ function chargeUsage(cost,u){
   saveUsage(q);renderLiaCounter();
   return{ok:true,used:q.used,reserve,pct:usagePct(u,q),resetAt:q.resetAt,delayDays:q.delayDays,reasons:q.reasons};
 }
-function usageCost(text,uploaded,imgReq){
+function usageCost(text,uploaded,imgReq,docs){
   const photos=Array.isArray(uploaded)?uploaded.length:0;
   if(imgReq)return imgReq.count===2?9:5;
   if(isDiscordServerRequest(text))return 10;
+  if(Array.isArray(docs)&&docs.length)return 3+2*(docs.length-1)+(docs.some(d=>(d.text||"").length>12000)?2:0);
+  if(needsSearch(text))return 3;
   const k=mentoraKind(text,photos>0);
   if(k.kind==="site")return 10;
   if(isProjectEdit(text))return 5;
@@ -984,7 +1011,7 @@ function renderChatLog(){ renderLiaCounter();
   if(c)c.messages.forEach(m=>{
     const d=document.createElement("div");d.className="msg "+m.who;
     if(m.who==="ai"){
-      const fmt=t=>escapeHtml(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#{1,3} (.+)$/gm,"<b>$1</b>").replace(/!\[[^\]]*\]\((https:[^)\s]+)\)/g,'<img class="gen-img" loading="lazy" alt="Image générée par Mentora Ex" src="$1">').replace(/\n/g,"<br>");
+      const fmt=t=>escapeHtml(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#{1,3} (.+)$/gm,"<b>$1</b>").replace(/!\[[^\]]*\]\((https:[^)\s]+)\)/g,'<img class="gen-img" loading="lazy" alt="Image générée par Mentora Ex" src="$1">').replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,"<br>");
       const hm=m.text.match(/```html([\s\S]*?)```/);
       if(hm){
         const before=m.text.slice(0,hm.index).trim(), after=m.text.slice(hm.index+hm[0].length).trim();
@@ -1017,14 +1044,32 @@ function renderChatLog(){ renderLiaCounter();
       if(userImgs.length===1){const im=document.createElement("img");im.className="user-photo";im.alt="Photo envoyée";im.src=userImgs[0];d.appendChild(im)}
       else if(userImgs.length>1){const grid=document.createElement("div");grid.className="user-photos";userImgs.forEach((src,i)=>{const im=document.createElement("img");im.className="user-photo";im.alt="Photo envoyée "+(i+1);im.src=src;grid.appendChild(im)});d.appendChild(grid)}
       if(m.text){const tx=document.createElement("span");tx.textContent=m.text;d.appendChild(tx)}
+      if(Array.isArray(m.docs)&&m.docs.length){const dn=document.createElement("span");dn.className="doc-names";dn.textContent="📎 "+m.docs.join(" · ");d.appendChild(dn)}
     }
     log.appendChild(d);
     if(m.who==="ai"){
       const a=document.createElement("div");a.className="gpt-actions";
       const cp=document.createElement("button");cp.textContent="⧉";cp.title="Copier";
       cp.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(m.text);cp.textContent="✓";setTimeout(()=>cp.textContent="⧉",1200)};
-      const lk=document.createElement("button");lk.textContent="👍";lk.onclick=()=>lk.textContent="✅";
-      const dl=document.createElement("button");dl.textContent="👎";dl.onclick=()=>dl.textContent="✅";
+      const lk=document.createElement("button");lk.textContent="👍";lk.title="Bonne réponse";
+      lk.onclick=()=>{saveFeedback("good",m.text,"");lk.textContent="✅";};
+      const dl=document.createElement("button");dl.textContent="👎";dl.title="Réponse à corriger";
+      dl.onclick=()=>{
+        if(a.nextElementSibling&&a.nextElementSibling.className==="feedback-form")return;
+        const form=document.createElement("div");form.className="feedback-form";
+        const inp=document.createElement("input");inp.placeholder="Qu'est-ce qui n'allait pas ? Mentora retiendra la correction.";
+        const send=document.createElement("button");send.type="button";send.textContent="Envoyer";
+        const submit=()=>{
+          const correction=inp.value.trim();if(!correction){inp.focus();return}
+          saveFeedback("bad",m.text,correction);dl.textContent="✅";
+          const ok=document.createElement("div");ok.className="feedback-ok";
+          ok.textContent="Merci, c'est noté dans ma mémoire. Je ne referai pas cette erreur.";
+          form.replaceWith(ok);
+        };
+        send.onclick=submit;
+        inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();submit()}});
+        form.append(inp,send);a.after(form);inp.focus();
+      };
       a.append(cp,lk,dl);log.appendChild(a);
     }
   });
@@ -1034,13 +1079,15 @@ function openConversation(id){currentChatId=id;renderHistory();renderChatLog();t
 function newChat(){
   let chats=loadChats();
   const c={id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 😌 On parle de quoi ?"}]};
-  chats.unshift(c);saveChats(chats);currentChatId=c.id;renderHistory();renderChatLog();toggleHistory(false);
+  chats.unshift(c);saveChats(chats);currentChatId=c.id;setModeBadge({label:"Discussion"});renderHistory();renderChatLog();toggleHistory(false);
 }
-function addMsg(who,text,images){
+function addMsg(who,text,images,docs){
   let chats=loadChats();let c=chats.find(x=>x.id===currentChatId);
   if(!c){c={id:Date.now(),title:"Nouvelle conversation",messages:[]};chats.unshift(c);currentChatId=c.id}
-  const msg={who,text};if(Array.isArray(images)&&images.length)msg.images=images;else if(typeof images==="string"&&images)msg.image=images;c.messages.push(msg);
-  if(who==="me"&&c.title==="Nouvelle conversation")c.title=text?text.slice(0,42):"Photos envoyées";
+  const msg={who,text};if(Array.isArray(images)&&images.length)msg.images=images;else if(typeof images==="string"&&images)msg.image=images;
+  if(Array.isArray(docs)&&docs.length)msg.docs=docs.map(d=>typeof d==="string"?d:d.name);
+  c.messages.push(msg);
+  if(who==="me"&&c.title==="Nouvelle conversation")c.title=text?text.slice(0,42):(msg.docs?"Document : "+msg.docs[0]:"Photos envoyées");
   saveChats(chats);renderHistory();renderChatLog();
 }
 let photoList=[];
@@ -1080,6 +1127,167 @@ async function photoChoisie(inp){
   }
   $("chatInput").focus();
 }
+
+/* ---------- Mentora nouvelle génération : routeur, documents, recherche, feedback ---------- */
+function normFr(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function needsSearch(text){
+  const low=" "+normFr(text)+" ";
+  if(/(cherche|recherche|sur internet|avec des sources|sources|actualite|actuel|actuelle|aujourd'hui|en ce moment|dernier|derniere|recemment)/.test(low))return true;
+  if(/(qui est|qui sont|quand est|quand a|ou se trouve|quelle est la capitale|capitale de|capitale du|combien mesure|hauteur de|population de|date de naissance|date de creation|annee de)/.test(low))return true;
+  return false;
+}
+function mentoraMode(text,opts){
+  opts=opts||{};
+  const low=" "+normFr(text)+" ";
+  if(opts.discord)return{id:"discord",label:"Discord",complex:true};
+  if(opts.image)return{id:"image",label:"Image",complex:false};
+  if(opts.docs&&opts.docs.length)return{id:"document",label:"Document",complex:true};
+  if(opts.photos&&opts.photos.length)return{id:"devoir",label:"Devoir",complex:true};
+  if(needsSearch(text))return{id:"recherche",label:"Recherche",complex:true};
+  const k=mentoraKind(text,false);
+  if(k.kind==="site")return{id:"creation",label:"Création site/app",complex:true};
+  if(k.kind==="code")return{id:"code",label:"Code",complex:true};
+  if(k.kind==="devoir")return{id:"devoir",label:"Devoir",complex:true};
+  if(/(ecris|redige|redaction|lettre|article|dissertation|texte long|histoire|poeme|discours|resume ce|reformule|corrige ce texte)/.test(low))return{id:"redaction",label:"Rédaction",complex:true};
+  if(k.kind==="maths-logique"||k.kind==="prompt-pro"||k.kind==="business"||k.kind==="longue")return{id:"raisonnement",label:"Raisonnement",complex:true};
+  if(/(explique|pourquoi|comment fonctionne|difference entre|compare|analyse)/.test(low)&&low.trim().length>40)return{id:"raisonnement",label:"Raisonnement",complex:true};
+  return{id:"discussion",label:"Discussion",complex:false};
+}
+function setModeBadge(mode){
+  const el=$("modeBadge");if(el&&mode)el.textContent="Mode : "+mode.label;
+}
+/* Feedback 👍/👎 : les corrections sont retenues et réinjectées dans les prompts */
+function feedbackKey(){return "lia_corrections_"+(sessionEmail()||"guest")}
+function loadFeedback(){try{return JSON.parse(localStorage.getItem(feedbackKey())||"[]")}catch(e){return[]}}
+function saveFeedback(type,answer,correction){
+  try{
+    const list=loadFeedback();
+    list.push({at:Date.now(),type,answer:String(answer||"").slice(0,300),correction:String(correction||"").slice(0,500)});
+    localStorage.setItem(feedbackKey(),JSON.stringify(list.slice(-30)));
+  }catch(e){}
+}
+function feedbackPrompt(){
+  const bad=loadFeedback().filter(f=>f.type==="bad"&&f.correction).slice(-10);
+  if(!bad.length)return "";
+  return "\nCorrections apprises de cet utilisateur (ne refais jamais ces erreurs) :\n"+bad.map(f=>"- "+f.correction).join("\n");
+}
+/* Documents joints : texte, CSV, JSON, code et PDF (extraction réelle dans le navigateur) */
+let docList=[];
+const DOC_MAX=3,DOC_MAX_BYTES=5*1024*1024;
+function fmtBytes(n){if(n<1024)return n+" o";if(n<1024*1024)return Math.round(n/1024)+" Ko";return (n/1024/1024).toFixed(1).replace(".",",")+" Mo"}
+function renderDocPreview(){
+  const box=$("docPreview");if(!box)return;
+  box.innerHTML="";box.hidden=!docList.length;
+  docList.forEach((d,i)=>{
+    const chip=document.createElement("div");chip.className="doc-chip";
+    const name=document.createElement("span");name.textContent="📄 "+d.name;chip.appendChild(name);
+    const size=document.createElement("small");size.textContent=fmtBytes(d.size)+(d.pages?" · "+d.pages+" p.":"");chip.appendChild(size);
+    const x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label","Enlever le document "+d.name);
+    x.onclick=()=>{docList.splice(i,1);renderDocPreview()};
+    chip.appendChild(x);box.appendChild(chip);
+  });
+}
+function clearDocs(){docList=[];renderDocPreview();const inp=$("docInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Demander à Mentora Ex"}
+let pdfJsPromise=null;
+function loadPdfJs(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(pdfJsPromise)return pdfJsPromise;
+  pdfJsPromise=new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    sc.onload=()=>{
+      if(!window.pdfjsLib){reject(new Error("pdfjs"));return}
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      resolve(window.pdfjsLib);
+    };
+    sc.onerror=()=>reject(new Error("pdfjs-cdn"));
+    document.head.appendChild(sc);
+  });
+  return pdfJsPromise;
+}
+async function extractPdfText(file){
+  const pdfjs=await loadPdfJs();
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjs.getDocument({data:buf}).promise;
+  const pages=Math.min(pdf.numPages,30);
+  let text="";
+  for(let i=1;i<=pages;i++){
+    const page=await pdf.getPage(i);
+    const tc=await page.getTextContent();
+    text+="\n--- Page "+i+" ---\n"+tc.items.map(it=>it.str).join(" ");
+  }
+  if(pdf.numPages>pages)text+="\n[Document tronqué : "+pages+" premières pages sur "+pdf.numPages+" analysées.]";
+  return{text:text.trim(),pages:pdf.numPages};
+}
+async function docChoisie(inp){
+  const files=Array.from(inp.files||[]);inp.value="";
+  if(!files.length)return;
+  for(const f of files){
+    if(docList.length>=DOC_MAX){alert(DOC_MAX+" documents maximum à la fois.");break}
+    if(f.size>DOC_MAX_BYTES){alert("« "+f.name+" » est trop gros (5 Mo maximum).");continue}
+    try{
+      let text="",pages=0;
+      if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){
+        const r=await extractPdfText(f);text=r.text;pages=r.pages;
+        if(!text)throw new Error("pdf-vide");
+      }else{
+        text=await f.text();
+      }
+      if(!text.trim()){alert("Je n'ai trouvé aucun texte lisible dans « "+f.name+" ».");continue}
+      docList.push({name:f.name,size:f.size,text:text.slice(0,120000),pages});
+      renderDocPreview();
+    }catch(e){
+      alert("Je n'ai pas réussi à lire « "+f.name+" ». Si c'est un PDF scanné en image, envoie-le plutôt en photo avec le bouton ＋.");
+    }
+  }
+  const ci=$("chatInput");if(ci){ci.placeholder="Pose ta question sur le document…";ci.focus()}
+}
+/* Recherche Internet réelle : Wikipédia (CORS ouvert), repli DuckDuckGo.
+   Aucune source trouvée = Mentora le dit, elle n'invente pas. */
+function cleanSearchQuery(text){
+  return String(text||"")
+    .replace(/cherche(r)?( sur internet| sur le web)?/gi," ")
+    .replace(/recherche(r)?/gi," ")
+    .replace(/avec des sources|donne(-moi)? les sources|sources/gi," ")
+    .replace(/[?!.]+/g," ")
+    .replace(/\s+/g," ").trim();
+}
+async function wikiSearch(lang,query){
+  const api="https://"+lang+".wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch="+encodeURIComponent(query);
+  const r=await fetch(api);
+  if(!r.ok)throw new Error("wiki "+r.status);
+  const j=await r.json();
+  const hits=(j.query&&j.query.search)||[];
+  const sources=await Promise.all(hits.map(async h=>{
+    let extract=String(h.snippet||"").replace(/<[^>]+>/g,"");
+    let url="https://"+lang+".wikipedia.org/wiki/"+encodeURIComponent(h.title.replace(/ /g,"_"));
+    try{
+      const sr=await fetch("https://"+lang+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(h.title.replace(/ /g,"_")));
+      if(sr.ok){const sj=await sr.json();if(sj.extract)extract=sj.extract;
+        if(sj.content_urls&&sj.content_urls.desktop&&sj.content_urls.desktop.page)url=sj.content_urls.desktop.page;}
+    }catch(e){}
+    return{title:h.title,url,extract:extract.slice(0,900)};
+  }));
+  return sources.filter(x=>x.extract);
+}
+async function ddgSearch(query){
+  const r=await fetch("https://api.duckduckgo.com/?format=json&no_html=1&skip_disambig=1&q="+encodeURIComponent(query));
+  if(!r.ok)throw new Error("ddg "+r.status);
+  const j=await r.json();
+  if(j.AbstractText&&j.AbstractURL)return[{title:j.Heading||query,url:j.AbstractURL,extract:String(j.AbstractText).slice(0,900)}];
+  return[];
+}
+async function webSearch(text){
+  const query=cleanSearchQuery(text)||String(text||"");
+  try{const fr=await wikiSearch("fr",query);if(fr.length)return fr;}catch(e){}
+  try{const en=await wikiSearch("en",query);if(en.length)return en;}catch(e){}
+  try{const ddg=await ddgSearch(query);if(ddg.length)return ddg;}catch(e){}
+  return[];
+}
+function sourcesBlock(sources){
+  return "\n\nSources :\n"+sources.map((x,i)=>(i+1)+". "+x.title+" — "+x.url).join("\n");
+}
+
 function aiBrain(text,u){
   const norm=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const low=norm(text);
@@ -1088,7 +1296,7 @@ function aiBrain(text,u){
   if(/(prix|tarif|coute|combien|offre|abonnement)/.test(low)&&!feat)
     return "Nos formules :\n• Gratuit — 0 € : utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora (petite question ≈1 %, image ≈5 %, projet ≈10 %)\n• Premium — 9,99 €/mois : réserve ×10 + création de projets\n• Premium — 29,99 €/mois : réserve ×40 + projets complexes\n• Premium — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
   if(/(fonctionnalite|fonction|que peux|tu sais faire|capacite)/.test(low)&&!wantsCreate)
-    return "Je sais : 💬 discuter, 📷 analyser tes photos et devoirs, 🖼️ créer des images, 🌐 créer des sites affichés directement ici, 📄 faire des PDF et 🚀 des projets complets. Liste complète : menu ☰ → Fonctionnalités.";
+    return "Je choisis seule le bon mode : 💬 Discussion, 🧠 Raisonnement, ✍️ Rédaction, 💻 Code, 🌐 Création de site/app, 🖼️ Image, 📄 Document (PDF, texte, CSV, code), 🔎 Recherche Internet avec sources, 🎮 Discord, 📚 Devoir en photo. Liste complète : menu ☰ → Fonctionnalités.";
   return null;
 }
 
@@ -1128,13 +1336,13 @@ function mentoraKind(text,hasPhoto){
   if(low.trim().length>220)return{kind:"longue",complex:true};
   return{kind:"discussion",complex:false};
 }
-async function liaApi(text,u,uploaded){
+async function liaApi(text,u,uploaded,docs,sources,mode){
   if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
   const editingProject=isProjectEdit(text);
-  const kindInfo=editingProject?{kind:"modification-projet",complex:true}:mentoraKind(text,Array.isArray(uploaded)&&uploaded.length>0);
+  const kindInfo=editingProject?{kind:"modification-projet",complex:true}:(mode?{kind:mode.id,complex:mode.complex}:mentoraKind(text,Array.isArray(uploaded)&&uploaded.length>0));
   const sys=[
-    "Tu es Mentora Ex, l'IA française de MENTORA, créée par sniko. Tu es intelligente, précise et naturelle. Tu réponds dans la langue de l'utilisateur, en français naturel par défaut, avec humour et second degré quand ça ne nuit pas à la justesse. Jamais robotique, jamais de réponse préfabriquée, tu ne ramènes pas tout à la création. Exemple : salut ça va -> Oui El hamdoulileh et toi ? puis tu continues la discussion.",
+    "Tu es Mentora Ex, l'IA française de MENTORA, créée par sniko. Tu as ta propre identité : tu n'es ni ChatGPT, ni Claude, ni Gemini, ni Muse, et tu ne prétends jamais être l'une d'elles. Tu es intelligente, précise et naturelle. Tu réponds dans la langue de l'utilisateur, en français naturel par défaut, avec humour et second degré quand ça ne nuit pas à la justesse. Jamais robotique, jamais de réponse préfabriquée, tu ne ramènes pas tout à la création. Exemple : salut ça va -> Oui El hamdoulileh et toi ? puis tu continues la discussion.",
     "RÈGLES D'INTELLIGENCE (toujours) :",
     "1. Avant de répondre, relis la question en silence : qu'est-ce qui est vraiment demandé ? Quelles infos sont données, lesquelles manquent ?",
     "2. Réfléchis en interne avant d'écrire, surtout maths, logique, code et devoirs. Vérifie chaque calcul une deuxième fois, contrôle les unités et les ordres de grandeur. Ne montre pas ton raisonnement interne, montre seulement la méthode utile.",
@@ -1151,23 +1359,52 @@ async function liaApi(text,u,uploaded){
     "- Image : les images sont créées directement par Mentora Ex et affichées dans la conversation (1 ou 2). Ne donne jamais de lien d'image externe ni de prompt à copier pour une image. Si on demande un LIEN, donne le lien en texte, jamais en image ni en site.",
     "- Prompt pro : un vrai prompt professionnel, détaillé, adapté exactement au contexte (secteur, cible, objectif, contraintes), directement copiable, jamais de modèle générique avec crochets à remplir.",
     "- Business / argent : concret, chiffres et hypothèses annoncées, étapes d'action, risques honnêtes. Jamais de promesse de gains garantis.",
+    "- Rédaction : texte structuré et naturel, introduction claire, paragraphes équilibrés, conclusion, vocabulaire riche sans être pompeux. Longueur demandée respectée ; si un plan est utile, donne-le avant le texte.",
+    "- Raisonnement / explication : explique simplement les sujets difficiles avec un exemple concret du quotidien, puis le détail. Compare les options avec avantages et limites quand on te demande de choisir.",
+    "- Document joint : réponds uniquement à partir du contenu du document fourni. Cite les passages ou chiffres exacts du document. Si l'info n'y est pas, dis qu'elle n'est pas dans le document au lieu d'inventer.",
+    "- Recherche : réponds uniquement à partir des sources fournies, cite-les avec [1], [2] dans le texte. Si les sources ne répondent pas à la question, dis-le clairement. N'ajoute aucun fait actuel qui n'est pas dans les sources.",
+    "- Long contexte : garde le fil de toute la conversation, les noms, décisions et modifications déjà faites. Ne perds jamais une modification de projet déjà demandée.",
     "Offres MENTORA (seulement si on te demande les prix) : Gratuit 0 € (utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora : petite question environ 1 %, image environ 5 %, projet environ 10 %), Premium 9,99 €/mois (réserve x10, création de projets), Premium 29,99 €/mois (réserve x40), Premium 49,99 €/mois illimité."
   ].join("\n")
-    +(kindInfo.complex?"\nType de demande détecté : "+kindInfo.kind+". Applique les règles de ce type, vérifie ta réponse avant de l'envoyer.":"")
+    +"\nMode choisi par Mentora : "+(mode?mode.label:kindInfo.kind)+". Applique les règles de ce mode, vérifie ta réponse avant de l'envoyer."
     +(premium?"\nUtilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais.":"")
     +(editingProject?"\nMODIFICATION DE PROJET : voici le code actuel du projet de l'utilisateur. Applique uniquement la modification demandée, garde tout le reste, et renvoie une courte phrase puis le bloc de code html complet mis à jour.\n--- CODE ACTUEL ---\n"+(loadProject().code||"")+"\n--- FIN DU CODE ---":"")
     +"\nPseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
   const memKey="lia_memoire_"+(sessionEmail()||"guest");let perso="";try{perso=localStorage.getItem(memKey)||""}catch(e){}
-  const msgs=[{role:"system",content:sys+(perso?"\nMémoire personnelle de cet utilisateur (à utiliser naturellement) : "+perso:"")}];
+  const msgs=[{role:"system",content:sys+(perso?"\nMémoire personnelle de cet utilisateur (à utiliser naturellement) : "+perso:"")+feedbackPrompt()}];
   if(c){
-    const hist=c.messages.filter(m=>m.text!=="…"&&!/^Mentora Ex écrit/.test(m.text));
+    const hist=c.messages.filter(m=>m.text!=="…"&&!/Mentora Ex (écrit|cherche|lit)/.test(m.text));
     let budget=14000;const kept=[];
     for(let i=hist.length-1;i>=0;i--){const len=String(hist[i].text||"").length;if(kept.length>=12&&budget-len<0)break;budget-=len;kept.unshift(hist[i]);if(kept.length>=40)break;}
+    /* Longues conversations : garder aussi le début (infos importantes) */
+    if(hist.length>kept.length+2){const head=hist.slice(0,2).filter(m=>!kept.includes(m));kept.unshift(...head);}
     kept.forEach(m=>msgs.push({role:m.who==="me"?"user":"assistant",content:m.text}));
   }
   const photos=Array.isArray(uploaded)?uploaded:(uploaded?[uploaded]:[]);
   if(msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text});
+  if(Array.isArray(docs)&&docs.length){
+    let docContext="";
+    for(const d of docs){
+      const full=String(d.text||"");
+      if(full.length<=12000){
+        docContext+="\n\n--- DOCUMENT JOINT : "+d.name+" ---\n"+full+"\n--- FIN DU DOCUMENT ---";
+      }else{
+        const chunks=[];for(let i=0;i<full.length&&chunks.length<6;i+=8000)chunks.push(full.slice(i,i+8000));
+        try{
+          const notes=await Promise.all(chunks.map((ch,i)=>geminiText("Résume fidèlement cette partie "+(i+1)+"/"+chunks.length+" du document « "+d.name+" » en gardant tous les chiffres, noms, dates et informations précises, en lien avec la question : "+text+"\n\n"+ch)));
+          docContext+="\n\n--- DOCUMENT JOINT (long, résumé par morceaux) : "+d.name+" ---\n"+notes.map((n,i)=>"Partie "+(i+1)+" : "+n).join("\n")+"\n--- FIN DU DOCUMENT ---";
+        }catch(e){
+          docContext+="\n\n--- DOCUMENT JOINT (début) : "+d.name+" ---\n"+full.slice(0,12000)+"\n--- FIN DE L'EXTRAIT ---";
+        }
+      }
+    }
+    if(!msgs[msgs.length-1].content)msgs[msgs.length-1].content="Analyse le document joint et résume l'essentiel.";
+    msgs[msgs.length-1].content+=docContext+"\n\nRéponds à la demande en utilisant le document ci-dessus. Cite les informations exactes du document.";
+  }
+  if(Array.isArray(sources)&&sources.length){
+    msgs[msgs.length-1].content+="\n\n--- SOURCES TROUVÉES SUR INTERNET ---\n"+sources.map((x,i)=>"["+(i+1)+"] "+x.title+" ("+x.url+") : "+x.extract).join("\n")+"\n--- FIN DES SOURCES ---\nRéponds en te fondant sur ces sources et cite-les avec [1], [2] dans ta réponse.";
+  }
   if(photos.length){msgs[msgs.length-1].image=photos[0];if(!msgs[msgs.length-1].content)msgs[msgs.length-1].content="Analyse la ou les photos jointes et réponds à ce qu'elles montrent."}
   if(photos.length>1){
     try{
@@ -1298,23 +1535,26 @@ function liaReply(text,u){
 }
 $("formChat").addEventListener("submit", e=>{
   e.preventDefault();
-  const text=$("chatInput").value.trim(); if(!text&&!photoList.length) return;
+  const text=$("chatInput").value.trim(); if(!text&&!photoList.length&&!docList.length) return;
   const uploaded=photoList.length?photoList.slice():null; clearPhoto();
-  $("chatInput").value=""; addMsg("me",text,uploaded);
+  const docs=docList.length?docList.slice():null; clearDocs();
+  $("chatInput").value=""; addMsg("me",text,uploaded,docs);
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
   const reply=liaReply(text,u);
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
   if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450); return; }
-  const imgReq=imageRequest(text,uploaded);
-  const discordReq=isDiscordServerRequest(text);
-  const kindInfo=mentoraKind(text,!!(uploaded&&uploaded.length));
-  const creation=(kindInfo.kind==="site"||discordReq||isProjectEdit(text));
+  const imgReq=docs?null:imageRequest(text,uploaded);
+  const discordReq=!docs&&isDiscordServerRequest(text);
+  const mode=mentoraMode(text,{discord:discordReq,image:!!imgReq,docs,photos:uploaded});
+  setModeBadge(mode);
+  const kindInfo={kind:mode.id,complex:mode.complex};
+  const creation=(mode.id==="creation"||discordReq||(!docs&&isProjectEdit(text)));
   if(creation&&!isUnlimited(u)&&effPlan(u)==="gratuit"){
     setTimeout(()=>addMsg("ai","🔒 La création de sites et de serveurs Discord est réservée aux formules Premium dès 9,99 €/mois. Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/4vtkAhASc"),350);
     return;
   }
-  const cost=usageCost(text,uploaded,imgReq);
+  const cost=usageCost(text,uploaded,imgReq,docs);
   const charge=chargeUsage(cost,u);
   if(!charge.ok){
     setTimeout(()=>addMsg("ai","⛔ Utilisation à "+fmtPct(charge.pct)+" : cette demande coûte environ "+fmtPct(cost/charge.reserve*100)+" de ta réserve. "+usageResetText(charge)+". Ou passe à Premium pour une réserve plus grande."),350);
@@ -1334,19 +1574,32 @@ $("formChat").addEventListener("submit", e=>{
       .catch(()=>replaceLastAi("Désolée, la création d'image a échoué cette fois. Réessaie dans quelques secondes."))
       .finally(()=>renderDashStats(u));
   }else{
-    if(kindInfo.kind==="site"||kindInfo.kind==="code"||isProjectEdit(text)){
-      openWorkPanel(kindInfo.kind==="site"?"Création du site":"Fenêtre de travail",loadProject().code||"Mentora comprend ta demande…","site",false);
+    if(mode.id==="creation"||mode.id==="code"||(!docs&&isProjectEdit(text))){
+      openWorkPanel(mode.id==="creation"?"Création du site":"Fenêtre de travail",loadProject().code||"Mentora comprend ta demande…","site",false);
       setWorkStep(0);setTimeout(()=>setWorkStep(1),600);
     }
-    addMsg("ai","Mentora Ex écrit…"); startTyping();
-    liaApi(text,u,uploaded).then(t=>{ replaceLastAi(t); }).catch(()=>{ replaceLastAi(liaFallback(text,u)); }).finally(()=>renderDashStats(u));
+    const waitText=mode.id==="recherche"?"🔎 Mentora Ex cherche sur Internet…":(mode.id==="document"?"📄 Mentora Ex lit ton document…":"Mentora Ex écrit…");
+    addMsg("ai",waitText); startTyping();
+    (async()=>{
+      let sources=null;
+      if(mode.id==="recherche"){
+        sources=await webSearch(text);
+        if(!sources.length){
+          replaceLastAi("🔎 J'ai cherché, mais je n'ai trouvé aucune source fiable pour cette question. Je préfère te le dire plutôt qu'inventer une réponse. Reformule avec des mots plus précis, ou envoie-moi un document/photo à analyser.");
+          return;
+        }
+      }
+      const t=await liaApi(text,u,uploaded,docs,sources,mode);
+      replaceLastAi(sources?t+sourcesBlock(sources):t);
+    })().catch(()=>{ replaceLastAi(liaFallback(text,u)||"Désolée, je n'ai pas réussi à répondre cette fois. Réessaie dans quelques secondes."); }).finally(()=>renderDashStats(u));
   }
 });
 let typingTimer=null;
 function startTyping(){let n=0;clearInterval(typingTimer);typingTimer=setInterval(()=>{n=(n+1)%4;
   const chats=loadChats(),c=chats.find(x=>x.id===currentChatId);
-  if(c&&c.messages.length&&/^Mentora Ex écrit/.test(c.messages[c.messages.length-1].text)){
-    c.messages[c.messages.length-1].text="Mentora Ex écrit"+".".repeat(n);saveChats(chats);renderChatLog();}
+  if(c&&c.messages.length&&/Mentora Ex (écrit|cherche|lit)/.test(c.messages[c.messages.length-1].text)){
+    const base=c.messages[c.messages.length-1].text.replace(/\.+$/,"");
+    c.messages[c.messages.length-1].text=base+".".repeat(n);saveChats(chats);renderChatLog();}
   else clearInterval(typingTimer);},450);}
 function replaceLastAi(t,images){clearInterval(typingTimer);
   if(Array.isArray(images)&&images.length){
@@ -1576,7 +1829,7 @@ function applyLang(){
 const FEATURE_ROWS=[
 ["Discussion Mentora Ex",1,1,1,1],["Utilisation 100 %, réinitialisation tous les 8 ou 10 jours",1,0,0,0],["Réserve d'utilisation ×10 / ×40",0,1,1,1],
 ["Photos et devoirs",1,1,1,1],["Images générées dans le chat",1,1,1,1],["Sites affichés dans le chat + code",1,1,1,1],
-["PDF et documents",0,1,1,1],["Projets complexes en priorité",0,0,1,1],
+["Documents PDF/texte/CSV/code analysés",1,1,1,1],["Recherche Internet avec sources",1,1,1,1],["Modes automatiques (raisonnement, rédaction, code…)",1,1,1,1],["Mémoire des corrections 👍/👎",1,1,1,1],["Projets complexes en priorité",0,0,1,1],
 ["Messages illimités, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création avancée sites/applis/projets",0,0,0,1]
 ];
 function renderFeatures(){const el=$("featureRows");if(!el)return;el.innerHTML=FEATURE_ROWS.map(r=>"<tr><td>"+escapeHtml(r[0])+"</td>"+r.slice(1).map(v=>"<td>"+(v?"✅":"❌")+"</td>").join("")+"</tr>").join("")}
