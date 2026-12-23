@@ -48,6 +48,13 @@ header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rg
 .btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.25)}
 .btn-primary{background:linear-gradient(90deg,var(--acc),var(--acc2));border:none;color:#fff;box-shadow:0 8px 30px rgba(124,108,255,.45)}
 .btn-discord{background:#5865F2;border:none;color:#fff;width:100%}
+.brand-logo{height:30px;width:auto;border-radius:8px;display:inline-block;vertical-align:middle;object-fit:cover;flex:none}
+.logo-discord{height:28px;width:40px;background:#000}
+.logo-paypal{height:32px;width:32px}
+.logo-carte{height:32px;width:78px;background:#fff;object-fit:contain;padding:2px 4px}
+.logo-revolut{height:32px;width:86px;background:#000;object-fit:contain;padding:3px 6px}
+.pay-logos{display:inline-flex;gap:8px;align-items:center;vertical-align:middle;flex-wrap:wrap;justify-content:center}
+.drawer a .brand-logo{margin-right:4px}
 .btn-sm{padding:8px 16px;font-size:.9rem}
 .burger{display:none;margin-left:auto;background:none;border:1px solid var(--line);color:#fff;border-radius:10px;padding:8px 12px}
 .hero{text-align:center;padding:84px 0 56px;animation:fade .7s ease both}
@@ -476,7 +483,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
  <h3 data-i18n="navigation">Navigation</h3>
  <a href="#" onclick="goHome();return false" data-i18n="home">🏠 Accueil</a>
  <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">🧩 Fonctionnalités</a>
- <a href="https://discord.gg/4vtkAhASc" target="_blank">💬 Discord — 1 semaine gratuite</a>
+ <a href="https://discord.gg/4vtkAhASc" target="_blank"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord"> Discord — 1 semaine gratuite</a>
  <a href="#offres" onclick="goSection('offres');return false" data-i18n="offers">💎 Offres</a>
  <a href="#" onclick="openDash();toggleDrawer(false);return false" data-i18n="dashboard">📊 Tableau de bord</a>
  <a href="#" onclick="openChat();return false" data-i18n="chat">💬 Mentora Ex</a>
@@ -581,7 +588,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
     <button class="btn" onclick="choosePlan('unlimited')">Choisir Premium 49,99 €</button>
    </div>
   </div>
-  <p class="center" style="color:var(--mut);margin-top:18px;font-size:.9rem">💳 Paiements : <span class="badge b-demo">EN ATTENTE</span> — aucun paiement réel n'est demandé sur cette démo. Une formule Premium s'active après paiement confirmé ou don du Patron, jamais gratuitement.</p>
+  <p class="center" style="color:var(--mut);margin-top:18px;font-size:.9rem"><span class="pay-logos"><img class="brand-logo logo-paypal" src="logo-paypal.jpg" alt="PayPal"><img class="brand-logo logo-carte" src="logo-carte.jpg" alt="Mastercard et VISA"><img class="brand-logo logo-revolut" src="logo-revolut.jpg" alt="Revolut"></span> Paiements : <span class="badge b-demo">EN ATTENTE</span> — aucun paiement réel n'est demandé sur cette démo. Une formule Premium s'active après paiement confirmé ou don du Patron, jamais gratuitement.</p>
  </section>
 
  <section id="fonctionnement">
@@ -616,7 +623,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
    <button class="btn btn-primary" type="submit">Créer mon compte</button>
   </form>
   <div class="sep">ou</div>
-  <a class="btn btn-discord" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" rel="noopener">💬 Continuer avec Discord</a>
+  <a class="btn btn-discord" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" rel="noopener"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord"> Continuer avec Discord</a>
   <p class="center" style="margin-top:18px;color:var(--mut)">Déjà un compte ? <button class="link" onclick="showView('login')">Se connecter</button></p>
  </div>
 </div>
@@ -652,7 +659,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
   </form>
   <p class="center" style="margin-top:14px"><button class="link" onclick="showView('forgot')">Mot de passe oublié ?</button></p>
   <div class="sep">ou</div>
-  <a class="btn btn-discord" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" rel="noopener">💬 Continuer avec Discord</a>
+  <a class="btn btn-discord" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" rel="noopener"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord"> Continuer avec Discord</a>
   <p class="center" style="margin-top:18px;color:var(--mut)">Pas encore de compte ? <button class="link" onclick="showView('register')">Créer un compte</button></p>
  </div>
 </div>
@@ -704,7 +711,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
     <div class="card">
      <h3>🤖 Ton IA Mentora Ex</h3>
      <p style="margin:8px 0 16px">Discute avec Mentora Ex, crée des sites et des images, ou rejoins la communauté Discord. Le compte partagé entre appareils arrive avec le backend <span class="badge b-demo">EN ATTENTE</span>.</p>
-     <a class="btn btn-primary" href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener">💬 Rejoindre le Discord Mentora</a>
+     <a class="btn btn-primary" href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord"> Rejoindre le Discord Mentora</a>
     </div>
     <div class="card" style="margin-top:18px">
      <h3>🧩 Fonctionnalités installées</h3>
@@ -799,12 +806,12 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
      <div id="txHistory"></div>
     </div>
     <div class="card" id="paymentBox" style="display:none;margin-top:18px">
-     <h3 id="paymentTitle">💳 Payer Premium — 49,99 €/mois</h3>
+     <h3 id="paymentTitle">Payer Premium — 49,99 €/mois</h3>
      <p style="margin:8px 0 14px">Choisis ton moyen de paiement. <span class="badge b-demo">PRESTATAIRE EN ATTENTE</span> L'accès Premium s'activera automatiquement après confirmation du paiement par le prestataire connecté (PayPal / carte / Revolut). Aucun paiement réel n'est encaissé tant que le prestataire n'est pas branché.</p>
      <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn" onclick="startPayment('PayPal')">🅿️ PayPal</button>
-      <button class="btn" onclick="startPayment('Carte bancaire')">💳 Carte bancaire</button>
-      <button class="btn" onclick="startPayment('Revolut')">🔵 Revolut</button>
+      <button class="btn" onclick="startPayment('PayPal')"><img class="brand-logo logo-paypal" src="logo-paypal.jpg" alt="PayPal"> PayPal</button>
+      <button class="btn" onclick="startPayment('Carte bancaire')"><img class="brand-logo logo-carte" src="logo-carte.jpg" alt="Mastercard et VISA"> Carte bancaire</button>
+      <button class="btn" onclick="startPayment('Revolut')"><img class="brand-logo logo-revolut" src="logo-revolut.jpg" alt="Revolut"> Revolut</button>
      </div>
      <p id="paymentMsg" style="margin-top:14px;color:var(--mut)"></p>
     </div>
@@ -996,7 +1003,7 @@ function choosePlan(plan){
   }
   else showView("register");
 }
-function showPayment(){const b=$("paymentBox");const amt=PLAN_PRICES[wantedPlan]||49.99;const t=$("paymentTitle");if(t)t.textContent="💳 Payer Premium — "+amt.toFixed(2).replace(".",",")+" €/mois";if(b){b.style.display="block";b.scrollIntoView({behavior:"smooth"})}}
+function showPayment(){const b=$("paymentBox");const amt=PLAN_PRICES[wantedPlan]||49.99;const t=$("paymentTitle");if(t)t.textContent="Payer Premium — "+amt.toFixed(2).replace(".",",")+" €/mois";if(b){b.style.display="block";b.scrollIntoView({behavior:"smooth"})}}
 function loadPayments(){try{return JSON.parse(localStorage.getItem("mentora_payments")||"[]")}catch(e){return[]}}
 function startPayment(method){
   const u=currentUser(); if(!u)return showView("login");
