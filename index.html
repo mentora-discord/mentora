@@ -161,7 +161,7 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mut);font-siz
 /* Chat IA style ChatGPT (clair) */
 #panel-chat{color:#0d0d0d}
 .gpt{background:#fff;border:1px solid #e5e5e5;border-radius:24px;overflow:hidden;max-width:860px;margin:0 auto;box-shadow:0 8px 40px rgba(0,0,0,.25)}
-.gpt-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #f0f0f0;position:relative;background:#fff}
+.gpt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #f0f0f0;position:relative;background:#fff}
 .gpt-top .gpt-title{font-weight:700;color:#0d0d0d}
 .gpt-ico{background:#fff;border:1px solid #e5e5e5;color:#0d0d0d;width:42px;height:42px;border-radius:50%;font-size:1.05rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .gpt-ico:hover{background:#f7f7f7}
@@ -411,7 +411,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
      <li>Tout le Gratuit</li>
      <li>Réserve d'utilisation ×10 par rapport au Gratuit, réinitialisation tous les 8 ou 10 jours selon l'utilisation</li>
      <li>Photos, images et sites dans le chat</li>
-     <li>Création de sites et de serveurs Discord débloquée</li>
+     <li>Création de sites débloquée + plan complet de serveur Discord</li>
     </ul>
     <button class="btn btn-primary" onclick="choosePlan('plus')">Choisir Premium 9,99 €</button>
    </div>
@@ -572,9 +572,9 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
      <div class="stat"><span>Demandes à l'IA</span><b id="statRequests">0</b></div>
     </div>
     <div class="card">
-     <h3>🤖 Ton bot MENTORA</h3>
-     <p style="margin:8px 0 16px">Invite le bot sur ton serveur Discord pour commencer. La connexion du serveur au tableau de bord arrive avec le backend <span class="badge b-demo">EN ATTENTE</span>.</p>
-     <a class="btn btn-primary" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" target="_blank" rel="noopener">➕ Inviter le bot sur mon serveur</a>
+     <h3>🤖 Ton IA Mentora Ex</h3>
+     <p style="margin:8px 0 16px">Discute avec Mentora Ex, crée des sites et des images, ou rejoins la communauté Discord. Le compte partagé entre appareils arrive avec le backend <span class="badge b-demo">EN ATTENTE</span>.</p>
+     <a class="btn btn-primary" href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener">💬 Rejoindre le Discord Mentora</a>
     </div>
     <div class="card" style="margin-top:18px">
      <h3>🧩 Fonctionnalités installées</h3>
@@ -743,7 +743,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 <div class="view" id="view-admin">
  <section>
   <h2 style="text-align:left">Panneau administrateur <span class="badge b-demo">DÉMO</span></h2>
-  <p class="sub" style="text-align:left;margin:0 0 24px">👑 <b>Patron :</b> le compte du propriétaire — lui seul voit ce panneau. Les mots de passe sont hachés, personne peut les voir, même le Patron. Bouton reset à la place.</p><div id="adminLocked" class="demo-note" style="display:none">🔒 Seul le Patron voit ce panneau.</div>
+  <p class="sub" style="text-align:left;margin:0 0 24px">👑 <b>Patron :</b> le compte du propriétaire — lui seul voit ce panneau. Les mots de passe sont hachés, personne ne peut les voir, même le Patron. À la place : un bouton de réinitialisation.</p><div id="adminLocked" class="demo-note" style="display:none">🔒 Seul le Patron voit ce panneau.</div>
   <div class="stats" id="adminStats"></div>
   <h3 style="margin:26px 0 12px">💰 ARGENT <span class="badge b-demo">PRESTATAIRE EN ATTENTE</span></h3>
   <div class="stats" id="adminMoney"></div>
@@ -904,7 +904,7 @@ $("formRegister").addEventListener("submit", async e=>{
   e.preventDefault(); showErr("regErr","");
   const pseudo=$("regPseudo").value.trim(), email=$("regEmail").value.trim().toLowerCase();
   const p1=$("regPass").value, p2=$("regPass2").value;
-  if(p1!==p2) return showErr("regErr","Les deux mots de passe ne sont pas pareils.");
+  if(p1!==p2) return showErr("regErr","Les deux mots de passe ne sont pas identiques.");
   const users=loadUsers();
   if(users.some(u=>u.email===email)) return showErr("regErr","Un compte existe déjà avec cet e-mail. Connecte-toi !");
   users.push({pseudo,email,passHash:await sha256(p1),plan:"gratuit",patron:email===PATRON_EMAIL,created:new Date().toISOString(),features:[],requests:[]});
@@ -959,7 +959,7 @@ $("formReset").addEventListener("submit", async e=>{
     return showErr("resetErr","Code incorrect. ("+pendingReset.tries+"/5)");
   }
   if($("resetPass").value!==$("resetPass2").value)
-    return showErr("resetErr","Les deux mots de passe ne sont pas pareils.");
+    return showErr("resetErr","Les deux mots de passe ne sont pas identiques.");
   const users=loadUsers(), u=users.find(x=>x.email===pendingReset.email);
   u.passHash=await sha256($("resetPass").value); saveUsers(users);
   pendingReset=null; $("formReset").style.display="none";
@@ -1665,7 +1665,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
       if(!r.ok)throw new Error(r.status);const j=await r.json();
       const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();if(!t)throw new Error("empty");return t;},
     async()=>{const hist=msgs.slice(-8).map(m=>(m.role==="user"?"Utilisateur: ":"Mentora Ex: ")+m.content).join("\n");
-      const r=await fetchTimeout("https://text.pollinations.ai/"+encodeURIComponent(sys.slice(0,400)+"\n\n"+hist+"\nLIA:"),20000);
+      const r=await fetchTimeout("https://text.pollinations.ai/"+encodeURIComponent(sys.slice(0,400)+"\n\n"+hist+"\nMentora Ex:"),20000);
       if(!r.ok)throw new Error(r.status);const t=(await r.text()).trim();
       if(!t||t.startsWith("{"))throw new Error("empty");return t;},
   ];
