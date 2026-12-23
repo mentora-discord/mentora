@@ -1670,7 +1670,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
   if(c){
     const hist=c.messages.filter(m=>m.text!=="…"&&!/Mentora Ex (écrit|cherche|lit)/.test(m.text));
     let budget=14000;const kept=[];
-    for(let i=hist.length-1;i>=0;i--){const len=String(hist[i].text||"").length;if(kept.length>=12&&budget-len<0)break;budget-=len;kept.unshift(hist[i]);if(kept.length>=40)break;}
+    for(let i=hist.length-1;i>=0;i--){const txt=String(hist[i].text||"").slice(0,4000);if(budget-txt.length<0&&kept.length>=4)break;budget-=txt.length;kept.unshift({who:hist[i].who,text:txt});if(kept.length>=40)break;}
     /* Longues conversations : garder aussi le début (infos importantes) */
     if(hist.length>kept.length+2){const head=hist.slice(0,2).filter(m=>!kept.includes(m));kept.unshift(...head);}
     kept.forEach(m=>msgs.push({role:m.who==="me"?"user":"assistant",content:m.text}));
@@ -1684,10 +1684,10 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
       if(full.length<=12000){
         docContext+="\n\n--- DOCUMENT JOINT : "+d.name+" ---\n"+full+"\n--- FIN DU DOCUMENT ---";
       }else{
-        const chunks=[];for(let i=0;i<full.length&&chunks.length<6;i+=8000)chunks.push(full.slice(i,i+8000));
+        const chunks=[];const step=Math.max(8000,Math.floor(full.length/6));for(let i=0;i<full.length&&chunks.length<6;i+=step)chunks.push(full.slice(i,i+8000));
         try{
           const notes=await Promise.all(chunks.map((ch,i)=>geminiText("Résume fidèlement cette partie "+(i+1)+"/"+chunks.length+" du document « "+d.name+" » en gardant tous les chiffres, noms, dates et informations précises, en lien avec la question : "+text+"\n\n"+ch)));
-          docContext+="\n\n--- DOCUMENT JOINT (long, résumé par morceaux) : "+d.name+" ---\n"+notes.map((n,i)=>"Partie "+(i+1)+" : "+n).join("\n")+"\n--- FIN DU DOCUMENT ---";
+          docContext+="\n\n--- DOCUMENT JOINT (long, résumé par morceaux répartis sur tout le document, "+full.length+" caractères) : "+d.name+" ---\n"+notes.map((n,i)=>"Partie "+(i+1)+" : "+n).join("\n")+"\n--- FIN DU DOCUMENT ---";
         }catch(e){
           docContext+="\n\n--- DOCUMENT JOINT (début) : "+d.name+" ---\n"+full.slice(0,12000)+"\n--- FIN DE L'EXTRAIT ---";
         }
@@ -1703,7 +1703,9 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
   if(photos.length>1){
     try{
       const base=msgs.map(m=>m.role+": "+m.content).join("\n");
-      const notes=await Promise.all(photos.map((ph,i)=>geminiText(base+"\n\nInstruction interne : la photo "+(i+1)+"/"+photos.length+" est jointe à ce message. Analyse UNIQUEMENT cette photo : transcris fidèlement tout texte, exercice, question et consigne visibles, et décris les éléments importants. Ne réponds pas encore à la demande finale.",ph)));
+      const settled=await Promise.allSettled(photos.map((ph,i)=>geminiText(base+"\n\nInstruction interne : la photo "+(i+1)+"/"+photos.length+" est jointe à ce message. Analyse UNIQUEMENT cette photo : transcris fidèlement tout texte, exercice, question et consigne visibles, et décris les éléments importants. Ne réponds pas encore à la demande finale.",ph)));
+      const notes=settled.map((r,i)=>r.status==="fulfilled"?r.value:"[Photo "+(i+1)+" non analysée : service IA indisponible pour cette photo, dis-le à l'utilisateur.]");
+      if(!settled.some(r=>r.status==="fulfilled"))throw new Error("photos-failed");
       const finalPrompt=base+"\n\nAnalyses des "+photos.length+" photos jointes, dans l'ordre :\n"+notes.map((n,i)=>"--- Photo "+(i+1)+" ---\n"+n).join("\n")+"\n\nRéponds maintenant à la demande de l'utilisateur en tenant compte de TOUTES les photos, dans l'ordre. Si c'est un devoir, résous tous les exercices de toutes les photos, dans l'ordre, méthode + résultat, calculs vérifiés.";
       try{return await geminiText(finalPrompt,undefined,"gemini-3-flash-preview",25000);}
       catch(e2){return await geminiText(finalPrompt);}
@@ -1980,7 +1982,7 @@ function toggleWorkPanel(open){const el=$("workPanel");if(el)el.classList.toggle
       _workRestoring=true;
       try{openWorkPanel(pr.title||"Projet Mentora",pr.code,pr.kind||"site",false);}finally{_workRestoring=false;}
     }}}
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=82";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=83";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML="📱 Tu es dans le navigateur de <b>"+app+"</b> : l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">🔗 Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
