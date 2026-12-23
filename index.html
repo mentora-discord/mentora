@@ -564,19 +564,21 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 "use strict";
 const $ = id => document.getElementById(id);
 const PLAN_NAMES = {gratuit:"Gratuit", plus:"Premium 9,99 €", pro:"Premium 29,99 €", unlimited:"Premium 49,99 € ♾️"};
-function isPatron(){const u=currentUser();return !!(u&&u.patron)}
+const PATRON_EMAIL="isaac.201294dz@gmail.com";
+function isPatronUser(u){return !!u&&String(u.email||"").trim().toLowerCase()===PATRON_EMAIL}
+function isPatron(){return isPatronUser(currentUser())}
 const PLAN_DURATIONS={semaine:{label:"1 semaine",ms:7*864e5},mois:{label:"1 mois",ms:30*864e5},an:{label:"1 an",ms:365*864e5},vie:{label:"À vie",ms:null}};
 function planExpired(u){return !!(u&&u.planUntil&&Date.now()>u.planUntil)}
 function effPlan(u){return !u?"gratuit":(planExpired(u)?"gratuit":u.plan)}
-function planLabel(u){if(u&&u.patron)return "👑 Patron";const p=effPlan(u);let t=PLAN_NAMES[p]||"Gratuit";if(u&&p!=="gratuit"){if(u.planDuration==="vie"||!u.planUntil)t+=" · à vie";else t+=" · jusqu'au "+new Date(u.planUntil).toLocaleDateString("fr-FR")}return t}
-function isUnlimited(u){return !!(u&&u.patron)||effPlan(u)==="unlimited"}
+function planLabel(u){if(isPatronUser(u))return "👑 Patron";const p=effPlan(u);let t=PLAN_NAMES[p]||"Gratuit";if(u&&p!=="gratuit"){if(u.planDuration==="vie"||!u.planUntil)t+=" · à vie";else t+=" · jusqu'au "+new Date(u.planUntil).toLocaleDateString("fr-FR")}return t}
+function isUnlimited(u){return isPatronUser(u)||effPlan(u)==="unlimited"}
 let pendingVerify = null;   // {email, code, tries}
 let pendingReset = null;    // {email, code, tries}
 let wantedPlan = null;
 
-function loadUsers(){ try{return JSON.parse(localStorage.getItem("mentora_users_v2")||"[]")}catch(e){return[]} }
-function saveUsers(u){ localStorage.setItem("mentora_users_v2", JSON.stringify(u)) }
-function sessionEmail(){ return localStorage.getItem("mentora_session_v2") }
+function loadUsers(){ try{return JSON.parse(localStorage.getItem("mentora_users_v3")||"[]")}catch(e){return[]} }
+function saveUsers(u){ localStorage.setItem("mentora_users_v3", JSON.stringify(u)) }
+function sessionEmail(){ return localStorage.getItem("mentora_session_v3") }
 function currentUser(){ const e=sessionEmail(); return loadUsers().find(u=>u.email===e)||null }
 async function sha256(txt){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
@@ -634,7 +636,7 @@ function refreshNav(){
   applyLang();
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
-function logout(){ localStorage.removeItem("mentora_session_v2"); refreshNav(); showView("home") }
+function logout(){ localStorage.removeItem("mentora_session_v3"); refreshNav(); showView("home") }
 
 /* ---------- Inscription + vérification ---------- */
 $("formRegister").addEventListener("submit", async e=>{
@@ -644,7 +646,7 @@ $("formRegister").addEventListener("submit", async e=>{
   if(p1!==p2) return showErr("regErr","Les deux mots de passe ne sont pas pareils.");
   const users=loadUsers();
   if(users.some(u=>u.email===email)) return showErr("regErr","Un compte existe déjà avec cet e-mail. Connecte-toi !");
-  users.push({pseudo,email,passHash:await sha256(p1),plan:"gratuit",patron:users.length===0,created:new Date().toISOString(),features:[],requests:[]});
+  users.push({pseudo,email,passHash:await sha256(p1),plan:"gratuit",patron:email===PATRON_EMAIL,created:new Date().toISOString(),features:[],requests:[]});
   saveUsers(users);
   pendingVerify={email,code:newCode(),tries:0};
   $("verifyCodeShow").textContent=pendingVerify.code;
@@ -658,7 +660,7 @@ $("formVerify").addEventListener("submit", e=>{
     if(++pendingVerify.tries>=5){ pendingVerify=null; showView("register"); return; }
     return showErr("verifyErr","Code incorrect, réessaie. ("+pendingVerify.tries+"/5)");
   }
-  localStorage.setItem("mentora_session_v2", pendingVerify.email);
+  localStorage.setItem("mentora_session_v3", pendingVerify.email);
   pendingVerify=null; refreshNav();
   if(wantedPlan==="unlimited"){openPanelById("panel-plan");showPayment();}else if(wantedPlan && wantedPlan!=="gratuit") setPlan(wantedPlan);
   wantedPlan=null;
@@ -672,7 +674,7 @@ $("formLogin").addEventListener("submit", async e=>{
   const u=loadUsers().find(x=>x.email===email);
   if(!u || u.passHash!==await sha256($("logPass").value))
     return showErr("logErr","E-mail ou mot de passe incorrect.");
-  localStorage.setItem("mentora_session_v2", email);
+  localStorage.setItem("mentora_session_v3", email);
   refreshNav(); showView("dashboard");
 });
 
@@ -728,7 +730,7 @@ $("formProfile").addEventListener("submit", e=>{
   const email=$("profEmail").value.trim().toLowerCase();
   if(email!==u.email && users.some(x=>x.email===email)) return alert("Cet e-mail est déjà utilisé.");
   u.pseudo=$("profPseudo").value.trim()||u.pseudo; u.email=email;
-  saveUsers(users); localStorage.setItem("mentora_session_v2",email);
+  saveUsers(users); localStorage.setItem("mentora_session_v3",email);
   refreshNav(); renderDash();
   const ok=$("profOk"); ok.textContent="Profil enregistré ✅"; ok.style.display="block";
 });
