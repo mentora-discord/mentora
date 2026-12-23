@@ -1744,6 +1744,7 @@ $("formChat").addEventListener("submit", e=>{
   const docs=docList.length?docList.slice():null; clearDocs();
   $("chatInput").value=""; addMsg("me",text,uploaded,docs);
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
+  if(!u){mentoraToast("🔒 Ta session a expiré. Reconnecte-toi pour continuer.");showView("login");return}
   const reply=liaReply(text,u);
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
