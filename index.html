@@ -273,6 +273,24 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .work-panel{border-left:1px solid #e5e7eb}
 .usage-bar i{background:linear-gradient(90deg,#2563eb,#7c6cff,#ff5ca8)}
 
+
+/* MENTORA EX IA 49,99 € */
+.ex-hero{background:linear-gradient(135deg,rgba(124,108,255,.28),rgba(0,212,255,.14),rgba(255,92,168,.18));border:1px solid rgba(124,108,255,.55);border-radius:24px;padding:30px;margin-top:22px;box-shadow:0 18px 60px rgba(124,108,255,.25)}
+.ex-hero h3{font-size:1.55rem;margin-bottom:8px}
+.ex-status{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.ex-status .stat{flex:1 1 180px}
+.ex-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:22px 0}
+.ex-mode{cursor:pointer;text-align:left;width:100%}
+.ex-mode.selected{border-color:var(--acc2);box-shadow:0 0 0 2px rgba(0,212,255,.45),0 16px 44px rgba(0,212,255,.18)}
+.ex-mode .ico{font-size:2rem}
+.ex-lock{color:var(--warn);font-weight:800}
+.ex-ok{color:var(--ok);font-weight:800}
+#exModeSelect{width:auto;max-width:150px;padding:8px 10px;border-radius:999px;background:#eef2ff;border:1px solid #dbe4ff;color:#3730a3;font-weight:800;font-size:.8rem}
+@media(max-width:560px){#exModeSelect{max-width:118px;font-size:.72rem;padding:7px 8px}}
+#workFiles{display:none;gap:8px;flex-wrap:wrap;padding:0 16px 10px}
+#workFiles.show{display:flex}
+#workFiles button,#workFiles a{border:1px solid #dbe4ff;background:#eef2ff;color:#1e3a8a;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;text-decoration:none;font-size:.86rem}
+.tx-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -299,6 +317,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  <a href="#offres" onclick="goSection('offres');return false" data-i18n="offers">💎 Offres</a>
  <a href="#" onclick="openDash();toggleDrawer(false);return false" data-i18n="dashboard">📊 Tableau de bord</a>
  <a href="#" onclick="openChat();return false" data-i18n="chat">💬 Mentora Ex</a>
+ <a href="#" onclick="openExPage();return false">🚀 MENTORA EX IA</a>
  <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">👑 Patron</a>
  <h3 data-i18n="account">Compte</h3>
  <div id="drawerAccount"></div>
@@ -388,6 +407,15 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
      <li>Création de projets : sites, bots, scripts, applis</li>
     </ul>
     <button class="btn btn-primary" onclick="choosePlan('unlimited')">Choisir Premium 49,99 €</button>
+   </div>
+  </div>
+  <div class="ex-hero">
+   <span class="tag">🚀 OFFRE EXCLUSIVE</span>
+   <h3>MENTORA EX IA — 49,99 €</h3>
+   <p style="color:var(--mut)">Démonstration premium de <b>14 jours</b> : 3 modes de Mentora pour réaliser des projets complets — <b>Mode ChatGPT</b> (réflexion, contenu, images), <b>Mode Muse</b> (sites complets dans la fenêtre de travail), <b>Mode Claude</b> (jeux Roblox, scripts Lua et fichiers du projet). Activation depuis ton compte, date d'expiration affichée, aucune limite artificielle pendant l'accès EX.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+    <button class="btn btn-primary" onclick="openExPage()">Découvrir MENTORA EX IA</button>
+    <button class="btn" onclick="choosePlan('unlimited')">Choisir Premium 49,99 €</button>
    </div>
   </div>
   <p class="center" style="color:var(--mut);margin-top:18px;font-size:.9rem">💳 Paiements : <span class="badge b-demo">EN ATTENTE</span> — aucun paiement réel n'est demandé sur cette démo. Le changement de formule se fait dans le tableau de bord (démo) ou par l'admin.</p>
@@ -543,6 +571,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
       <span class="gpt-title">MENTORA DÉMO</span><span class="mode-badge" id="modeBadge" title="Mentora choisit seule la meilleure méthode">Mode : Discussion</span>
       <span class="gpt-right">
+<select id="exModeSelect" style="display:none" onchange="setExMode(this.value)" aria-label="Mode MENTORA EX IA">
+<option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · Muse</option><option value="claude">EX · Claude</option>
+</select>
 <button class="gpt-ico" id="workReopen" onclick="toggleWorkPanel(true)" aria-label="Fenêtre de travail" title="Fenêtre de travail" style="display:none">🛠️</button>
 <button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬</button>
       </span>
@@ -570,6 +601,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
      <textarea id="workCode" style="display:none" spellcheck="false" aria-label="Code du projet"></textarea>
     </div>
     <div class="work-error" id="workError"></div>
+    <div id="workFiles"></div>
     <div class="work-actions">
      <button type="button" onclick="testWork()">▶️ Tester</button>
      <button type="button" id="workFixBtn" onclick="fixWorkError()" style="display:none">🔧 Corriger avec Mentora</button>
@@ -587,6 +619,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
      <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Premium</h3><div class="price">9,99 €<small>/mois</small></div><ul><li>Réserve d'utilisation ×10, réinitialisation tous les 8 ou 10 jours selon l'utilisation</li><li>Photos, images, sites</li></ul><button class="btn btn-primary" onclick="setPlan('plus')">Passer à Premium 9,99 € (démo)</button></div>
      <div class="card plan"><h3>Premium</h3><div class="price">29,99 €<small>/mois</small></div><ul><li>Réserve d'utilisation ×40, réinitialisation tous les 8 ou 10 jours selon l'utilisation</li><li>Projets complexes, priorité</li></ul><button class="btn" onclick="setPlan('pro')">Passer à Premium 29,99 € (démo)</button></div>
      <div class="card plan"><span class="tag">♾️ Mentora Ex ILLIMITÉE</span><h3>Premium</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>Mentora Ex illimitée, aucune attente, ne boude jamais</li><li>Répond à tout, mémoire complète</li><li>Crée sites, applis et bots avec code complet</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Premium 49,99 €</button></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+     <h3>🚀 MENTORA EX IA — 49,99 €</h3>
+     <div id="exAccountBox"></div>
+     <h4 style="margin:18px 0 6px">Historique des achats et transactions</h4>
+     <div id="txHistory"></div>
     </div>
     <div class="card" id="paymentBox" style="display:none;margin-top:18px">
      <h3>💳 Payer Premium — 49,99 €/mois</h3>
@@ -616,6 +654,35 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
    </div>
   </div>
  </div>
+</div>
+
+<!-- ============ MENTORA EX IA ============ -->
+<div class="view" id="view-ex">
+ <section>
+  <span class="pill">🚀 Offre exclusive · Démonstration premium 14 jours</span>
+  <h2 style="text-align:left;margin-top:16px">MENTORA EX IA — 49,99 €</h2>
+  <p class="sub" style="text-align:left;margin:0 0 8px;max-width:820px">Une Mentora extrêmement puissante pour réaliser des projets complets. Ce sont trois modes de Mentora, avec sa propre identité : elle ne prétend pas être ChatGPT, Claude ou Muse, ni être connectée à leurs comptes.</p>
+  <div id="exStatusBox"></div>
+  <div class="ex-modes">
+   <button type="button" class="card ex-mode" id="exModeCard-chatgpt" onclick="chooseExMode('chatgpt')">
+    <div class="ico">💬</div><h3>Mode ChatGPT</h3>
+    <p>Réflexion, rédaction, analyse, génération de contenus et de projets. Images créées directement dans la conversation, téléchargeables.</p>
+   </button>
+   <button type="button" class="card ex-mode" id="exModeCard-muse" onclick="chooseExMode('muse')">
+    <div class="ico">🌐</div><h3>Mode Muse</h3>
+    <p>Sites Internet complets dans la fenêtre de travail : code, design, aperçu en direct, test des erreurs, correction, fichiers téléchargeables et étapes d'hébergement.</p>
+   </button>
+   <button type="button" class="card ex-mode" id="exModeCard-claude" onclick="chooseExMode('claude')">
+    <div class="ico">🎮</div><h3>Mode Claude</h3>
+    <p>Jeux Roblox complets : scripts Lua, magasin, monnaie, personnages, systèmes de jeu, fichiers du projet téléchargeables et PDF guide d'installation dans Roblox Studio.</p>
+   </button>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+   <button class="btn btn-primary" id="exAccessBtn" onclick="accessExAi()">Accéder à l'IA</button>
+   <button class="btn" onclick="openPanelById('panel-plan')">Mon compte et mes transactions</button>
+  </div>
+  <div class="demo-note" style="margin-top:24px">ℹ️ Activation enregistrée sur ton compte dans ce navigateur : elle survit à la déconnexion/reconnexion sur le même navigateur. Le backend partagé et les paiements réels restent en attente du prestataire : aucun faux achat n'est créé ici. Pour Roblox, Mentora prépare les fichiers et le guide PDF, puis t'envoie vers Roblox Studio officiel ; l'ouverture directe du projet préparé dans Studio n'est pas possible depuis ce site.</div>
+ </section>
 </div>
 
 <!-- ============ FONCTIONNALITÉS ============ -->
@@ -672,7 +739,13 @@ const PLAN_DURATIONS={semaine:{label:"1 semaine",ms:7*864e5},mois:{label:"1 mois
 function planExpired(u){return !!(u&&u.planUntil&&Date.now()>u.planUntil)}
 function effPlan(u){return !u?"gratuit":(planExpired(u)?"gratuit":u.plan)}
 function planLabel(u){if(isPatronUser(u))return "👑 Patron";const p=effPlan(u);let t=PLAN_NAMES[p]||"Gratuit";if(u&&p!=="gratuit"){if(u.planDuration==="vie"||!u.planUntil)t+=" · à vie";else t+=" · jusqu'au "+new Date(u.planUntil).toLocaleDateString("fr-FR")}return t}
-function isUnlimited(u){return isPatronUser(u)||effPlan(u)==="unlimited"}
+const EX_MODES={chatgpt:{label:"ChatGPT",ico:"💬"},muse:{label:"Muse",ico:"🌐"},claude:{label:"Claude",ico:"🎮"}};
+const EX_DURATION_MS=14*864e5;
+function exActive(u){return !!(u&&u.exExpiresAt&&Date.now()<u.exExpiresAt)}
+function exExpired(u){return !!(u&&u.exExpiresAt&&Date.now()>=u.exExpiresAt)}
+function exEntitled(u){return isPatronUser(u)||effPlan(u)==="unlimited"||!!(u&&u.exGrant)}
+function exModeOf(u){return u&&EX_MODES[u.exMode]?u.exMode:"chatgpt"}
+function isUnlimited(u){return isPatronUser(u)||effPlan(u)==="unlimited"||exActive(u)}
 let pendingVerify = null;   // {email, code, tries}
 let pendingReset = null;    // {email, code, tries}
 let wantedPlan = null;
@@ -723,6 +796,7 @@ function showView(name){
   window.scrollTo({top:0});
   if(name==="admin") renderAdmin();
   if(name==="dashboard") renderDash();
+  if(name==="ex") renderEx();
   syncLiaMode();
 }
 function openDash(){ if(currentUser()) showView("dashboard"); else showView("login") }
@@ -763,6 +837,7 @@ function refreshNav(){
   $("drawerAccount").innerHTML=u
    ? '<button onclick="openPanelById(\'panel-profile\')" data-i18n="profile">👤 Mon profil</button><button onclick="openPanelById(\'panel-plan\')" data-i18n="subscription">💎 Mon abonnement</button><button onclick="logout()" data-i18n="logout">🚪 Se déconnecter</button>'
    : '<button onclick="showView(\'login\');toggleDrawer(false)" data-i18n="login">Se connecter</button><button onclick="showView(\'register\');toggleDrawer(false)" data-i18n="start">Commencer</button>';
+  checkExExpiry(u);syncExModeSelect(u);
   applyLang();
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
@@ -849,6 +924,7 @@ function renderDash(){
     : "Aucune pour le moment. Demande-en une dans le Chat IA !";
   $("profPseudo").value=u.pseudo; $("profEmail").value=u.email;
   $("profMeta").textContent="Compte créé le "+new Date(u.created).toLocaleDateString("fr-FR")+" · Formule : "+(planLabel(u));
+  renderExAccount(u);renderTransactions(u);syncExModeSelect(u);
   ensureChat(u);
 }
 function setPlan(plan){
@@ -956,6 +1032,7 @@ function chargeUsage(cost,u){
   return{ok:true,used:q.used,reserve,pct:usagePct(u,q),resetAt:q.resetAt,delayDays:q.delayDays,reasons:q.reasons};
 }
 function usageCost(text,uploaded,imgReq,docs){
+  if(typeof isRobloxRequest==="function"&&isRobloxRequest(text))return 10;
   const photos=Array.isArray(uploaded)?uploaded.length:0;
   if(imgReq)return imgReq.count===2?9:5;
   if(isDiscordServerRequest(text))return 10;
@@ -971,6 +1048,7 @@ function usageCost(text,uploaded,imgReq,docs){
 function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();const fill=$("usageFill");
   if(!u){el.textContent="";if(fill)fill.style.width="0";return}
   if(isPatron()){el.textContent="👑 Patron · Utilisation : illimitée";if(fill)fill.style.width="0";return}
+  if(exActive(u)&&effPlan(u)!=="unlimited"){el.textContent="🚀 MENTORA EX IA · Utilisation : illimitée · expire le "+fmtResetDate(u.exExpiresAt);if(fill)fill.style.width="0";return}
   if(isUnlimited(u)){el.textContent="♾️ Premium 49,99 € · Utilisation : illimitée";if(fill)fill.style.width="0";return}
   const q=loadUsage(u),pct=usagePct(u,q);
   el.textContent="Utilisation : "+fmtPct(pct)+" · "+usageResetText(q);
@@ -1154,7 +1232,9 @@ function mentoraMode(text,opts){
   return{id:"discussion",label:"Discussion",complex:false};
 }
 function setModeBadge(mode){
-  const el=$("modeBadge");if(el&&mode)el.textContent="Mode : "+mode.label;
+  const el=$("modeBadge");if(!el||!mode)return;
+  const u=currentUser();
+  el.textContent=(exActive(u)?"EX "+EX_MODES[exModeOf(u)].label+" · ":"Mode : ")+mode.label;
 }
 /* Feedback 👍/👎 : les corrections sont retenues et réinjectées dans les prompts */
 function feedbackKey(){return "lia_corrections_"+(sessionEmail()||"guest")}
@@ -1294,7 +1374,7 @@ function aiBrain(text,u){
   const feat=PAID_FEATURES.find(f=>f.keys.some(k=>low.includes(norm(k))));
   const wantsCreate=/(ajoute|cree|mets|installe|fais|veux|besoin)/.test(low);
   if(/(prix|tarif|coute|combien|offre|abonnement)/.test(low)&&!feat)
-    return "Nos formules :\n• Gratuit — 0 € : utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora (petite question ≈1 %, image ≈5 %, projet ≈10 %)\n• Premium — 9,99 €/mois : réserve ×10 + création de projets\n• Premium — 29,99 €/mois : réserve ×40 + projets complexes\n• Premium — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
+    return "Nos formules :\n• Gratuit — 0 € : utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora (petite question ≈1 %, image ≈5 %, projet ≈10 %)\n• Premium — 9,99 €/mois : réserve ×10 + création de projets\n• Premium — 29,99 €/mois : réserve ×40 + projets complexes\n• Premium — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres. Et l'offre exclusive MENTORA EX IA 49,99 € : démonstration premium 14 jours, 3 modes (ChatGPT, Muse, Claude), activation dans le menu ☰ → MENTORA EX IA.";
   if(/(fonctionnalite|fonction|que peux|tu sais faire|capacite)/.test(low)&&!wantsCreate)
     return "Je choisis seule le bon mode : 💬 Discussion, 🧠 Raisonnement, ✍️ Rédaction, 💻 Code, 🌐 Création de site/app, 🖼️ Image, 📄 Document (PDF, texte, CSV, code), 🔎 Recherche Internet avec sources, 🎮 Discord, 📚 Devoir en photo. Liste complète : menu ☰ → Fonctionnalités.";
   return null;
@@ -1368,6 +1448,10 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
   ].join("\n")
     +"\nMode choisi par Mentora : "+(mode?mode.label:kindInfo.kind)+". Applique les règles de ce mode, vérifie ta réponse avant de l'envoyer."
     +(premium?"\nUtilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais.":"")
+    +(exActive(u)?"\nMENTORA EX IA ACTIF — mode choisi : "+EX_MODES[exModeOf(u)].label+". C'est un mode de Mentora, tu n'es pas réellement "+EX_MODES[exModeOf(u)].label+" et tu n'es connectée à aucun compte externe. Aucune limite artificielle : travaille en plusieurs étapes jusqu'au résultat complet, sans abandonner le projet, et modifie les projets existants sans recommencer."
+      +(exModeOf(u)==="chatgpt"?"\nMODE CHATGPT : réflexion approfondie, rédaction, analyse, contenus et projets complets. Pour une image, elle est créée directement dans la conversation et téléchargeable : ne donne ni lien externe ni prompt à copier."
+        :exModeOf(u)==="muse"?"\nMODE MUSE : sites Internet complets. Réponds par une courte phrase, puis UN bloc html autonome complet (design professionnel, responsive, boutons/menus/animations fonctionnels), puis les étapes de test et d'hébergement. Le site s'ouvre dans la fenêtre de travail avec aperçu, code, test d'erreurs et téléchargement."
+        :"\nMODE CLAUDE : jeux Roblox et scripts Lua/Luau. Pour un projet Roblox, structure la réponse en fichiers avec l'arborescence Explorer exacte, scripts complets et fonctionnels, systèmes demandés (magasin, monnaie, personnages, sauvegarde), et les étapes d'installation dans Roblox Studio. Jamais de code tronqué."):"")
     +(editingProject?"\nMODIFICATION DE PROJET : voici le code actuel du projet de l'utilisateur. Applique uniquement la modification demandée, garde tout le reste, et renvoie une courte phrase puis le bloc de code html complet mis à jour.\n--- CODE ACTUEL ---\n"+(loadProject().code||"")+"\n--- FIN DU CODE ---":"")
     +"\nPseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
@@ -1544,12 +1628,14 @@ $("formChat").addEventListener("submit", e=>{
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
   if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450); return; }
-  const imgReq=docs?null:imageRequest(text,uploaded);
+  const exMode=exActive(u)?exModeOf(u):null;
+  const robloxReq=!docs&&exMode==="claude"&&isRobloxRequest(text);
+  const imgReq=docs||robloxReq?null:imageRequest(text,uploaded);
   const discordReq=!docs&&isDiscordServerRequest(text);
-  const mode=mentoraMode(text,{discord:discordReq,image:!!imgReq,docs,photos:uploaded});
+  const mode=robloxReq?{id:"roblox",label:"Roblox",complex:true}:mentoraMode(text,{discord:discordReq,image:!!imgReq,docs,photos:uploaded});
   setModeBadge(mode);
   const kindInfo={kind:mode.id,complex:mode.complex};
-  const creation=(mode.id==="creation"||discordReq||(!docs&&isProjectEdit(text)));
+  const creation=(mode.id==="creation"||discordReq||robloxReq||(!docs&&isProjectEdit(text)));
   if(creation&&!isUnlimited(u)&&effPlan(u)==="gratuit"){
     setTimeout(()=>addMsg("ai","🔒 La création de sites et de serveurs Discord est réservée aux formules Premium dès 9,99 €/mois. Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/4vtkAhASc"),350);
     return;
@@ -1559,6 +1645,13 @@ $("formChat").addEventListener("submit", e=>{
   if(!charge.ok){
     setTimeout(()=>addMsg("ai","⛔ Utilisation à "+fmtPct(charge.pct)+" : cette demande coûte environ "+fmtPct(cost/charge.reserve*100)+" de ta réserve. "+usageResetText(charge)+". Ou passe à Premium pour une réserve plus grande."),350);
     renderLiaCounter(); return;
+  }
+  if(robloxReq){
+    addMsg("ai","🎮 Mentora EX IA prépare ton jeu Roblox…");
+    robloxFlow(text,u).then(t=>replaceLastAi(t))
+      .catch(()=>replaceLastAi("Désolée, la préparation du jeu Roblox a échoué. Réessaie, ou précise le type de jeu."))
+      .finally(()=>renderDashStats(u));
+    return;
   }
   if(discordReq){
     addMsg("ai","Mentora Ex prépare ton serveur Discord…");
@@ -1672,11 +1765,15 @@ function openWorkPanel(title,code,kind,saveVersion){
     }
     saveProject(pr);
   }
-  renderWorkVersions();toggleWorkPanel(true);workTab("preview");setWorkStep(2);
+  renderWorkVersions();renderWorkFiles(code);toggleWorkPanel(true);workTab("preview");setWorkStep(2);
   testWork();
 }
 function workPreviewDoc(code){
   const hook='<script>window.addEventListener("error",function(e){parent.postMessage({mentoraError:(e.message||"Erreur JavaScript")+(e.lineno?" (ligne "+e.lineno+")":"")},"*")});window.addEventListener("unhandledrejection",function(e){parent.postMessage({mentoraError:"Erreur : "+(e.reason&&e.reason.message?e.reason.message:e.reason)},"*")});<\/script>';
+  if(workState.kind==="roblox"){
+    const files=parseRobloxFiles(code);
+    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}a.btn{display:inline-block;background:#e2231a;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;margin:6px 6px 6px 0}li{margin:4px 0}</style></head><body><h2>🎮 Ton projet Roblox est prêt</h2><p><b>Fichiers du projet :</b></p><ul>'+files.map(f=>"<li>"+escapeHtml(f.name)+"</li>").join("")+'</ul><p>Télécharge chaque fichier et le PDF guide avec les boutons sous cette fenêtre, puis suis le guide : il donne l\'arborescence Explorer exacte où placer chaque script.</p><p><a class="btn" target="_blank" href="https://create.roblox.com/">Ouvrir Roblox Studio (officiel)</a></p><p><b>Honnêtement :</b> Mentora a préparé tous les fichiers, mais ce site ne peut pas ouvrir directement le projet préparé dans Roblox Studio. Tu ouvres Studio avec le bouton officiel, puis tu places les scripts comme le guide l\'explique, étape par étape.</p><pre>'+escapeHtml(code)+'</pre></body></html>';
+  }
   if(workState.kind==="discord"){
     return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}a.btn{display:inline-block;background:#5865F2;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;margin:6px 6px 6px 0}</style></head><body><h2>Plan de ton serveur Discord</h2><pre>'+escapeHtml(code)+'</pre><p><a class="btn" target="_blank" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F">1. Connexion Discord officielle</a><a class="btn" target="_blank" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912">2. Inviter MENTORA sur ton serveur</a></p><p><b>Étape restante honnête :</b> Mentora a préparé le plan complet. La création automatique des salons et rôles demande le bot MENTORA connecté à ton serveur + le backend Mentora. Invite MENTORA avec le bouton 2, crée ton serveur vide sur Discord, puis le plan ci-dessus sert à tout construire dans l\'ordre. Aucun serveur n\'a été simulé.</p></body></html>';
   }
@@ -1712,7 +1809,7 @@ function copyWorkCode(){
   else{ta.style.display="";ta.select();document.execCommand("copy");}
 }
 function downloadWorkCode(){
-  const ext=workState.kind==="python"?"py":(workState.kind==="discord"?"txt":(/<html[\s>]/i.test($("workCode").value)?"html":"js"));
+  const ext=workState.kind==="python"?"py":((workState.kind==="discord"||workState.kind==="roblox")?"txt":(/<html[\s>]/i.test($("workCode").value)?"html":"js"));
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([$("workCode").value],{type:"text/plain;charset=utf-8"}));
   a.download="projet-mentora."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
@@ -1744,6 +1841,8 @@ function extractWorkFromReply(t){
   if(hm)return{title:"Site Mentora",code:hm[1].trim(),kind:"site"};
   const jm=String(t).match(/```(?:javascript|js)\s*([\s\S]*?)```/);
   if(jm)return{title:"Code JavaScript",code:jm[1].trim(),kind:"javascript"};
+  const lm=String(t).match(/```(?:lua|luau)\s*([\s\S]*?)```/);
+  if(lm)return{title:"Script Roblox",code:lm[1].trim(),kind:"roblox"};
   const pm=String(t).match(/```python\s*([\s\S]*?)```/);
   if(pm)return{title:"Code Python",code:pm[1].trim(),kind:"python"};
   return null;
@@ -1757,6 +1856,231 @@ async function discordServerFlow(text,u){
   try{plan=await geminiText(prompt,undefined,"gemini-3-flash-preview",45000)}catch(e){plan=await geminiText(prompt)}
   openWorkPanel("Serveur Discord",plan,"discord");
   return "Voici le plan complet de ton serveur Discord dans la fenêtre de travail 🛠️\n\n1. Clique « Connexion Discord officielle » (jamais ton mot de passe dans le chat).\n2. Crée ton serveur vide sur Discord, puis invite MENTORA avec le bouton d'invitation.\n3. Le plan affiche les catégories, salons, rôles et permissions dans l'ordre.\n\nHonnêtement : la création automatique complète demande le bot MENTORA sur ton serveur + le backend. Je ne simule pas un serveur créé. Dis-moi le thème exact (jeux, business, communauté…) et je refais le plan sur mesure.";
+}
+
+/* ---------- MENTORA EX IA 49,99 € : activation 14 jours, 3 modes ---------- */
+let exTimer=null;
+function fmtExRemaining(u){
+  if(!exActive(u))return "—";
+  const ms=u.exExpiresAt-Date.now();
+  const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+  if(d>0)return d+(d===1?" jour":" jours")+" et "+h+" h";
+  if(h>0)return h+" h "+m+" min";
+  return Math.max(1,m)+" min";
+}
+function exStatus(u){
+  if(!u)return{state:"locked",label:"Connecte-toi pour activer MENTORA EX IA."};
+  if(exActive(u))return{state:"active",label:"✅ MENTORA EX IA actif — temps restant : "+fmtExRemaining(u)+" · expiration le "+fmtResetDate(u.exExpiresAt)};
+  if(exExpired(u))return{state:"expired",label:"⌛ MENTORA EX IA expiré le "+fmtResetDate(u.exExpiresAt)+". Tu es revenu à ton abonnement habituel ("+planLabel(u)+")."};
+  if(exEntitled(u))return{state:"ready",label:"🎁 Ton offre MENTORA EX IA 49,99 € est prête à activer : 14 jours de démonstration premium."};
+  return{state:"locked",label:"🔒 MENTORA EX IA — 49,99 €. Pour l'obtenir : formule Premium 49,99 € ou accès donné par le Patron. Paiements réels en attente du prestataire, aucun faux achat."};
+}
+function exActionHtml(u){
+  const st=exStatus(u);
+  if(!u)return '<p style="margin:12px 0">'+escapeHtml(st.label)+'</p><button class="btn btn-primary" onclick="showView(\'login\')">Se connecter</button>';
+  if(st.state==="active")return '<p class="ex-ok" style="margin:12px 0">'+escapeHtml(st.label)+'</p><button class="btn btn-primary" onclick="accessExAi()">Accéder à l\'IA</button>';
+  if(st.state==="ready"||(st.state==="expired"&&exEntitled(u)))
+    return '<p style="margin:12px 0">'+escapeHtml(st.label)+'</p><button class="btn btn-primary" onclick="activateEx()">🎁 Activer mon offre</button>';
+  return '<p class="ex-lock" style="margin:12px 0">'+escapeHtml(st.label)+'</p><button class="btn" onclick="choosePlan(\'unlimited\')">Choisir Premium 49,99 €</button>';
+}
+function openExPage(){toggleDrawer(false);showView("ex")}
+function renderEx(){
+  const u=currentUser(),box=$("exStatusBox");if(!box)return;
+  const st=exStatus(u);
+  box.innerHTML='<div class="ex-status">'
+    +'<div class="stat"><span>Statut de l\'offre</span><b style="font-size:1.15rem">'+(st.state==="active"?"✅ Active":st.state==="ready"?"🎁 Prête à activer":st.state==="expired"?"⌛ Expirée":"🔒 Verrouillée")+'</b></div>'
+    +'<div class="stat"><span>Temps restant</span><b style="font-size:1.15rem">'+fmtExRemaining(u)+'</b></div>'
+    +'<div class="stat"><span>Date d\'expiration</span><b style="font-size:1.15rem">'+(u&&u.exExpiresAt?fmtResetDate(u.exExpiresAt):"—")+'</b></div>'
+    +'<div class="stat"><span>Mode choisi</span><b style="font-size:1.15rem">'+(u?EX_MODES[exModeOf(u)].ico+" "+EX_MODES[exModeOf(u)].label:"—")+'</b></div>'
+    +'</div>'+exActionHtml(u);
+  Object.keys(EX_MODES).forEach(m=>{
+    const card=$("exModeCard-"+m);
+    if(card)card.classList.toggle("selected",!!u&&exModeOf(u)===m);
+  });
+  const btn=$("exAccessBtn");
+  if(btn)btn.textContent=exActive(u)?"Accéder à l'IA — Mode "+EX_MODES[exModeOf(u)].label:"Accéder à l'IA";
+  clearInterval(exTimer);
+  if(exActive(u))exTimer=setInterval(()=>{if($("view-ex").classList.contains("active"))renderEx();else clearInterval(exTimer)},60000);
+}
+function renderExAccount(u){
+  const box=$("exAccountBox");if(!box||!u)return;
+  box.innerHTML=exActionHtml(u)
+    +'<p style="color:var(--mut);font-size:.9rem;margin-top:12px">Démonstration premium de 14 jours, 3 modes : ChatGPT, Muse, Claude. Activation enregistrée sur ton compte dans ce navigateur.</p>'
+    +'<button class="btn" style="margin-top:10px" onclick="openExPage()">Ouvrir la page MENTORA EX IA</button>';
+}
+function renderTransactions(u){
+  const el=$("txHistory");if(!el||!u)return;
+  const rows=[];
+  loadPayments().filter(p=>p.email===u.email).forEach(p=>{
+    rows.push({at:p.at,label:"Premium 49,99 € — "+p.method,status:p.status,amount:p.amount});
+  });
+  if(u.exActivatedAt)rows.push({at:new Date(u.exActivatedAt).toISOString(),label:"MENTORA EX IA — activation 14 jours",status:exActive(u)?"active jusqu'au "+fmtResetDate(u.exExpiresAt):"expirée",amount:49.99});
+  rows.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  el.innerHTML=rows.length?rows.map(r=>'<div class="tx-row"><span>'+new Date(r.at).toLocaleString("fr-FR")+" · "+escapeHtml(r.label)+'</span><b>'+Number(r.amount).toFixed(2).replace(".",",")+" € · "+escapeHtml(r.status)+"</b></div>").join("")
+    :'<p style="color:var(--mut)">Aucun achat enregistré pour le moment.</p>';
+}
+function activateEx(){
+  const users=loadUsers(),u=users.find(x=>x.email===sessionEmail());
+  if(!u)return showView("login");
+  if(exActive(u)){renderEx();return}
+  if(!exEntitled(u)){alert("🔒 MENTORA EX IA est verrouillée : il faut la formule Premium 49,99 € ou un accès donné par le Patron.");return}
+  u.exActivatedAt=Date.now();
+  u.exExpiresAt=u.exActivatedAt+EX_DURATION_MS;
+  u.exExpiredNotified=false;
+  if(u.exGrant)u.exGrant=false; /* le droit donné par le Patron est consommé à l'activation */
+  if(!EX_MODES[u.exMode])u.exMode="chatgpt";
+  saveUsers(users);
+  refreshNav();renderEx();renderDash();
+  alert("🚀 MENTORA EX IA activée pour 14 jours !\nExpiration : "+fmtResetDate(u.exExpiresAt));
+}
+function checkExExpiry(u){
+  if(!u||!exExpired(u)||u.exExpiredNotified)return;
+  const users=loadUsers(),me=users.find(x=>x.email===u.email);
+  if(me){me.exExpiredNotified=true;saveUsers(users);}
+}
+function chooseExMode(mode){
+  const users=loadUsers(),u=users.find(x=>x.email===sessionEmail());
+  if(!u)return showView("login");
+  if(!exActive(u)){alert("🔒 Active d'abord MENTORA EX IA pour choisir un mode.");renderEx();return}
+  u.exMode=mode;saveUsers(users);
+  syncExModeSelect(u);renderEx();setModeBadge({label:"Discussion"});
+}
+function setExMode(mode){chooseExMode(mode)}
+function syncExModeSelect(u){
+  const sel=$("exModeSelect");if(!sel)return;
+  const on=exActive(u);
+  sel.style.display=on?"":"none";
+  if(on)sel.value=exModeOf(u);
+}
+function accessExAi(){
+  const u=currentUser();
+  if(!u)return showView("login");
+  if(!exActive(u)){alert("🔒 MENTORA EX IA n'est pas active sur ton compte. Active ton offre pour y accéder.");renderEx();window.scrollTo({top:0,behavior:"smooth"});return}
+  openChat();syncExModeSelect(u);
+  setModeBadge({label:"Discussion"});
+  const ci=$("chatInput");
+  if(ci){ci.placeholder="MENTORA EX IA · Mode "+EX_MODES[exModeOf(u)].label+" — demande ton projet";ci.focus();}
+}
+function adminGiveEx(i){
+  const users=loadUsers();
+  users[i].exGrant=!users[i].exGrant;
+  saveUsers(users);renderAdmin();
+  alert(users[i].exGrant?("🚀 Accès MENTORA EX IA donné à "+users[i].email+" : il peut activer son offre de 14 jours."):("Accès MENTORA EX IA retiré à "+users[i].email+"."));
+}
+/* Mode Claude : projet Roblox réel, fichiers + PDF guide */
+function isRobloxRequest(text){
+  const low=" "+normFr(text)+" ";
+  if(/roblox|luau|\blua\b|robux/.test(low))return true;
+  return /(jeu|game|magasin|boutique|monnaie|personnage|pnj|obby|simulator|tycoon)/.test(low)&&/(cree|creer|fais|fait|genere|construis|script|systeme|veux|ajoute|modifie|change|mets)/.test(low);
+}
+function parseRobloxFiles(code){
+  const files=[];const re=/=== FICHIER:\s*(.+?)\s*===\n([\s\S]*?)(?=\n=== FICHIER:|$)/g;let m;
+  while((m=re.exec(String(code||""))))files.push({name:m[1].trim(),content:m[2].trim()});
+  if(!files.length&&String(code||"").trim())files.push({name:"ServerScriptService/Main.server.lua",content:String(code).trim()});
+  return files;
+}
+function renderWorkFiles(code){
+  const box=$("workFiles");if(!box)return;
+  box.innerHTML="";box.classList.remove("show");
+  if(workState.kind!=="roblox")return;
+  const files=parseRobloxFiles(code);
+  files.forEach((f,i)=>{
+    const b=document.createElement("button");b.type="button";
+    b.textContent="⬇️ "+f.name.split("/").pop();
+    b.title=f.name;
+    b.onclick=()=>downloadTextFile(f.name.split("/").pop(),f.content);
+    box.appendChild(b);
+  });
+  const pdf=document.createElement("button");pdf.type="button";pdf.textContent="📄 PDF guide du projet";
+  pdf.onclick=downloadRobloxPdf;box.appendChild(pdf);
+  const a=document.createElement("a");a.href="https://create.roblox.com/";a.target="_blank";a.rel="noopener";
+  a.textContent="🎮 Ouvrir Roblox Studio";box.appendChild(a);
+  box.classList.add("show");
+}
+function downloadTextFile(name,text){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function pdfEscape(t){
+  return String(t).replace(/[^\x20-\x7E\xA0-\xFF]/g,c=>({"œ":"oe","Œ":"OE","€":"EUR","—":"-","–":"-","’":"'","‘":"'",'“':'"','”':'"',"…":"...","✅":"[OK]","🎮":"","🚀":"","📄":""}[c]||""))
+    .replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+}
+function makeTextPdf(title,text){
+  const lines=[];
+  String(text).split("\n").forEach(raw=>{
+    let line=raw.replace(/\t/g,"    ");
+    while(line.length>92){let cut=line.lastIndexOf(" ",92);if(cut<40)cut=92;lines.push(line.slice(0,cut));line="  "+line.slice(cut).trimStart();}
+    lines.push(line);
+  });
+  const perPage=46,pages=[];
+  for(let i=0;i<lines.length;i+=perPage)pages.push(lines.slice(i,i+perPage));
+  if(!pages.length)pages.push([""]);
+  const objects=[];const add=o=>{objects.push(o);return objects.length};
+  const fontId=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const pageIds=[];
+  pages.forEach((pageLines,pi)=>{
+    let content="BT /F1 16 Tf 48 800 Td ("+pdfEscape(pi===0?title:title+" (suite)")+") Tj ET\n";
+    content+="BT /F1 10 Tf 48 772 Td 13 TL\n";
+    pageLines.forEach(l=>{content+="("+pdfEscape(l)+") Tj T*\n";});
+    content+="ET";
+    const streamId=add("<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+    pageIds.push(add("<< /Type /Page /Parent PAGES_ID 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 "+fontId+" 0 R >> >> /Contents "+streamId+" 0 R >>"));
+  });
+  const pagesId=add("<< /Type /Pages /Kids ["+pageIds.map(id=>id+" 0 R").join(" ")+"] /Count "+pageIds.length+" >>");
+  const catalogId=add("<< /Type /Catalog /Pages "+pagesId+" 0 R >>");
+  let pdf="%PDF-1.4\n";const offsets=[0];
+  objects.forEach((o,i)=>{
+    offsets.push(pdf.length);
+    pdf+=(i+1)+" 0 obj\n"+String(o).replace(/PAGES_ID/g,String(pagesId))+"\nendobj\n";
+  });
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+  for(let i=1;i<=objects.length;i++)pdf+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(objects.length+1)+" /Root "+catalogId+" 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  const bytes=new Uint8Array(pdf.length);
+  for(let i=0;i<pdf.length;i++)bytes[i]=pdf.charCodeAt(i)&0xff;
+  return new Blob([bytes],{type:"application/pdf"});
+}
+function downloadRobloxPdf(){
+  const code=$("workCode").value;
+  const guide="MENTORA EX IA - Guide du projet Roblox\n\n"
+    +"1. Ouvre Roblox Studio officiel : https://create.roblox.com/\n"
+    +"2. Cree un nouveau lieu (Baseplate) ou ouvre ton jeu.\n"
+    +"3. Dans l'Explorer, cree les dossiers/services indiques par les noms de fichiers ci-dessous, puis place chaque script exactement a l'endroit indique (le chemin avant le nom du fichier).\n"
+    +"4. Colle le contenu de chaque fichier dans le script correspondant (Script, LocalScript ou ModuleScript selon l'extension : .server.lua = Script, .client.lua = LocalScript, .lua = ModuleScript).\n"
+    +"5. Appuie sur Play dans Studio pour tester, corrige ce que la fenetre Output signale, puis publie avec File > Publish to Roblox.\n\n"
+    +"Honnement : Mentora a prepare tous les fichiers, mais ce site ne peut pas ouvrir directement le projet prepare dans Roblox Studio. Le bouton officiel ouvre Studio, ensuite ce guide te fait placer chaque script etape par etape.\n\n"
+    +"===== FICHIERS DU PROJET =====\n\n"+code;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(makeTextPdf("Guide du projet Roblox - MENTORA EX IA",guide));
+  a.download="mentora-projet-roblox-guide.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+async function robloxFlow(text,u){
+  openWorkPanel("Projet Roblox","Mentora comprend ton jeu…","roblox",false);
+  setWorkStep(0);setTimeout(()=>setWorkStep(1),600);
+  const editing=isProjectEdit(text)&&loadProject().kind==="roblox";
+  const prompt="Tu es Mentora EX IA, mode Claude de Mentora (tu n'es pas réellement Claude). Crée un projet Roblox COMPLET et fonctionnel en Luau, sans code tronqué, sans points de suspension.\n"
+    +"Demande de l'utilisateur : "+text+"\n"
+    +(editing?"\nVoici le projet actuel, applique uniquement la modification demandée et renvoie tous les fichiers mis à jour :\n"+loadProject().code+"\n":"")
+    +"\nRéponds UNIQUEMENT avec des fichiers dans ce format exact, rien avant, rien après :\n"
+    +"=== FICHIER: ServerScriptService/Main.server.lua ===\n(code Luau complet)\n"
+    +"=== FICHIER: StarterPlayer/StarterPlayerScripts/Client.client.lua ===\n(code Luau complet)\n"
+    +"=== FICHIER: ReplicatedStorage/Config.lua ===\n(code Luau complet)\n"
+    +"=== FICHIER: README.md ===\n(guide en français : présentation du jeu, arborescence Explorer exacte, où placer chaque script, comment tester avec Play, comment publier)\n"
+    +"Règles : au minimum un script serveur, un script client si l'interface le demande, un module de configuration, et le README. Si la demande parle de magasin, monnaie, personnages/PNJ, sauvegarde ou niveaux, implémente vraiment ces systèmes (leaderstats, DataStore avec pcall, RemoteEvents, interface GUI créée par code). Noms de fichiers = chemin Explorer exact + nom. Extensions : .server.lua pour Script, .client.lua pour LocalScript, .lua pour ModuleScript. Code commenté en français, prêt à coller dans Roblox Studio.";
+  let t;
+  try{t=await geminiText(prompt,undefined,"gemini-3-flash-preview",60000)}catch(e){t=await geminiText(prompt)}
+  const files=parseRobloxFiles(t);
+  if(!files.length||!files.some(f=>/\.lua$/i.test(f.name)))throw new Error("roblox-empty");
+  openWorkPanel("Projet Roblox",t.trim(),"roblox");
+  return "🎮 Ton jeu Roblox est prêt dans la fenêtre de travail !\n\n"
+    +"Fichiers créés :\n"+files.map(f=>"• "+f.name).join("\n")
+    +"\n\n1. Télécharge chaque fichier avec les boutons sous la fenêtre.\n"
+    +"2. Télécharge le 📄 PDF guide du projet.\n"
+    +"3. Ouvre Roblox Studio officiel : https://create.roblox.com/\n"
+    +"4. Place chaque script à l'endroit exact indiqué par son chemin, comme le guide l'explique.\n\n"
+    +"Honnêtement : je prépare tous les fichiers, mais je ne peux pas ouvrir directement le projet dans Roblox Studio depuis ce site. Dis-moi une modification (« ajoute un magasin », « mets des personnages ») et je mets le projet à jour sans recommencer.";
 }
 
 /* ---------- Admin démo ---------- */
@@ -1792,7 +2116,7 @@ function renderAdmin(){
       ["gratuit","plus","pro","unlimited"].map(p=>'<option value="'+p+'"'+(effPlan(u)===p?" selected":"")+">"+PLAN_NAMES[p]+"</option>").join("")+
     '</select> <select id="adminDur'+i+'">'+
       Object.keys(PLAN_DURATIONS).map(d=>'<option value="'+d+'"'+((u.planDuration||"vie")===d?" selected":"")+">"+PLAN_DURATIONS[d].label+"</option>").join("")+
-    '</select> <button class="btn btn-ghost" onclick="adminSetPlan('+i+')">Donner</button></td></tr>').join("")
+    '</select> <button class="btn btn-ghost" onclick="adminSetPlan('+i+')">Donner</button> <button class="btn btn-ghost" onclick="adminGiveEx('+i+')">'+(u.exGrant?"Retirer EX IA":"Donner EX IA")+'</button>'+(exActive(u)?' <span class="badge b-ok">EX actif</span>':"")+'</td></tr>').join("")
     : '<tr><td colspan="6" style="color:var(--mut)">Aucun compte créé sur ce navigateur pour le moment.</td></tr>';
 }
 async function adminResetPass(i){
@@ -1830,7 +2154,7 @@ const FEATURE_ROWS=[
 ["Discussion Mentora Ex",1,1,1,1],["Utilisation 100 %, réinitialisation tous les 8 ou 10 jours",1,0,0,0],["Réserve d'utilisation ×10 / ×40",0,1,1,1],
 ["Photos et devoirs",1,1,1,1],["Images générées dans le chat",1,1,1,1],["Sites affichés dans le chat + code",1,1,1,1],
 ["Documents PDF/texte/CSV/code analysés",1,1,1,1],["Recherche Internet avec sources",1,1,1,1],["Modes automatiques (raisonnement, rédaction, code…)",1,1,1,1],["Mémoire des corrections 👍/👎",1,1,1,1],["Projets complexes en priorité",0,0,1,1],
-["Messages illimités, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création avancée sites/applis/projets",0,0,0,1]
+["MENTORA EX IA 14 jours (modes ChatGPT / Muse / Claude)",0,0,0,1],["Messages illimités, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création avancée sites/applis/projets",0,0,0,1]
 ];
 function renderFeatures(){const el=$("featureRows");if(!el)return;el.innerHTML=FEATURE_ROWS.map(r=>"<tr><td>"+escapeHtml(r[0])+"</td>"+r.slice(1).map(v=>"<td>"+(v?"✅":"❌")+"</td>").join("")+"</tr>").join("")}
 
