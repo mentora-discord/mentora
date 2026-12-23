@@ -71,6 +71,11 @@ h2{font-size:clamp(1.6rem,4vw,2.3rem);text-align:center;margin-bottom:10px}
 label{display:block;font-size:.88rem;font-weight:700;margin:16px 0 6px}
 input,select,textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--txt);font:inherit}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:54px}
+.pass-eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;background:none;border:none;cursor:pointer;font-size:1.15rem;border-radius:10px}
+label.trust{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:600;cursor:pointer;line-height:1.35}
+label.trust input{width:20px;height:20px;flex:0 0 auto;margin:1px 0 0;accent-color:var(--acc)}
 .auth-box .btn{width:100%;margin-top:20px}
 .sep{display:flex;align-items:center;gap:12px;color:var(--mut);margin:20px 0;font-size:.85rem}
 .sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -340,9 +345,10 @@ body.lia-mode .gpt-note{flex:0 0 auto}
    <label for="regEmail">Adresse e-mail</label>
    <input id="regEmail" type="email" required placeholder="toi@exemple.com">
    <label for="regPass">Mot de passe</label>
-   <input id="regPass" type="password" required minlength="6" placeholder="6 caractères minimum">
+   <div class="pass-wrap"><input id="regPass" type="password" required minlength="6" placeholder="6 caractères minimum"><button class="pass-eye" type="button" onclick="togglePass('regPass',this)" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div>
    <label for="regPass2">Confirmer le mot de passe</label>
-   <input id="regPass2" type="password" required placeholder="Encore une fois">
+   <div class="pass-wrap"><input id="regPass2" type="password" required placeholder="Encore une fois"><button class="pass-eye" type="button" onclick="togglePass('regPass2',this)" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div>
+   <label class="trust" for="regTrust"><input id="regTrust" type="checkbox" checked> Faire confiance à cet appareil pendant 30 jours</label>
    <div class="err" id="regErr"></div>
    <button class="btn btn-primary" type="submit">Créer mon compte</button>
   </form>
@@ -376,7 +382,8 @@ body.lia-mode .gpt-note{flex:0 0 auto}
    <label for="logEmail">Adresse e-mail</label>
    <input id="logEmail" type="email" required placeholder="toi@exemple.com">
    <label for="logPass">Mot de passe</label>
-   <input id="logPass" type="password" required placeholder="Ton mot de passe">
+   <div class="pass-wrap"><input id="logPass" type="password" required placeholder="Ton mot de passe"><button class="pass-eye" type="button" onclick="togglePass('logPass',this)" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div>
+   <label class="trust" for="logTrust"><input id="logTrust" type="checkbox" checked> Faire confiance à cet appareil pendant 30 jours</label>
    <div class="err" id="logErr"></div>
    <button class="btn btn-primary" type="submit">Se connecter</button>
   </form>
@@ -404,9 +411,9 @@ body.lia-mode .gpt-note{flex:0 0 auto}
    <label for="resetCode">Code reçu</label>
    <input id="resetCode" inputmode="numeric" maxlength="6" required placeholder="123456">
    <label for="resetPass">Nouveau mot de passe</label>
-   <input id="resetPass" type="password" required minlength="6">
+   <div class="pass-wrap"><input id="resetPass" type="password" required minlength="6"><button class="pass-eye" type="button" onclick="togglePass('resetPass',this)" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div>
    <label for="resetPass2">Confirmer</label>
-   <input id="resetPass2" type="password" required>
+   <div class="pass-wrap"><input id="resetPass2" type="password" required><button class="pass-eye" type="button" onclick="togglePass('resetPass2',this)" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div>
    <div class="err" id="resetErr"></div>
    <button class="btn btn-primary" type="submit">Modifier mon mot de passe</button>
   </form>
@@ -578,7 +585,34 @@ let wantedPlan = null;
 
 function loadUsers(){ try{return JSON.parse(localStorage.getItem("mentora_users_v3")||"[]")}catch(e){return[]} }
 function saveUsers(u){ localStorage.setItem("mentora_users_v3", JSON.stringify(u)) }
-function sessionEmail(){ return localStorage.getItem("mentora_session_v3") }
+const SESSION_KEY="mentora_session_v3",SESSION_MS=30*864e5;
+function writeSession(email,trust){const v=JSON.stringify({email:email,expiresAt:Date.now()+SESSION_MS});if(trust){localStorage.setItem(SESSION_KEY,v);sessionStorage.removeItem(SESSION_KEY)}else{sessionStorage.setItem(SESSION_KEY,v);localStorage.removeItem(SESSION_KEY)}}
+function clearSession(){localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY)}
+function sessionEmail(){
+  for(const store of [localStorage,sessionStorage]){
+    let raw=null;try{raw=store.getItem(SESSION_KEY)}catch(e){}
+    if(!raw)continue;
+    if(raw[0]!=="{"){ // session v51 sans expiration : 30 jours à partir de maintenant, sans déconnecter
+      const email=raw.trim().toLowerCase();
+      if(loadUsers().some(u=>u.email===email)){writeSession(email,store===localStorage);return email}
+      store.removeItem(SESSION_KEY);continue;
+    }
+    let sess=null;try{sess=JSON.parse(raw)}catch(e){}
+    if(sess&&sess.email&&sess.expiresAt&&Date.now()<sess.expiresAt&&loadUsers().some(u=>u.email===sess.email))return sess.email;
+    store.removeItem(SESSION_KEY);
+  }
+  return null;
+}
+function updateSessionEmail(email){
+  for(const store of [localStorage,sessionStorage]){
+    let raw=null;try{raw=store.getItem(SESSION_KEY)}catch(e){}
+    if(!raw)continue;
+    let exp=Date.now()+SESSION_MS;try{const sess=JSON.parse(raw);if(sess&&sess.expiresAt)exp=sess.expiresAt}catch(e){}
+    store.setItem(SESSION_KEY,JSON.stringify({email:email,expiresAt:exp}));return;
+  }
+  writeSession(email,true);
+}
+function togglePass(id,btn){const i=$(id);if(!i)return;const show=i.type==="password";i.type=show?"text":"password";btn.textContent=show?"🙈":"👁️";btn.setAttribute("aria-label",show?"Masquer le mot de passe":"Afficher le mot de passe");btn.setAttribute("aria-pressed",show?"true":"false")}
 function currentUser(){ const e=sessionEmail(); return loadUsers().find(u=>u.email===e)||null }
 async function sha256(txt){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
@@ -636,7 +670,7 @@ function refreshNav(){
   applyLang();
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
-function logout(){ localStorage.removeItem("mentora_session_v3"); refreshNav(); showView("home") }
+function logout(){ clearSession(); refreshNav(); showView("home") }
 
 /* ---------- Inscription + vérification ---------- */
 $("formRegister").addEventListener("submit", async e=>{
@@ -648,7 +682,7 @@ $("formRegister").addEventListener("submit", async e=>{
   if(users.some(u=>u.email===email)) return showErr("regErr","Un compte existe déjà avec cet e-mail. Connecte-toi !");
   users.push({pseudo,email,passHash:await sha256(p1),plan:"gratuit",patron:email===PATRON_EMAIL,created:new Date().toISOString(),features:[],requests:[]});
   saveUsers(users);
-  pendingVerify={email,code:newCode(),tries:0};
+  pendingVerify={email,code:newCode(),tries:0,trust:$("regTrust").checked};
   $("verifyCodeShow").textContent=pendingVerify.code;
   $("verifyInput").value=""; showErr("verifyErr","");
   showView("verify");
@@ -660,7 +694,7 @@ $("formVerify").addEventListener("submit", e=>{
     if(++pendingVerify.tries>=5){ pendingVerify=null; showView("register"); return; }
     return showErr("verifyErr","Code incorrect, réessaie. ("+pendingVerify.tries+"/5)");
   }
-  localStorage.setItem("mentora_session_v3", pendingVerify.email);
+  writeSession(pendingVerify.email,pendingVerify.trust!==false);
   pendingVerify=null; refreshNav();
   if(wantedPlan==="unlimited"){openPanelById("panel-plan");showPayment();}else if(wantedPlan && wantedPlan!=="gratuit") setPlan(wantedPlan);
   wantedPlan=null;
@@ -674,7 +708,7 @@ $("formLogin").addEventListener("submit", async e=>{
   const u=loadUsers().find(x=>x.email===email);
   if(!u || u.passHash!==await sha256($("logPass").value))
     return showErr("logErr","E-mail ou mot de passe incorrect.");
-  localStorage.setItem("mentora_session_v3", email);
+  writeSession(email,$("logTrust").checked);
   refreshNav(); showView("dashboard");
 });
 
@@ -730,7 +764,7 @@ $("formProfile").addEventListener("submit", e=>{
   const email=$("profEmail").value.trim().toLowerCase();
   if(email!==u.email && users.some(x=>x.email===email)) return alert("Cet e-mail est déjà utilisé.");
   u.pseudo=$("profPseudo").value.trim()||u.pseudo; u.email=email;
-  saveUsers(users); localStorage.setItem("mentora_session_v3",email);
+  saveUsers(users); updateSessionEmail(email);
   refreshNav(); renderDash();
   const ok=$("profOk"); ok.textContent="Profil enregistré ✅"; ok.style.display="block";
 });
