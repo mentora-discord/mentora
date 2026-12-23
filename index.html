@@ -481,12 +481,12 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
  <button style="text-align:right;font-size:1.3rem" aria-label="Fermer le menu" onclick="toggleDrawer(false)">✕</button>
  <div id="drawerUser" style="color:var(--mut);padding:8px 12px"></div>
  <h3 data-i18n="navigation">Navigation</h3>
- <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">Fonctionnalités</a>
+ <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">📌 Fonctionnalités</a>
  <a href="https://discord.gg/4vtkAhASc" target="_blank"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord">Discord — 1 semaine gratuite</a>
- <a href="#offres" onclick="showView('offres');toggleDrawer(false);return false" data-i18n="offers">Offres</a>
- <a href="#" onclick="openChat();return false" data-i18n="chat">Mentora Ex</a>
- <a href="#" onclick="openExPage();return false">MENTORA EX IA</a>
- <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">Patron</a>
+ <a href="#offres" onclick="showView('offres');toggleDrawer(false);return false" data-i18n="offers">🎟️ Offres</a>
+ <a href="#" onclick="openChat();return false" data-i18n="chat">💬 Mentora Ex</a>
+ <a href="#" onclick="openExPage();return false">🔥 MENTORA EX IA</a>
+ <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">👑 Patron</a>
  <h3 data-i18n="account">Compte</h3>
  <div id="drawerAccount"></div>
 </aside>
@@ -606,7 +606,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 <div class="view" id="view-login">
  <div class="auth-box">
   <h2>Se connecter</h2>
-  <p class="mut">Content de te revoir  <span class="badge b-demo">DÉMO LOCALE</span></p>
+  <p class="mut">Content de te revoir 👋 <span class="badge b-demo">DÉMO LOCALE</span></p>
   <form id="formLogin">
    <label for="logEmail">Adresse e-mail</label>
    <input id="logEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required placeholder="toi@exemple.com">
@@ -654,9 +654,9 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 <div class="view" id="view-app">
  <div class="dash">
   <aside class="side">
-   <button class="on" data-panel="panel-chat" onclick="showPanel(this)" data-i18n="chat">Mentora Ex</button>
-   <button data-panel="panel-plan" onclick="showPanel(this)" data-i18n="subscription">Mon abonnement</button>
-   <button data-panel="panel-profile" onclick="showPanel(this)" data-i18n="profile">Mon profil</button>
+   <button class="on" data-panel="panel-chat" onclick="showPanel(this)" data-i18n="chat">💬 Mentora Ex</button>
+   <button data-panel="panel-plan" onclick="showPanel(this)" data-i18n="subscription">🎟️ Mon abonnement</button>
+   <button data-panel="panel-profile" onclick="showPanel(this)" data-i18n="profile">👤 Mon profil</button>
   </aside>
   <div>
    <div class="panel on" id="panel-chat">
@@ -664,8 +664,8 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
     <aside class="chat-drawer" id="chatDrawer">
      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
      <h3 data-i18n="history">Historique</h3>
-     <input id="histSearch" class="hist-search" placeholder=" Rechercher une conversation" oninput="renderHistory()" autocomplete="off"><div id="chatHistory"></div>
-     <h3>Owner</h3>
+     <input id="histSearch" class="hist-search" placeholder="🔎 Rechercher une conversation" oninput="renderHistory()" autocomplete="off"><div id="chatHistory"></div>
+     <h3>👑 Owner</h3>
      <div class="owner-card" aria-label="Owner sniko">
       <img src="owner.jpg" alt="Photo de profil de sniko">
       <span>
@@ -787,15 +787,15 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
   <div id="exStatusBox"></div>
   <div class="ex-modes">
    <button type="button" class="card ex-mode" id="exModeCard-chatgpt" onclick="chooseExMode('chatgpt')">
-    <div class="ico"></div><h3>Mode ChatGPT</h3>
+    <div class="ico">💬</div><h3>Mode ChatGPT</h3>
     <p>Réflexion, rédaction, analyse, génération de contenus et de projets. Images créées directement dans la conversation, téléchargeables.</p>
    </button>
    <button type="button" class="card ex-mode" id="exModeCard-muse" onclick="chooseExMode('muse')">
-    <div class="ico"></div><h3>Mode ???</h3>
+    <div class="ico">🛠️</div><h3>Mode ???</h3>
     <p>Sites Internet complets dans la fenêtre de travail : code, design, aperçu en direct, test des erreurs, correction, fichiers téléchargeables et étapes d'hébergement.</p>
    </button>
    <button type="button" class="card ex-mode" id="exModeCard-claude" onclick="chooseExMode('claude')">
-    <div class="ico"></div><h3>Mode Claude</h3>
+    <div class="ico">🎮</div><h3>Mode Claude</h3>
     <p>Jeux Roblox complets : scripts Lua, magasin, monnaie, personnages, systèmes de jeu, fichiers du projet téléchargeables et PDF guide d'installation dans Roblox Studio.</p>
    </button>
   </div>
@@ -860,8 +860,8 @@ function isPatron(){return isPatronUser(currentUser())}
 const PLAN_DURATIONS={semaine:{label:"1 semaine",ms:7*864e5},mois:{label:"1 mois",ms:30*864e5},an:{label:"1 an",ms:365*864e5},vie:{label:"À vie",ms:null}};
 function planExpired(u){return !!(u&&u.planUntil&&Date.now()>u.planUntil)}
 function effPlan(u){return !u?"gratuit":(planExpired(u)?"gratuit":u.plan)}
-function planLabel(u){if(isPatronUser(u))return " Patron";const p=effPlan(u);let t=PLAN_NAMES[p]||"Gratuit";if(u&&p!=="gratuit"){if(u.planDuration==="vie"||!u.planUntil)t+=" · à vie";else t+=" · jusqu'au "+new Date(u.planUntil).toLocaleDateString("fr-FR")}return t}
-const EX_MODES={chatgpt:{label:"ChatGPT",ico:""},muse:{label:"Muse",ico:""},claude:{label:"Claude",ico:""}};
+function planLabel(u){if(isPatronUser(u))return "👑 Patron";const p=effPlan(u);let t=PLAN_NAMES[p]||"Gratuit";if(u&&p!=="gratuit"){if(u.planDuration==="vie"||!u.planUntil)t+=" · à vie";else t+=" · jusqu'au "+new Date(u.planUntil).toLocaleDateString("fr-FR")}return t}
+const EX_MODES={chatgpt:{label:"ChatGPT",ico:"💬"},muse:{label:"???",ico:"🛠️"},claude:{label:"Claude",ico:"🎮"}};
 const EX_DURATION_MS=14*864e5;
 function exActive(u){return !!(u&&u.exExpiresAt&&Date.now()<u.exExpiresAt&&(u.exSource!=="plan"||effPlan(u)==="unlimited"||isPatronUser(u)))}
 function exExpired(u){return !!(u&&u.exExpiresAt&&Date.now()>=u.exExpiresAt)}
@@ -965,7 +965,7 @@ function refreshNav(){
   $("adminLink").style.display=isPatron()?"":"none";
   $("drawerUser").textContent=u?(" "+u.pseudo+" · "+(planLabel(u))):"";
   $("drawerAccount").innerHTML=u
-   ? '<button onclick="openPanelById(\'panel-profile\')" data-i18n="profile">Mon profil</button><button onclick="openPanelById(\'panel-plan\')" data-i18n="subscription">Mon abonnement</button><button onclick="logout()" data-i18n="logout">Se déconnecter</button>'
+   ? '<button onclick="openPanelById(\'panel-profile\')" data-i18n="profile">👤 Mon profil</button><button onclick="openPanelById(\'panel-plan\')" data-i18n="subscription">🎟️ Mon abonnement</button><button onclick="logout()" data-i18n="logout">Se déconnecter</button>'
    : '<button onclick="showView(\'login\');toggleDrawer(false)" data-i18n="login">Se connecter</button><button onclick="showView(\'register\');toggleDrawer(false)" data-i18n="start">Commencer</button>';
   checkExExpiry(u);syncExModeSelect(u);
   applyLang();
@@ -1183,7 +1183,7 @@ function usageCost(text,uploaded,imgReq,docs,u){
 }
 function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();const fill=$("usageFill");const bar=fill?fill.parentElement:null;if(bar)bar.style.display=(!u||isPatron()||isUnlimited(u))?"none":"";
   if(!u){el.textContent="";if(fill)fill.style.width="0";return}
-  if(isPatron()){el.textContent=" Patron · Utilisation : illimitée";if(fill)fill.style.width="0";return}
+  if(isPatron()){el.textContent="👑 Patron · Utilisation : illimitée";if(fill)fill.style.width="0";return}
   if(exActive(u)&&effPlan(u)!=="unlimited"){el.textContent=" MENTORA EX IA · Utilisation : illimitée · expire le "+fmtResetDate(u.exExpiresAt);if(fill)fill.style.width="0";return}
   if(isUnlimited(u)){el.textContent=" Premium 49,99 € · Utilisation : illimitée";if(fill)fill.style.width="0";return}
   const q=loadUsage(u),pct=usagePct(u,q);
@@ -1209,7 +1209,7 @@ function loadChats(){try{const c=JSON.parse(localStorage.getItem(chatsKey())||"[
 function saveChats(c){try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e){let kept=false;for(let i=c.length-1;i>=0;i--)for(let j=c[i].messages.length-1;j>=0;j--){if(c[i].messages[j].images||c[i].messages[j].image){if(kept){delete c[i].messages[j].images;delete c[i].messages[j].image}else kept=true}}try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e2){c.forEach(x=>x.messages.forEach(m=>{delete m.images;delete m.image}));try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e3){}}}}
 function ensureChat(u){
   let chats=loadChats();
-  if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+"  Moi c'est Mentora Ex. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
+  if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" 👋 Moi c'est Mentora Ex. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
   if(!currentChatId||!chats.some(c=>c.id===currentChatId))currentChatId=chats[0].id;
   renderHistory();renderChatLog();
 }
@@ -1352,7 +1352,7 @@ function deleteConversation(id){
   if(pendingDeleteId!==id){pendingDeleteId=id;mentoraToast(" Clique encore sur  pour supprimer cette conversation.");clearTimeout(pendingDeleteTimer);pendingDeleteTimer=setTimeout(()=>pendingDeleteId=null,4000);return}
   pendingDeleteId=null;clearTimeout(pendingDeleteTimer);
   let chats=loadChats().filter(c=>c.id!==id);
-  if(!chats.length)chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ  On parle de quoi ?"}]}];
+  if(!chats.length)chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 🙂 On parle de quoi ?"}]}];
   saveChats(chats);
   if(currentChatId===id)currentChatId=chats[0].id;
   renderHistory();renderChatLog();mentoraToast(" Conversation supprimée.");
@@ -1377,7 +1377,7 @@ function exportChat(){
 function openConversation(id){currentChatId=id;renderHistory();renderChatLog();toggleHistory(false)}
 function newChat(){
   let chats=loadChats();
-  const c={id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ  On parle de quoi ?"}]};
+  const c={id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 🙂 On parle de quoi ?"}]};
   chats.unshift(c);saveChats(chats);currentChatId=c.id;setModeBadge({label:"Discussion"});renderHistory();renderChatLog();toggleHistory(false);
 }
 function addMsg(who,text,images,docs){
@@ -1669,6 +1669,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
     "6. Si l'utilisateur se trompe, corrige-le gentiment avec la preuve ou le calcul, sans le rabaisser.",
     "SELON LE TYPE DE DEMANDE :",
     "- Discussion : naturelle, vivante, tu rebondis, tu poses des questions, tu retiens ce qu'on t'apprend.",
+    "- Emojis : comme une vraie personne, rarement et naturellement. Zéro ou un emoji dans une réponse normale, deux maximum si le ton s'y prête vraiment. Jamais un emoji par phrase, jamais en décoration de liste ou de titre, et évite les emojis style IA/corporate répétés. Un petit 🙂, 😅, 👀 ou 🔥 au bon moment vaut mieux qu'une rangée d'emojis.",
     "- Maths / logique : méthode étape par étape, calculs vérifiés, résultat final en gras à la fin. Attention aux pièges (pourcentages successifs, tous/certains).",
     "- Devoir / photo de devoir : lis TOUTES les questions visibles, réponds dans l'ordre, numérote comme l'énoncé, vocabulaire du niveau de l'élève, méthode + résultat pour chaque exercice. Si une partie est illisible, dis laquelle au lieu d'inventer.",
     "- Code : code complet et fonctionnel, jamais de points de suspension à la place du code demandé. Vérifie en silence les erreurs courantes (variables, parenthèses, cas limites : tableau vide, zéro, texte vide). Explique brièvement comment lancer et tester.",
@@ -3072,7 +3073,7 @@ function adminSetPlan(i){
 
 /* ---------- Langues ---------- */
 const I18N={
-fr:{navigation:"Navigation",features:" Fonctionnalités",offers:" Offres",chat:" Mentora Ex",account:"Compte",profile:" Mon profil",subscription:" Mon abonnement",logout:" Se déconnecter",login:"Se connecter",start:"Commencer",startNow:" Commencer maintenant",seeOffers:"Découvrir les offres",capabilities:"Ce que l'IA peut faire pour toi",plansTitle:"Quatre formules",how:"Comment ça marche ?",newChat:"＋ Nouvelle conversation",history:"Historique",send:"Envoyer",featuresTitle:" Toutes les fonctionnalités MENTORA",featuresSub:"Ce que Mentora Ex sait faire, selon ta formule.",feature:"Fonctionnalité",demoNote:"Mentora Ex est branchée à Gemini. Paiements réels en attente du prestataire.",heroTitle:'Discute avec <span class="grad">Mentora Ex</span>, ton IA personnelle'},
+fr:{navigation:"Navigation",features:"📌 Fonctionnalités",offers:"🎟️ Offres",chat:"💬 Mentora Ex",account:"Compte",profile:"👤 Mon profil",subscription:"🎟️ Mon abonnement",logout:"👋 Se déconnecter",login:"Se connecter",start:"Commencer",startNow:"Commencer maintenant",seeOffers:"Découvrir les offres",capabilities:"Ce que l'IA peut faire pour toi",plansTitle:"Quatre formules",how:"Comment ça marche ?",newChat:"＋ Nouvelle conversation",history:"Historique",send:"Envoyer",featuresTitle:"📌 Toutes les fonctionnalités MENTORA",featuresSub:"Ce que Mentora Ex sait faire, selon ta formule.",feature:"Fonctionnalité",demoNote:"Mentora Ex est branchée à Gemini. Paiements réels en attente du prestataire.",heroTitle:'Discute avec <span class="grad">Mentora Ex</span>, ton IA personnelle'},
 en:{navigation:"Navigation",features:" Features",offers:" Plans",chat:" Mentora Ex",account:"Account",profile:" My profile",subscription:" My subscription",logout:" Log out",login:"Log in",start:"Get started",startNow:" Start now",seeOffers:"See the plans",capabilities:"What the AI can do for you",plansTitle:"Four plans",how:"How does it work?",newChat:"＋ New chat",history:"History",send:"Send",featuresTitle:" All MENTORA features",featuresSub:"What Mentora Ex can do, depending on your plan.",feature:"Feature",demoNote:"Mentora Ex is connected to Gemini. Real payments are waiting for the payment provider.",heroTitle:'Chat with <span class="grad">Mentora Ex</span>, your personal AI'},
 es:{navigation:"Navegación",features:" Funciones",offers:" Planes",chat:" Mentora Ex",account:"Cuenta",profile:" Mi perfil",subscription:" Mi suscripción",logout:" Cerrar sesión",login:"Iniciar sesión",start:"Empezar",startNow:" Empezar ahora",seeOffers:"Ver los planes",capabilities:"Lo que la IA puede hacer por ti",plansTitle:"Cuatro planes",how:"¿Cómo funciona?",newChat:"＋ Nueva conversación",history:"Historial",send:"Enviar",featuresTitle:" Todas las funciones de MENTORA",featuresSub:"Lo que Mentora Ex puede hacer según tu plan.",feature:"Función",demoNote:"Mentora Ex está conectada a Gemini. Los pagos reales esperan al proveedor de pago.",heroTitle:'Habla con <span class="grad">Mentora Ex</span>, tu IA personal'},
 ar:{navigation:"التنقل",features:" الميزات",offers:" الخطط",chat:" Mentora Ex",account:"الحساب",profile:" ملفي",subscription:" اشتراكي",logout:" تسجيل الخروج",login:"تسجيل الدخول",start:"ابدأ",startNow:" ابدأ الآن",seeOffers:"اكتشف الخطط",capabilities:"ما يمكن للذكاء الاصطناعي فعله لك",plansTitle:"أربع خطط",how:"كيف يعمل؟",newChat:"＋ محادثة جديدة",history:"السجل",send:"إرسال",featuresTitle:" كل ميزات MENTORA",featuresSub:"ما يمكن لـ Mentora Ex فعله حسب خطتك.",feature:"الميزة",demoNote:"Mentora Ex متصلة بـ Gemini. المدفوعات الحقيقية بانتظار مزوّد الدفع.",heroTitle:'تحدث مع <span class="grad">Mentora Ex</span>، ذكاؤك الاصطناعي الشخصي'}
