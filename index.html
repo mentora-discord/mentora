@@ -527,9 +527,24 @@ img,iframe,video{max-width:100%}
 
 @media(max-width:430px){.mode-badge{display:none!important}.gpt-title{max-width:86px;overflow:hidden;text-overflow:ellipsis}.lang-select{width:72px}.logo{font-size:.88rem}.gpt-form{gap:2px}.gpt-plus{padding:2px}.doc-chip{max-width:100%}.doc-chip span{min-width:0}.work-actions{grid-template-columns:repeat(2,minmax(0,1fr));max-height:34dvh;overflow-y:auto}}
 @media(max-width:360px){.gpt-title{display:none}.lang-select{width:64px}.logo-badge{width:30px;height:30px}}
+/* Vague 3 v99 audit final */
+.drawer,.chat-drawer{visibility:hidden;transition:transform .25s,visibility 0s .25s}
+.drawer.open,.chat-drawer.open{visibility:visible;transition:transform .25s}
+.ex-mode.locked{opacity:.85;filter:none}
+.gpt-actions button{color:#6b7280;min-width:36px;min-height:36px}
+.gpt-note,.gpt-form input::placeholder,.gpt-form textarea::placeholder{color:#6b7280}
+.hist-del{min-width:44px;font-size:1rem}
+.msg td,.msg th{white-space:normal}
+#profMemory{overflow-wrap:anywhere}
+@media(max-width:560px){.gpt-title{display:none}}
+@media(min-width:1024px){.chat-log>*{max-width:none;margin-left:0;margin-right:0}body.lia-mode .gpt .chat-log{padding-inline:max(90px,calc((100% - 760px)/2))}}
+@media(min-width:641px) and (max-width:820px){.plans,.ex-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(pointer:coarse){.gpt-actions button,.code-copy,.suggest-row button{min-height:44px;min-width:44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
-<body>
+<body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
 <header>
  <div class="wrap nav">
@@ -942,6 +957,7 @@ function exModeLimit(u){if(!u)return 0;if(isPatronUser(u)||exActive(u))return 3;
 function exAccess(u){return exModeLimit(u)>0}
 function exSelectedModes(u){
   const limit=exModeLimit(u);if(!limit)return[];
+  if(limit>=3)return Object.keys(EX_MODES);
   const selected=Array.isArray(u.exModes)?u.exModes.filter((m,i,a)=>EX_MODES[m]&&a.indexOf(m)===i):[];
   return selected.slice(0,limit);
 }
@@ -975,6 +991,8 @@ function creationKind(text){
     ||/(s1te|site web|page web|boutique en ligne|vendre .* en ligne)/.test(low);
   if(!ask&&!nominal)return null;
   if(explainOnly&&!deliverable)return null;
+  if(/(image|photo|dessin|illustration|logo|affiche|miniature)/.test(low)&&!/(site complet|code|html|script|lua)/.test(low))return null;
+  if(/(jeu|game)/.test(low)&&/(html|javascript|navigateur|web)/.test(low))return "site";
   if(/(roblox|luau|\blua\b|robux|obby|tycoon|simulator|leaderstats|datastore)/.test(low))return "roblox";
   if((/discord/.test(low)&&/(serveur|server|bot|salons?|roles?|tickets?|communaute)/.test(low))||/(serveur gaming|bot tickets|salons et roles|categories, salons, roles)/.test(low))return "discord";
   if(/(site|s1te|website|page web|landing|portfolio|vitrine|boutique en ligne|e[- ]?commerce|application web|app web|page de vente|page d'accueil|site internet|web app|html complet|css complet|javascript du panier|vendre .* en ligne|page complete)/.test(low))return "site";
@@ -984,7 +1002,7 @@ function creationKind(text){
   if(/(script complet|script python|bot complet|code complet|programme|automatisation complete|python complet)/.test(low))return "code";
   try{
     const pr=loadProject();
-    if(pr.code&&isProjectEdit(text))return pr.kind==="roblox"?"roblox":"site";
+    if(pr.code&&isProjectEdit(text))return pr.kind==="roblox"?"roblox":pr.kind==="discord"?"discord":pr.kind==="code"?"code":"site";
   }catch(e){}
   return null;
 }
@@ -1106,7 +1124,7 @@ function refreshNav(){
   applyLang();
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
-function logout(){ try{activeSendToken++;chatBusy=false;workState.gen++;workState.fixGen++;workState.testId++;if(siteRun){siteRun.cancelled=true;siteRun.ctrl.abort()}}catch(e){} clearSession(); try{clearPhoto();clearDocs();toggleDrawer(false);toggleHistory(false);toggleWorkPanel(false)}catch(e){} const ci=$("chatInput"); if(ci)ci.value=""; const wc=$("workCode"); if(wc)wc.value=""; const wf=$("workFrame"); if(wf)wf.srcdoc=""; const cl=$("chatLog"); if(cl)cl.innerHTML=""; currentChatId=null; try{lastSiteRequest=null}catch(e){} refreshNav(); showView("login") }
+function logout(){ try{if(voiceRec){voiceRec.onresult=null;voiceRec.stop();voiceRec=null}if(window.speechSynthesis)speechSynthesis.cancel();wantedPlan=null;const wf2=$("workFiles");if(wf2){wf2.innerHTML="";wf2.classList.remove("show")}const hs=$("histSearch");if(hs)hs.value=""}catch(e){} try{activeSendToken++;chatBusy=false;workState.gen++;workState.fixGen++;workState.testId++;if(siteRun){siteRun.cancelled=true;siteRun.ctrl.abort()}}catch(e){} clearSession(); try{clearPhoto();clearDocs();toggleDrawer(false);toggleHistory(false);toggleWorkPanel(false)}catch(e){} const ci=$("chatInput"); if(ci)ci.value=""; const wc=$("workCode"); if(wc)wc.value=""; const wf=$("workFrame"); if(wf)wf.srcdoc=""; const cl=$("chatLog"); if(cl)cl.innerHTML=""; currentChatId=null; try{lastSiteRequest=null}catch(e){} refreshNav(); showView("login") }
 
 /* ---------- Inscription + vérification ---------- */
 $("formRegister").addEventListener("submit", async e=>{
@@ -1202,8 +1220,8 @@ $("formProfile").addEventListener("submit", e=>{
   const email=$("profEmail").value.trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mentoraToast(" Entre une adresse e-mail valide.");
   if(email!==u.email && users.some(x=>x.email===email)) return mentoraToast("Cet e-mail est déjà utilisé.");
-  if(email!==u.email){const old=u.email;["mentora_usage_v1_","mentora_chats_","mentora_project_v1_","lia_memoire_","lia_corrections_","lia_bouderie_"].forEach(k=>{try{const v=localStorage.getItem(k+old);if(v!=null&&localStorage.getItem(k+email)==null)localStorage.setItem(k+email,v)}catch(e){}})}
   if(email===PATRON_EMAIL && !isPatronUser(u)) return mentoraToast(" Cet e-mail est réservé au Patron.");
+  if(email!==u.email){const old=u.email;["mentora_usage_v1_","mentora_chats_","mentora_project_v1_","lia_memoire_","lia_corrections_","lia_bouderie_","mentora_last_pdf_"].forEach(k=>{try{const v=localStorage.getItem(k+old);if(v!=null&&localStorage.getItem(k+email)==null)localStorage.setItem(k+email,v);localStorage.removeItem(k+old)}catch(e){}})}
   u.pseudo=$("profPseudo").value.trim()||u.pseudo; u.email=email;
   saveUsers(users); updateSessionEmail(email);
   refreshNav(); renderApp();
@@ -1226,7 +1244,7 @@ function updateUsageDelay(q,u,now){
   const reserve=usageReserve(u);
   let intensiveBonus=0;
   if(isFinite(reserve)&&reserve>0){
-    const recent=(q.events||[]).filter(e=>e&&e.at>now-USAGE_DAY).reduce((s,e)=>s+(Number(e.cost)||0),0);
+    const recent=(q.events||[]).filter(e=>e&&e.at>now-USAGE_DAY&&!e.refunded).reduce((s,e)=>s+(Number(e.cost)||0),0);
     const recentPct=recent/reserve*100;
     intensiveBonus=recentPct>=30?USAGE_MAX_DAYS-USAGE_BASE_DAYS:0;
   }
@@ -1374,7 +1392,7 @@ function renderHistory(){
   const el=$("chatHistory");if(!el)return;
   const q=($("histSearch")?$("histSearch").value:"").trim().toLowerCase();
   const chats=loadChats().filter(c=>!q||c.title.toLowerCase().includes(q)||c.messages.some(m=>(m.text||"").toLowerCase().includes(q)));
-  el.innerHTML=chats.map(c=>'<div class="hist-row"><button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="openConversation('+c.id+')">'+escapeHtml(c.title)+'</button><button class="hist-del" aria-label="Supprimer cette conversation" title="Supprimer" onclick="deleteConversation('+c.id+')"></button></div>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
+  el.innerHTML=chats.map(c=>'<div class="hist-row"><button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="openConversation('+c.id+')">'+escapeHtml(c.title)+'</button><button class="hist-del" aria-label="Supprimer cette conversation" title="Supprimer" onclick="deleteConversation('+c.id+')">🗑️</button></div>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
 }
 function toggleHistory(open){
   $("chatDrawer").classList.toggle("open",open);
@@ -1388,7 +1406,7 @@ function mentoraFmt(t){
   const inline=x=>{const imgs=[];let y=escapeHtml(x).replace(/!\[[^\]]*\]\((https:[^)\s]+)\)/g,(m,u)=>{imgs.push(u);return "\u0002"+(imgs.length-1)+"\u0002"});
     const codes=[];y=y.replace(/`([^`]+)`/g,(m,c)=>{codes.push(c);return "\u0003"+(codes.length-1)+"\u0003"});y=y.replace(/\*\*\*([^*]+)\*\*\*/g,"<b><i>$1</i></b>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
       .replace(/(https:\/\/[^\s<]+)/g,(m)=>{let trail="";while(/[.,;:!?)]$/.test(m)){trail=m.slice(-1)+trail;m=m.slice(0,-1)}return '<a href="'+m+'" target="_blank" rel="noopener">'+m+"</a>"+trail});
-    y=y.replace(/\u0003(\d+)\u0003/g,(m,i)=>codes[+i]!=null?'<code>'+codes[+i]+'</code>':'');return y.replace(/\u0002(\d+)\u0002/g,(m,i)=>imgs[+i]?'<img class="gen-img" loading="lazy" alt="Image générée par Mentora Ex" src="'+imgs[+i]+'">':'')};
+    y=y.replace(/\u0003(\d+)\u0003/g,(m,i)=>codes[+i]!=null?'<code>'+codes[+i]+'</code>':'');return y.replace(/\u0002(\d+)\u0002/g,(m,i)=>imgs[+i]?'<img class="gen-img" loading="lazy" referrerpolicy="no-referrer" alt="Image générée par Mentora Ex" src="'+imgs[+i]+'">':'')};
   const lines=s.split("\n");let out="",list=null,table=[];
   const flushList=()=>{if(list){out+="</"+list+">";list=null}};
   const flushTable=()=>{if(table.length>1){const rows=table.filter(r=>!/^\|[\s:|-]+\|$/.test(r.trim()));out+="<table>"+rows.map((r,i)=>"<tr>"+r.trim().replace(/^\||\|$/g,"").split("|").map(c=>"<"+(i?"td":"th")+">"+inline(c.trim())+"</"+(i?"td":"th")+">").join("")+"</tr>").join("")+"</table>"}else if(table.length)out+=inline(table[0])+"<br>";table=[]};
@@ -1416,18 +1434,18 @@ function startVoice(){
   if(voiceRec){try{voiceRec.stop()}catch(e){}voiceRec=null;mentoraToast(" Dictée arrêtée.");return}
   const rec=new SR();voiceRec=rec;rec.lang="fr-FR";rec.interimResults=false;
   mentoraToast(" Je t'écoute… parle maintenant. Retouche  pour arrêter.");
-  rec.onresult=e=>{const txt=e.results[0][0].transcript;const ci=$("chatInput");if(ci){ci.value=(ci.value.trim()?ci.value.trim()+" ":"")+txt;autoGrowChat();ci.focus()}};
+  const recEmail=sessionEmail();rec.onresult=e=>{if(sessionEmail()!==recEmail)return;const txt=e.results[0][0].transcript;const ci=$("chatInput");if(ci){ci.value=(ci.value.trim()?ci.value.trim()+" ":"")+txt;autoGrowChat();ci.focus()}};
   rec.onerror=()=>{voiceRec=null;mentoraToast(" Je n'ai pas entendu. Réessaie près du micro.")};
   rec.onend=()=>{if(voiceRec===rec)voiceRec=null};
   try{rec.start()}catch(e){voiceRec=null}
 }
 function speakMsg(text,btn){
   if(!window.speechSynthesis){mentoraToast(" La lecture vocale n'est pas disponible dans ce navigateur.");return}
-  if(speechSynthesis.speaking){speechSynthesis.cancel();if(btn)btn.textContent="";return}
+  if(speechSynthesis.speaking){speechSynthesis.cancel();document.querySelectorAll(".gpt-actions button").forEach(b=>{if(b.textContent==="⏹")b.textContent="🔊"});return}
   const clean=String(text||"").replace(/```[\s\S]*?```/g," code ").replace(/https?:\/\/\S+/g," lien ").replace(/[*#>`|]/g," ").replace(/\s+/g," ").trim();
   const parts=clean.match(/[^.!?]{1,220}[.!?]?/g)||[clean];
   if(btn)btn.textContent="⏹";
-  parts.forEach((part,i)=>{const u=new SpeechSynthesisUtterance(part.trim());u.lang="fr-FR";if(i===parts.length-1)u.onend=()=>{if(btn)btn.textContent=""};speechSynthesis.speak(u)});
+  parts.forEach((part,i)=>{const u=new SpeechSynthesisUtterance(part.trim());u.lang="fr-FR";if(i===parts.length-1)u.onend=()=>{if(btn)btn.textContent="🔊"};u.onerror=()=>{if(btn)btn.textContent="🔊"};speechSynthesis.speak(u)});
 }
 function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
   const sr=$("suggestRow");if(sr){const cc=loadChats().find(x=>x.id===currentChatId);const last=cc&&cc.messages[cc.messages.length-1];sr.style.display=(cc&&cc.messages.length>1&&last&&last.who==="ai"&&!/Mentora (Ex )?(écrit|cherche|lit|réfléchit|crée|modifie|prépare)/.test(last.text))?"":"none"}
@@ -1450,6 +1468,8 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
         steps.innerHTML="<b>Mettre ton site en ligne :</b><ol><li>Copie le code ci-dessus dans un fichier nommé <b>index.html</b>.</li><li>Crée un dépôt sur GitHub, envoie le fichier, puis Paramètres → Pages → branche main : ton site est en ligne.</li><li>Ou dépose le fichier sur Vercel (Add New → Project) pour obtenir ton lien.</li></ol>";
         d.appendChild(steps);
         if(after){const p=document.createElement("div");p.innerHTML=fmt(after);d.appendChild(p)}
+      }else if(/```\s*(lua|luau)/i.test(m.text)&&!creationAllowed(currentUser(),"roblox")){
+        d.innerHTML=fmt("🔒 Code Roblox/Lua verrouillé : la création Roblox demande une formule Premium avec le Mode Claude. Choisis ce mode dans ☰ → MENTORA EX IA pour rouvrir ce projet.");
       }else if(m.text.includes("```html")){
         d.textContent="Création de ton site…";
       }else{
@@ -1476,11 +1496,11 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
     log.appendChild(d);
     if(m.who==="ai"){
       const a=document.createElement("div");a.className="gpt-actions";
-      const cp=document.createElement("button");cp.textContent="⧉";cp.title="Copier";
-      cp.onclick=()=>{const locked=(/```\s*html|<!DOCTYPE html|<html[\s>]/i.test(m.text)&&!creationAllowed(currentUser(),"site"))||(/```\s*(lua|luau)/i.test(m.text)&&!creationAllowed(currentUser(),"roblox"));if(navigator.clipboard)navigator.clipboard.writeText(locked?"🔒 Contenu verrouillé : choisis le bon mode dans MENTORA EX IA.":m.text);cp.textContent="";setTimeout(()=>cp.textContent="⧉",1200)};
-      const lk=document.createElement("button");lk.textContent="👍";lk.title="Bonne réponse";
-      lk.onclick=()=>{saveFeedback("good",m.text,"");lk.textContent="👍";};
-      const dl=document.createElement("button");dl.textContent="👎";dl.title="Réponse à corriger";
+      const cp=document.createElement("button");cp.textContent="⧉";cp.title="Copier";cp.setAttribute("aria-label","Copier la réponse");
+      cp.onclick=()=>{const locked=(/```\s*html|<!DOCTYPE html|<html[\s>]/i.test(m.text)&&!creationAllowed(currentUser(),"site"))||(/```\s*(lua|luau)/i.test(m.text)&&!creationAllowed(currentUser(),"roblox"));if(navigator.clipboard)navigator.clipboard.writeText(locked?"🔒 Contenu verrouillé : choisis le bon mode dans MENTORA EX IA.":m.text);cp.textContent="✓";setTimeout(()=>cp.textContent="⧉",1200)};
+      const lk=document.createElement("button");lk.textContent="👍";lk.title="Bonne réponse";lk.setAttribute("aria-label","Bonne réponse");lk.setAttribute("aria-pressed","false");
+      lk.onclick=()=>{saveFeedback("good",m.text,"");lk.textContent="👍";lk.setAttribute("aria-pressed","true")};
+      const dl=document.createElement("button");dl.textContent="👎";dl.title="Réponse à corriger";dl.setAttribute("aria-label","Réponse à corriger");
       dl.onclick=()=>{
         if(a.nextElementSibling&&a.nextElementSibling.className==="feedback-form")return;
         const form=document.createElement("div");form.className="feedback-form";
@@ -1497,7 +1517,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
         inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();submit()}});
         form.append(inp,send);a.after(form);inp.focus();
       };
-      const sp=document.createElement("button");sp.textContent="🔊";sp.title="Écouter la réponse";sp.onclick=()=>speakMsg(m.text,sp);
+      const sp=document.createElement("button");sp.textContent="🔊";sp.title="Écouter la réponse";sp.setAttribute("aria-label","Écouter la réponse");sp.onclick=()=>speakMsg(m.text,sp);
       a.append(cp,sp,lk,dl);
       if(mi===c.messages.length-1&&c.messages.some(x=>x.who==="me")){const rg=document.createElement("button");rg.textContent="↻";rg.title="Régénérer la réponse";rg.onclick=()=>{const lastMe=[...c.messages].reverse().find(x=>x.who==="me");if(lastMe&&lastMe.text)quickAsk(lastMe.text)};a.appendChild(rg)}
       log.appendChild(a);
@@ -1505,7 +1525,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
   });
   log.scrollTop=log.scrollHeight;
 }
-function eraseMemory(){try{localStorage.removeItem("lia_memoire_"+(sessionEmail()||"guest"))}catch(e){}renderApp();mentoraToast(" Mémoire Mentora effacée.")}
+let _eraseArm=0;function eraseMemory(){if(Date.now()-_eraseArm>5000){_eraseArm=Date.now();mentoraToast(" Clique encore sur Effacer ma mémoire pour confirmer.");return}_eraseArm=0;try{localStorage.removeItem("lia_memoire_"+(sessionEmail()||"guest"));localStorage.removeItem("lia_corrections_"+(sessionEmail()||"guest"))}catch(e){}renderApp();mentoraToast(" Mémoire Mentora effacée.")}
 let pendingDeleteId=null,pendingDeleteTimer=null;
 function deleteConversation(id){
   if(pendingDeleteId!==id){pendingDeleteId=id;mentoraToast(" Clique encore sur 🗑️ pour supprimer cette conversation.");clearTimeout(pendingDeleteTimer);pendingDeleteTimer=setTimeout(()=>pendingDeleteId=null,4000);return}
@@ -1577,6 +1597,7 @@ function compressPhoto(file){
 let attachBusy=0;
 async function photoChoisie(inp){attachBusy++;try{return await photoChoisieInner(inp)}finally{attachBusy--}}
 async function photoChoisieInner(inp){
+  const startEmail=sessionEmail();
   const files=Array.from(inp.files||[]);inp.value="";
   if(!files.length)return;
   const room=PHOTO_MAX-photoList.length;
@@ -1585,7 +1606,7 @@ async function photoChoisieInner(inp){
   for(const f of files.slice(0,room)){
     if(f.size>12*1024*1024){mentoraToast("« "+f.name+" » est trop grosse (12 Mo maximum).");continue}
     const data=await Promise.race([compressPhoto(f),new Promise(r=>setTimeout(()=>r(null),20000))]);
-    if(data&&data.length<3000000){photoList.push(data);renderPhotoPreview()}
+    if(sessionEmail()!==startEmail)return;if(data&&data.length<3000000&&photoList.length<PHOTO_MAX){photoList.push(data);renderPhotoPreview()}
     else mentoraToast("Je n'ai pas réussi à lire « "+f.name+" ». Essaie une capture d'écran ou une photo JPG/PNG.");
   }
   $("chatInput").focus();
@@ -1689,6 +1710,7 @@ async function extractPdfText(file){
 }
 async function docChoisie(inp){attachBusy++;try{return await docChoisieInner(inp)}finally{attachBusy--}}
 async function docChoisieInner(inp){
+  const startEmail=sessionEmail();
   const files=Array.from(inp.files||[]);inp.value="";
   if(!files.length)return;
   for(const f of files){
@@ -1703,7 +1725,7 @@ async function docChoisieInner(inp){
         text=await f.text();
       }
       if(!text.trim()){mentoraToast("Je n'ai trouvé aucun texte lisible dans « "+f.name+" ».");continue}
-      docList.push({name:f.name,size:f.size,text:text.slice(0,120000),pages});
+      if(sessionEmail()!==startEmail)return;docList.push({name:f.name,size:f.size,text:text.slice(0,120000),pages});
       renderDocPreview();
     }catch(e){
       mentoraToast("Je n'ai pas réussi à lire « "+f.name+" ». Si c'est un PDF scanné en image, envoie-le plutôt en photo avec le bouton ＋.");
@@ -2308,7 +2330,7 @@ function workHook(testId){
 function sanitizePreviewHtml(code){
   /* Scripts et styles externes : cause classique du « Script error » générique et des aperçus cassés */
   return String(code||"")
-    .replace(/<script\b[^>]*\bsrc\s*=\s*["'][^"']*["'][^>]*>\s*<\/script>/gi,"")
+    .replace(/<script\b[^>]*\bsrc\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)[^>]*>\s*<\/script>/gi,"")
     .replace(/<link\b[^>]*rel\s*=\s*["']stylesheet["'][^>]*>/gi,"");
 }
 function injectWorkHook(html,testId){
@@ -2376,7 +2398,8 @@ function standaloneSiteDoc(code,title,forTest){
   }
   const csp=forTest?'<meta http-equiv="Content-Security-Policy" content="default-src \'none\';script-src \'unsafe-inline\';style-src \'unsafe-inline\';img-src data: blob:;font-src data:;connect-src \'none\';frame-src \'none\';form-action \'none\';base-uri \'none\'">':"";
   const guard=forTest?"<script>(function(){var stub={getItem:function(){return null},setItem:function(){},removeItem:function(){},clear:function(){},key:function(){return null},length:0};try{Object.defineProperty(window,'localStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'sessionStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'indexedDB',{value:undefined,configurable:false})}catch(e){}try{Object.defineProperty(document,'cookie',{get:function(){return ''},set:function(){},configurable:false})}catch(e){}window.fetch=function(){return Promise.reject(new Error('reseau bloque dans le site teste'))};window.XMLHttpRequest=undefined;window.WebSocket=undefined;if(navigator&&navigator.sendBeacon)navigator.sendBeacon=function(){return false};})();<\/script>":"";
-  if(/<head[^>]*>/i.test(h))h=h.replace(/<head[^>]*>/i,function(m){return m+csp+guard});
+  if(forTest){h=h.replace(/^[\s\S]*?(?=<!DOCTYPE|<html[\s>])/i,"");h="<!DOCTYPE html><html><head>"+csp+guard+"</head>"+h.replace(/^<!DOCTYPE[^>]*>/i,"").replace(/^<html[^>]*>/i,"")+"</html>";}
+  else if(/<head[^>]*>/i.test(h))h=h.replace(/<head[^>]*>/i,function(m){return m+csp+guard});
   else if(/<html[^>]*>/i.test(h))h=h.replace(/<html[^>]*>/i,function(m){return m+"<head>"+csp+guard+"</head>"});
   else h="<!DOCTYPE html><html><head>"+csp+guard+"</head><body>"+h+"</body></html>";
   const nav=siteNavScript();
@@ -3131,11 +3154,13 @@ function confirmExModeChoice(mode,remaining,limit,replaced){
       +'<div class="ex-confirm-actions"><button type="button" class="btn" id="exConfirmCancel">Annuler</button>'
       +'<button type="button" class="btn btn-primary" id="exConfirmOk">Oui, je choisis</button></div></div>';
     document.body.appendChild(overlay);
-    const done=value=>{overlay.remove();resolve(value)};
+    let doneFlag=false;const done=value=>{if(doneFlag)return;doneFlag=true;document.removeEventListener("keydown",onKey,true);overlay.remove();resolve(value)};
+    const onKey=event=>{if(event.key==="Escape"){event.preventDefault();done(false)}if(event.key==="Tab"){const btns=[overlay.querySelector("#exConfirmCancel"),overlay.querySelector("#exConfirmOk")];const i=btns.indexOf(document.activeElement);event.preventDefault();btns[(i+(event.shiftKey?-1:1)+2)%2].focus()}};
+    document.addEventListener("keydown",onKey,true);
     overlay.querySelector("#exConfirmCancel").addEventListener("click",()=>done(false));
     overlay.querySelector("#exConfirmOk").addEventListener("click",()=>done(true));
     overlay.addEventListener("click",event=>{if(event.target===overlay)done(false)});
-    overlay.querySelector("#exConfirmOk").focus();
+    overlay.querySelector("#exConfirmCancel").focus();
   });
 }
 async function chooseExMode(mode){
@@ -3151,7 +3176,11 @@ async function chooseExMode(mode){
     const remaining=Math.max(0,limit-selected.length);
     const replaced=remaining?null:exModeOf(u);
     const confirmed=await confirmExModeChoice(mode,remaining,limit,replaced);
-    if(!confirmed){renderEx();return}
+    if(!confirmed){renderEx();syncExModeSelect(currentUser());return}
+    const freshUsers=loadUsers(),fresh=freshUsers.find(x=>x.email===sessionEmail());
+    if(!fresh||exModeLimit(fresh)!==limit){mentoraToast(" Ta formule a changé pendant la confirmation. Choisis à nouveau ton mode.");renderEx();syncExModeSelect(currentUser());return}
+    users.splice(0,users.length,...freshUsers);Object.assign(u,fresh);selected=exSelectedModes(u);
+    if(selected.includes(mode)){u.exMode=mode;u.exModes=selected;saveUsers(users);syncExModeSelect(u);renderEx();return}
     if(remaining){
       selected.push(mode);u.exMode=mode;
       mentoraToast(" Mode "+EX_MODES[mode].label+" ajouté. Choix restants : "+(remaining-1)+"/"+limit+".");
@@ -3218,7 +3247,7 @@ function renderWorkFiles(code){
     const b=document.createElement("button");b.type="button";
     b.textContent="⬇️ "+f.name.split("/").pop();
     b.title=f.name;
-    b.onclick=()=>downloadTextFile(f.name.split("/").pop(),f.content);
+    b.onclick=()=>{const g=creationGate(currentUser(),"roblox");if(g)return mentoraToast("🔒 "+g);downloadTextFile(f.name.split("/").pop(),f.content)};
     box.appendChild(b);
   });
   const pdf=document.createElement("button");pdf.type="button";pdf.textContent=" PDF guide du projet";
@@ -3273,6 +3302,7 @@ function makeTextPdf(title,text){
   return new Blob([bytes],{type:"application/pdf"});
 }
 function downloadRobloxPdf(){
+  const g=creationGate(currentUser(),"roblox");if(g)return mentoraToast("🔒 "+g);
   const code=$("workCode").value;
   const guide="MENTORA EX IA - Guide du projet Roblox\n\n"
     +"1. Ouvre Roblox Studio officiel : https://create.roblox.com/\n"
