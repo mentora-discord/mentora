@@ -365,6 +365,12 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 .work-actions{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 @media(max-width:820px){.work-body iframe{min-height:0}.work-status{max-height:18dvh;overflow:auto}.gpt-plus,.gpt-actions button{min-width:44px;min-height:44px}}
 @media(max-width:360px){.logo{font-size:1rem}.lang-select{max-width:92px}}
+/* v85 aperçu plus grand + plein écran fenêtre de travail */
+.work-tabs #workFullBtn{flex:0 0 auto;background:#fff;color:#1d2a6b}
+.work-panel.work-full .work-steps,.work-panel.work-full .work-progress,.work-panel.work-full .work-inapp,.work-panel.work-full .work-status,.work-panel.work-full .work-error,.work-panel.work-full #workFiles,.work-panel.work-full .work-actions{display:none!important}
+.work-panel.work-full .work-body{flex:1;min-height:0;padding:0 8px 8px}
+.work-panel.work-full .work-body iframe,.work-panel.work-full .work-body textarea{height:100%;min-height:0}
+@media(max-width:820px){.work-body{flex:none;height:54dvh;min-height:54dvh}.work-body iframe,.work-body textarea{height:100%;min-height:0}.work-panel.work-full .work-body{flex:1;height:auto;min-height:0}.work-steps span{font-size:.66rem;letter-spacing:-.02em}.work-status{max-height:14dvh}.work-tabs button{padding:11px 6px;font-size:.92rem}}
 </style>
 </head>
 <body>
@@ -676,7 +682,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
     <div class="work-head"><b id="workTitle">🛠️ Fenêtre de travail</b><button type="button" onclick="toggleWorkPanel(false)" aria-label="Fermer la fenêtre de travail">✕ Fermer</button></div>
     <div class="work-steps" id="workSteps"><span data-step="0">1 Comprendre</span><span data-step="1">2 Coder</span><span data-step="2">3 Tester</span><span data-step="3">4 Terminé</span></div>
     <div class="work-progress" aria-hidden="true"><i id="workProgressFill"></i></div><div class="work-inapp" id="workInApp"></div><div class="work-status" id="workStatus" aria-live="polite"></div>
-    <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">👀 Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button></div>
+    <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">👀 Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button><button type="button" id="workFullBtn" onclick="toggleWorkFullscreen()" aria-label="Aperçu en plein écran">⛶ Plein écran</button></div>
     <div class="work-body">
      <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe>
      <textarea id="workCode" style="display:none" spellcheck="false" aria-label="Code du projet"></textarea>
@@ -1978,14 +1984,15 @@ function isDiscordServerRequest(text){
   return /discord/.test(low)&&/(serveur|server)/.test(low)&&/(cree|creer|fais|fait|genere|monte|construis|veux)/.test(low);
 }
 let _workRestoring=false;
-function toggleWorkPanel(open){const el=$("workPanel");if(el)el.classList.toggle("open",!!open);
+function toggleWorkPanel(open){const el=$("workPanel");if(el){el.classList.toggle("open",!!open);if(!open){el.classList.remove("work-full");const fb=$("workFullBtn");if(fb)fb.textContent="⛶ Plein écran";}}
   const rb=$("workReopen");if(rb&&loadProject().code)rb.style.display="";
   if(open&&!_workRestoring){const pr=loadProject();
     if(pr.code&&!isWorkPlaceholder(pr.code)&&$("workCode").value!==pr.code){
       _workRestoring=true;
       try{openWorkPanel(pr.title||"Projet Mentora",pr.code,pr.kind||"site",false);}finally{_workRestoring=false;}
     }}}
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=84";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function toggleWorkFullscreen(){const el=$("workPanel");if(!el)return;const on=el.classList.toggle("work-full");const b=$("workFullBtn");if(b)b.textContent=on?"⛶ Réduire":"⛶ Plein écran";if(on)workTab("preview");}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=85";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML="📱 Tu es dans le navigateur de <b>"+app+"</b> : l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">🔗 Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
