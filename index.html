@@ -1239,8 +1239,8 @@ function usageCost(text,uploaded,imgReq,docs,u){
   const k=mentoraKind(text,photos>0);
   if(typeof isProjectEdit==="function"&&isProjectEdit(text))return 5;
   if(k.kind==="site"||(typeof isSiteRequest==="function"&&isSiteRequest(text,currentUser())))return 10;
-  if(typeof isPdfRequest==="function"&&isPdfRequest(text))return 3;
   if(photos>0)return 3+2*(photos-1);
+  if(typeof isPdfRequest==="function"&&isPdfRequest(text))return 3;
   if(k.complex)return 3;
   return 1;
 }
@@ -2076,7 +2076,7 @@ function toggleWorkPanel(open){const el=$("workPanel");if(el){el.classList.toggl
       try{openWorkPanel(pr.title||"Projet Mentora",pr.code,pr.kind||"site",false);}finally{_workRestoring=false;}
     }}}
 function toggleWorkFullscreen(){const el=$("workPanel");if(!el)return;const on=el.classList.toggle("work-full");const b=$("workFullBtn");if(b){b.textContent=on?"⛶ Réduire":"⛶ Plein écran";b.setAttribute("aria-pressed",on?"true":"false");}}
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=87";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=88";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML="📱 Tu es dans le navigateur de <b>"+app+"</b> : l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">🔗 Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
@@ -2230,7 +2230,8 @@ function standaloneSiteDoc(code,title,forTest){
   const csp=forTest?'<meta http-equiv="Content-Security-Policy" content="default-src \'none\';script-src \'unsafe-inline\';style-src \'unsafe-inline\';img-src data: blob:;font-src data:;connect-src \'none\';frame-src \'none\';form-action \'none\';base-uri \'none\'">':"";
   const guard=forTest?"<script>(function(){var stub={getItem:function(){return null},setItem:function(){},removeItem:function(){},clear:function(){},key:function(){return null},length:0};try{Object.defineProperty(window,'localStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'sessionStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'indexedDB',{value:undefined,configurable:false})}catch(e){}try{Object.defineProperty(document,'cookie',{get:function(){return ''},set:function(){},configurable:false})}catch(e){}window.fetch=function(){return Promise.reject(new Error('reseau bloque dans le site teste'))};window.XMLHttpRequest=undefined;window.WebSocket=undefined;if(navigator&&navigator.sendBeacon)navigator.sendBeacon=function(){return false};})();<\/script>":"";
   if(/<head[^>]*>/i.test(h))h=h.replace(/<head[^>]*>/i,function(m){return m+csp+guard});
-  else h=csp+guard+h;
+  else if(/<html[^>]*>/i.test(h))h=h.replace(/<html[^>]*>/i,function(m){return m+"<head>"+csp+guard+"</head>"});
+  else h="<!DOCTYPE html><html><head>"+csp+guard+"</head><body>"+h+"</body></html>";
   const nav=siteNavScript();
   if(/<\/body>/i.test(h))h=h.replace(/<\/body>/i,nav+'</body>');
   else h+=nav;
@@ -2655,7 +2656,7 @@ function cancelSiteCreation(){
   setWorkStatus("✋ Création annulée. Rien n'est bloqué : appuie sur « Réessayer en mode rapide » ou écris une nouvelle demande.");
 }
 function retrySiteCreation(){
-  if(!lastSiteRequest||siteFlowRunning)return;
+  if(!lastSiteRequest||siteFlowRunning||workState.fixing)return;
   const{text,u}=lastSiteRequest;
   if(!u||sessionEmail()!==u.email){mentoraToast("🔒 Reconnecte-toi avec le même compte pour réessayer.");return}
   if(!isUnlimited(u)&&effPlan(u)==="gratuit"){mentoraToast("🔒 La création de sites est réservée aux formules Premium dès 9,99 €/mois.");return}
@@ -2826,9 +2827,14 @@ async function siteFlowOnce(text,u){
     return intro+"\n\n```html\n"+html+"\n```\n\nPour le mettre en ligne : télécharge le fichier avec le bouton ⬇️, nomme-le index.html, puis dépose-le sur GitHub Pages ou Vercel. Dis-moi ce que tu veux changer (couleurs, sections, prix, textes), je modifie ce site sans tout recommencer.";
   })();
   try{
-    return await Promise.race([work,new Promise((_,rej)=>setTimeout(()=>{run.cancelled=true;try{run.ctrl.abort()}catch(e){}rej(new Error("deadline"))},deadlineMs))]);
+    return await Promise.race([work,new Promise((_,rej)=>setTimeout(()=>{run.timedOut=true;run.cancelled=true;try{run.ctrl.abort()}catch(e){}rej(new Error("deadline"))},deadlineMs))]);
   }catch(e){
     clearInterval(run.timer);
+    if(run.timedOut||String(e&&e.message)==="deadline"){
+      showWorkRunButtons(false,true);setWorkStep(2,"err");
+      setWorkStatus("⏰ La création a dépassé "+Math.round(deadlineMs/1000)+" secondes, je l'ai arrêtée pour ne pas te laisser bloqué. Appuie sur « Réessayer en mode rapide » : ça repart immédiatement.");
+      return "⏰ Ça prenait trop longtemps, je l'ai arrêté au lieu de te laisser attendre. Appuie sur « Réessayer en mode rapide » dans la fenêtre de travail 🛠️, ou reformule ta demande plus simplement.";
+    }
     if(run.cancelled||String(e&&e.message)==="cancelled"){
       showWorkRunButtons(false,true);
       return "✋ Création annulée, rien n'est bloqué. Appuie sur « Réessayer en mode rapide » dans la fenêtre de travail, ou écris une nouvelle demande.";
