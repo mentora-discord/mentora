@@ -445,6 +445,8 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
  .work-panel.work-full .work-tabs{padding-top:calc(6px + env(safe-area-inset-top))}
  .work-panel.work-full .work-body{padding:0}
  .work-panel.work-full .work-body iframe,.work-panel.work-full .work-body textarea{border:0;border-radius:0}
+ #workFiles{max-height:12dvh;overflow-y:auto;flex:0 1 auto}
+ .work-inapp{max-height:14dvh;overflow-y:auto}
 }
 @media(max-height:520px) and (max-width:900px){
  .work-steps,.work-inapp,.work-status,.suggest-row,.gpt-note{display:none!important}
@@ -1233,11 +1235,11 @@ function usageCost(text,uploaded,imgReq,docs,u){
   if(imgReq)return imgReq.count===2?9:5;
   if(isDiscordServerRequest(text))return 10;
   if(Array.isArray(docs)&&docs.length)return 3+2*(docs.length-1)+(docs.some(d=>(d.text||"").length>12000)?2:0);
-  if(typeof isPdfRequest==="function"&&isPdfRequest(text))return 3;
-  if(needsSearch(text))return 3;
+  if(needsSearch(text)&&!(typeof isSiteRequest==="function"&&isSiteRequest(text,currentUser())))return 3;
   const k=mentoraKind(text,photos>0);
   if(typeof isProjectEdit==="function"&&isProjectEdit(text))return 5;
   if(k.kind==="site"||(typeof isSiteRequest==="function"&&isSiteRequest(text,currentUser())))return 10;
+  if(typeof isPdfRequest==="function"&&isPdfRequest(text))return 3;
   if(photos>0)return 3+2*(photos-1);
   if(k.complex)return 3;
   return 1;
@@ -2074,7 +2076,7 @@ function toggleWorkPanel(open){const el=$("workPanel");if(el){el.classList.toggl
       try{openWorkPanel(pr.title||"Projet Mentora",pr.code,pr.kind||"site",false);}finally{_workRestoring=false;}
     }}}
 function toggleWorkFullscreen(){const el=$("workPanel");if(!el)return;const on=el.classList.toggle("work-full");const b=$("workFullBtn");if(b){b.textContent=on?"⛶ Réduire":"⛶ Plein écran";b.setAttribute("aria-pressed",on?"true":"false");}}
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=86";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=87";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML="📱 Tu es dans le navigateur de <b>"+app+"</b> : l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">🔗 Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
@@ -2218,16 +2220,17 @@ function siteNavScript(){
   +'if(/^https?:/i.test(href)){a.target="_blank";a.rel="noopener"}},true);'
   +'})();<\/script>';
 }
-function standaloneSiteDoc(code,title){
+function standaloneSiteDoc(code,title,forTest){
   let h=normalizeSiteNavigation(String(code||""));
   const t=String(title||"").trim();
   if(t&&!/<title>[^<]+<\/title>/i.test(h)){
     const safe=t.replace(/[<>&"]/g,"");
     if(/<\/head>/i.test(h))h=h.replace(/<\/head>/i,'<title>'+safe+'</title></head>');
   }
-  const guard="<script>(function(){var stub={getItem:function(){return null},setItem:function(){},removeItem:function(){},clear:function(){},key:function(){return null},length:0};try{Object.defineProperty(window,'localStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'sessionStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'indexedDB',{value:undefined,configurable:false})}catch(e){}try{Object.defineProperty(document,'cookie',{get:function(){return ''},set:function(){},configurable:false})}catch(e){}window.fetch=function(){return Promise.reject(new Error('reseau bloque dans le site teste'))};window.XMLHttpRequest=undefined;window.WebSocket=undefined;if(navigator&&navigator.sendBeacon)navigator.sendBeacon=function(){return false};})();<\/script>";
-  if(/<head[^>]*>/i.test(h))h=h.replace(/<head[^>]*>/i,function(m){return m+guard});
-  else h=guard+h;
+  const csp=forTest?'<meta http-equiv="Content-Security-Policy" content="default-src \'none\';script-src \'unsafe-inline\';style-src \'unsafe-inline\';img-src data: blob:;font-src data:;connect-src \'none\';frame-src \'none\';form-action \'none\';base-uri \'none\'">':"";
+  const guard=forTest?"<script>(function(){var stub={getItem:function(){return null},setItem:function(){},removeItem:function(){},clear:function(){},key:function(){return null},length:0};try{Object.defineProperty(window,'localStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'sessionStorage',{value:stub,configurable:false})}catch(e){}try{Object.defineProperty(window,'indexedDB',{value:undefined,configurable:false})}catch(e){}try{Object.defineProperty(document,'cookie',{get:function(){return ''},set:function(){},configurable:false})}catch(e){}window.fetch=function(){return Promise.reject(new Error('reseau bloque dans le site teste'))};window.XMLHttpRequest=undefined;window.WebSocket=undefined;if(navigator&&navigator.sendBeacon)navigator.sendBeacon=function(){return false};})();<\/script>":"";
+  if(/<head[^>]*>/i.test(h))h=h.replace(/<head[^>]*>/i,function(m){return m+csp+guard});
+  else h=csp+guard+h;
   const nav=siteNavScript();
   if(/<\/body>/i.test(h))h=h.replace(/<\/body>/i,nav+'</body>');
   else h+=nav;
@@ -2240,7 +2243,7 @@ function openSiteCodeInNewTab(code,title){
     toggleWorkPanel(true);
     return false;
   }
-  const doc=standaloneSiteDoc(code,title||loadProject().title||"Site Mentora");
+  const doc=standaloneSiteDoc(code,title||loadProject().title||"Site Mentora",true);
   let url="";
   try{url=URL.createObjectURL(new Blob([doc],{type:"text/html;charset=utf-8"}));}catch(e){url="";}
   let win=null;
@@ -2408,6 +2411,7 @@ async function fixWorkError(){
       showWorkRunButtons(true,false);
       try{t=await geminiText(prompt+"\n--- CODE ---\n"+code,undefined,undefined,45000)}
       catch(e){setWorkStatus("⏳ Le modèle le plus fort est très demandé, je continue la correction avec le modèle rapide, sans interrompre…");t=await geminiText(prompt+"\n--- CODE ---\n"+code,undefined,undefined,45000)}
+      if(workState.fixCancelled){refundUsage(3,u);setWorkStatus("✋ Correction annulée, utilisation remboursée. L'erreur reste affichée, rien n'est bloqué.");showWorkRunButtons(false,true);return;}
       const expl=(t.match(/CORRECTION\s*:\s*(.+)/i)||[])[1];
       if(expl)explanations.push("Tentative "+attempt+" : "+expl.trim());
       const m=t.match(/```(?:html|javascript|js)?\s*([\s\S]*?)```/);
@@ -2423,6 +2427,7 @@ async function fixWorkError(){
       setWorkStep(2);
       setWorkStatus("▶️ Correction appliquée, je reteste automatiquement (tentative "+attempt+"/3)…");
       const result=await testWork();
+      if(workState.fixCancelled){refundUsage(3,u);setWorkStatus("✋ Correction annulée, utilisation remboursée.");showWorkRunButtons(false,true);return;}
       if(result.ok){
         setWorkStatus("✅ Correction réussie et retestée : l'aperçu s'affiche sans erreur.\n"+explanations.join("\n"));
         addMsg("ai","🔧 Correction réussie et retestée dans la fenêtre de travail ✅\n"+explanations.join("\n"));
@@ -2546,7 +2551,7 @@ function parseSiteBrief(t){
   }catch(e){return null}
 }
 function buildSiteFromBrief(br,text,simple){
-  const marque=siteEsc(br.marque||"Mentora"),slogan=siteEsc(br.slogan||"Bienvenue"),sous=siteEsc(br.sousTitre||"");
+  const marque=siteEsc(br.marque||"Mentora"),sloganRaw=String(br.slogan||"Bienvenue"),slogan=siteEsc(sloganRaw),sous=siteEsc(br.sousTitre||"");
   const col=siteColor(br.couleur,"#2563eb"),acc=siteColor(br.accent,"#f59e0b"),emoji=siteEsc(br.emoji||"✨"),cta=siteEsc(br.cta||"Commencer");
   const items=(br.items||[]).slice(0,6),avis=(br.avis||[]).slice(0,3),faq=(br.faq||[]).slice(0,3);
   const low=" "+normFr(text)+" ";
@@ -2555,7 +2560,7 @@ function buildSiteFromBrief(br,text,simple){
   const itemLabel=isResto?"Notre menu":isShop?"Nos produits":"Nos services";
   const actionLabel=isResto?"Réserver":isShop?"Ajouter au panier":"Choisir";
   if(simple){
-    const big=/bonjour/i.test(text)?"BONJOUR !":slogan;
+    const big=/bonjour/i.test(text)?"BONJOUR !":sloganRaw;
     return "<!DOCTYPE html>\n<html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
     +"<title>"+marque+" — "+slogan+"</title><meta name=\"description\" content=\""+sous+"\">"
     +"<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;color:#111827;background:linear-gradient(160deg,"+col+"22,#fff 55%,"+acc+"33);min-height:100dvh;display:flex;flex-direction:column}"
@@ -2571,7 +2576,7 @@ function buildSiteFromBrief(br,text,simple){
     +"<main id=\"accueil\"><div class=\"emo\">"+emoji+"</div><h1>"+siteEsc(big)+"</h1><p>"+sous+"</p>"
     +"<button id=\"ctaBtn\" type=\"button\">"+cta+"</button><div id=\"msg\" role=\"status\"></div></main>"
     +"<footer><a href=\"#accueil\" style=\"color:inherit;font-weight:800\">Accueil</a> · "+marque+" · "+siteEsc(br.contact||"Merci de ta visite !")+"</footer>"
-    +"<script>var n=0,msgs=["+JSON.stringify(slogan)+",\"Ravi de te voir ici ! 🎉\",\"Belle journée à toi ☀️\",\"À très vite ! 👋\"];"
+    +"<script>var n=0,msgs=["+JSON.stringify(sloganRaw).replace(/</g,"\\u003c")+",\"Ravi de te voir ici ! 🎉\",\"Belle journée à toi ☀️\",\"À très vite ! 👋\"];"
     +"document.getElementById('ctaBtn').addEventListener('click',function(){n=(n+1)%msgs.length;document.getElementById('msg').textContent=msgs[n];document.body.style.background='linear-gradient(160deg,"+acc+"33,#fff 55%,"+col+"22)';});<\/script></body></html>";
   }
   const cards=items.map((it,i)=>"<article class=\"card reveal\"><div class=\"card-emo\">"+emoji+"</div><h3>"+siteEsc(it.nom)+"</h3><p>"+siteEsc(it.desc)+"</p><div class=\"row\"><b class=\"price\">"+siteEsc(it.prix||"")+"</b><button type=\"button\" class=\"add\" data-name=\""+siteEsc(it.nom)+"\" data-price=\""+siteEsc(it.prix||"")+"\">"+actionLabel+"</button></div></article>").join("");
@@ -2817,11 +2822,11 @@ async function siteFlowOnce(text,u){
     }else{
       setWorkStatus("⚠️ Le site est créé mais le test de l'aperçu a trouvé un problème : "+String((testResult&&testResult.error)||workState.error||"erreur inconnue")+" Appuie sur « Corriger avec Mentora » : correction et retest automatiques.");
     }
-    const intro=(usedFallback?"⚠️ Le service IA n\u2019a pas répondu pour le contenu personnalisé : je t\u2019ai fait un site de secours générique à personnaliser, pas un faux site sur mesure.\n":"")+((testResult&&testResult.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé en "+secs+" s dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code."):"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora ».");
+    const intro=(usedFallback?"⚠️ Le service IA n\u2019a pas répondu pour le contenu personnalisé : je t\u2019ai fait un site de secours générique à personnaliser, pas un faux site sur mesure.\n":"")+((testResult&&testResult.ok&&check.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé en "+secs+" s dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code."):(testResult&&testResult.ok?"⚠️ Ton site est créé et l'aperçu marche, mais le contrôle qualité est incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.":"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora »."));
     return intro+"\n\n```html\n"+html+"\n```\n\nPour le mettre en ligne : télécharge le fichier avec le bouton ⬇️, nomme-le index.html, puis dépose-le sur GitHub Pages ou Vercel. Dis-moi ce que tu veux changer (couleurs, sections, prix, textes), je modifie ce site sans tout recommencer.";
   })();
   try{
-    return await Promise.race([work,new Promise((_,rej)=>setTimeout(()=>{try{run.ctrl.abort()}catch(e){}rej(new Error("deadline"))},deadlineMs))]);
+    return await Promise.race([work,new Promise((_,rej)=>setTimeout(()=>{run.cancelled=true;try{run.ctrl.abort()}catch(e){}rej(new Error("deadline"))},deadlineMs))]);
   }catch(e){
     clearInterval(run.timer);
     if(run.cancelled||String(e&&e.message)==="cancelled"){
