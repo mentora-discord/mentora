@@ -278,6 +278,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .feedback-form button{border:none;background:#2563eb;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
 .feedback-ok{color:#166534;font-size:.86rem;font-weight:700;margin:2px 0 8px}
 .work-panel{border-left:1px solid #e5e7eb}
+#mentoraToast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:300;max-width:min(92vw,520px);background:#111827;color:#fff;padding:14px 18px;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);font-weight:650;line-height:1.45;opacity:0;pointer-events:none;transition:.25s;white-space:pre-line;text-align:center}
+#mentoraToast.show{opacity:1;transform:translate(-50%,0)}
+button{transition:transform .15s,background .15s,box-shadow .15s}button:active{transform:scale(.98)}
+.card{box-shadow:0 8px 30px rgba(15,23,42,.06)}
+.gpt-form{box-shadow:0 10px 35px rgba(15,23,42,.10)}
+:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px}
 .work-head{padding:14px 16px 8px}.work-head b{font-size:1.05rem;letter-spacing:-.02em}
 .work-steps{gap:6px}.work-steps span{border-radius:999px;background:#f4f4f5;color:#71717a;font-weight:700}
 .work-steps span.on{background:#2563eb;color:#fff}.work-steps span.done{background:#dcfce7;color:#166534}.work-steps span.err{background:#fee2e2;color:#b91c1c}
@@ -927,7 +933,7 @@ $("formReset").addEventListener("submit", async e=>{
   u.passHash=await sha256($("resetPass").value); saveUsers(users);
   pendingReset=null; $("formReset").style.display="none";
   showView("login");
-  showErr("logErr",""); alert("Mot de passe modifié ✅ Connecte-toi avec le nouveau.");
+  showErr("logErr",""); mentoraToast("Mot de passe modifié ✅ Connecte-toi avec le nouveau.");
 });
 
 /* ---------- Tableau de bord ---------- */
@@ -954,7 +960,7 @@ $("formProfile").addEventListener("submit", e=>{
   e.preventDefault();
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
   const email=$("profEmail").value.trim().toLowerCase();
-  if(email!==u.email && users.some(x=>x.email===email)) return alert("Cet e-mail est déjà utilisé.");
+  if(email!==u.email && users.some(x=>x.email===email)) return mentoraToast("Cet e-mail est déjà utilisé.");
   u.pseudo=$("profPseudo").value.trim()||u.pseudo; u.email=email;
   saveUsers(users); updateSessionEmail(email);
   refreshNav(); renderDash();
@@ -1216,8 +1222,8 @@ async function photoChoisie(inp){
   const files=Array.from(inp.files||[]);inp.value="";
   if(!files.length)return;
   const room=PHOTO_MAX-photoList.length;
-  if(room<=0){alert("10 photos maximum à la fois.");return}
-  if(files.length>room)alert("10 photos maximum à la fois : seules les "+room+" premières ont été ajoutées.");
+  if(room<=0){mentoraToast("10 photos maximum à la fois.");return}
+  if(files.length>room)mentoraToast("10 photos maximum à la fois : seules les "+room+" premières ont été ajoutées.");
   for(const f of files.slice(0,room)){
     const data=await compressPhoto(f);
     if(data){photoList.push(data);renderPhotoPreview()}
@@ -1323,8 +1329,8 @@ async function docChoisie(inp){
   const files=Array.from(inp.files||[]);inp.value="";
   if(!files.length)return;
   for(const f of files){
-    if(docList.length>=DOC_MAX){alert(DOC_MAX+" documents maximum à la fois.");break}
-    if(f.size>DOC_MAX_BYTES){alert("« "+f.name+" » est trop gros (5 Mo maximum).");continue}
+    if(docList.length>=DOC_MAX){mentoraToast(DOC_MAX+" documents maximum à la fois.");break}
+    if(f.size>DOC_MAX_BYTES){mentoraToast("« "+f.name+" » est trop gros (5 Mo maximum).");continue}
     try{
       let text="",pages=0;
       if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){
@@ -1333,11 +1339,11 @@ async function docChoisie(inp){
       }else{
         text=await f.text();
       }
-      if(!text.trim()){alert("Je n'ai trouvé aucun texte lisible dans « "+f.name+" ».");continue}
+      if(!text.trim()){mentoraToast("Je n'ai trouvé aucun texte lisible dans « "+f.name+" ».");continue}
       docList.push({name:f.name,size:f.size,text:text.slice(0,120000),pages});
       renderDocPreview();
     }catch(e){
-      alert("Je n'ai pas réussi à lire « "+f.name+" ». Si c'est un PDF scanné en image, envoie-le plutôt en photo avec le bouton ＋.");
+      mentoraToast("Je n'ai pas réussi à lire « "+f.name+" ». Si c'est un PDF scanné en image, envoie-le plutôt en photo avec le bouton ＋.");
     }
   }
   const ci=$("chatInput");if(ci){ci.placeholder="Pose ta question sur le document…";ci.focus()}
@@ -1410,6 +1416,7 @@ function liaFallback(text,u){
     return "Voici un bot Discord de base qui répond à !ping 👇\n\n```python\nimport discord\nfrom discord.ext import commands\n\nbot=commands.Bot(command_prefix='!',intents=discord.Intents.all())\n\n@bot.event\nasync def on_ready():\n    print('Connecté :',bot.user)\n\n@bot.command()\nasync def ping(ctx):\n    await ctx.send('Pong ! 🏓')\n\nbot.run('TON_TOKEN_ICI')\n```\n\n1. `pip install discord.py`\n2. Crée l'application sur discord.com/developers, copie le token\n3. Remplace TON_TOKEN_ICI, lance `python bot.py`\n4. Dis-moi les commandes que tu veux, je les ajoute.";
   
 }
+let _toastTimer=null;function mentoraToast(msg){let el=document.getElementById("mentoraToast");if(!el){el=document.createElement("div");el.id="mentoraToast";el.setAttribute("role","status");document.body.appendChild(el);}el.textContent=String(msg||"");el.classList.add("show");clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>el.classList.remove("show"),4200);}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function geminiText(prompt,image,model,timeoutMs,extSignal){
   /* Timeout dur par défaut : aucun appel modèle ne peut bloquer indéfiniment */
@@ -1419,7 +1426,8 @@ async function geminiText(prompt,image,model,timeoutMs,extSignal){
   const onAbort=()=>{if(ctrl)ctrl.abort()};
   if(extSignal){if(extSignal.aborted)onAbort();else extSignal.addEventListener("abort",onAbort,{once:true});}
   try{
-    const r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});
+    let r;try{r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});}
+    catch(netErr){if(extSignal&&extSignal.aborted)throw netErr;await sleep(900);r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});}
     if(!r.ok)throw new Error(r.status);
     const j=await r.json();if(!j.text)throw new Error("empty");return j.text;
   }finally{if(timer)clearTimeout(timer);if(extSignal)extSignal.removeEventListener("abort",onAbort);}
@@ -2120,7 +2128,7 @@ const SITE_DESIGN_RULES=[
 "- Au moins 6 sections utiles adaptées au sujet, par exemple : services/produits ou menu/galerie, bénéfices, réalisations ou plats/produits phares, avis clients, prix/offres ou formules, FAQ, contact/réservation/commande, footer complet. Une boutique a des produits avec prix et panier ; un restaurant a menu, plats, horaires et réservation ; un portfolio a galerie filtrable et services ; une landing IA a fonctionnalités, démonstration interactive, prix et FAQ.",
 "- Cartes soignées, espacements généreux, coins arrondis, ombres douces, hiérarchie typographique claire, contrastes accessibles, états hover/focus visibles.",
 "- Animations douces : apparition des sections au scroll (IntersectionObserver), transitions boutons/cartes, aucun effet qui gêne la lecture. Respecter prefers-reduced-motion.",
-"- Interactions JavaScript RÉELLEMENT fonctionnelles selon le sujet : menu mobile, filtres, panier avec total, onglets menu, formulaire avec validation et message de confirmation, FAQ accordéon, compteur, toast. Aucun bouton mort, aucun lien # sans action, aucun alert() sauf confirmation pertinente.",
+"- Interactions JavaScript RÉELLEMENT fonctionnelles selon le sujet : menu mobile, filtres, panier avec total, onglets menu, formulaire avec validation et message de confirmation, FAQ accordéon, compteur, toast. Aucun bouton mort, aucun lien # sans action, aucun mentoraToast() sauf confirmation pertinente.",
 "- Textes français réalistes, précis et vendeurs, propres au sujet : vrais noms de produits/services/plats, prix plausibles en euros, avis crédibles, FAQ utiles. Aucun lorem ipsum, aucun texte générique type Bienvenue sur mon site.",
 "- Aucun framework ni CDN externe (pas de Tailwind, pas de Font Awesome) : CSS et JS intégrés uniquement, polices système. Visuels : dégradés, motifs CSS, SVG inline, formes, emojis sobres et peu nombreux. Le site doit être beau même sans Internet.",
 "- Code propre : variables CSS, classes réutilisables, JS en fin de body, aucun erreur de syntaxe, IDs utilisés par le JS présents dans le HTML, formulaires avec labels.",
@@ -2496,7 +2504,7 @@ function activateEx(){
   const users=loadUsers(),u=users.find(x=>x.email===sessionEmail());
   if(!u)return showView("login");
   if(exActive(u)){renderEx();return}
-  if(!exEntitled(u)){alert("🔒 MENTORA EX IA est verrouillée : il faut la formule Premium 49,99 € ou un accès donné par le Patron.");return}
+  if(!exEntitled(u)){mentoraToast("🔒 MENTORA EX IA est verrouillée : il faut la formule Premium 49,99 € ou un accès donné par le Patron.");return}
   u.exActivatedAt=Date.now();
   u.exExpiresAt=u.exActivatedAt+EX_DURATION_MS;
   u.exExpiredNotified=false;
@@ -2504,7 +2512,7 @@ function activateEx(){
   if(!EX_MODES[u.exMode])u.exMode="chatgpt";
   saveUsers(users);
   refreshNav();renderEx();renderDash();
-  alert("🚀 MENTORA EX IA activée pour 14 jours !\nExpiration : "+fmtResetDate(u.exExpiresAt));
+  mentoraToast("🚀 MENTORA EX IA activée pour 14 jours !\nExpiration : "+fmtResetDate(u.exExpiresAt));
 }
 function checkExExpiry(u){
   if(!u||!exExpired(u)||u.exExpiredNotified)return;
@@ -2514,7 +2522,7 @@ function checkExExpiry(u){
 function chooseExMode(mode){
   const users=loadUsers(),u=users.find(x=>x.email===sessionEmail());
   if(!u)return showView("login");
-  if(!exActive(u)){alert("🔒 Active d'abord MENTORA EX IA pour choisir un mode.");renderEx();return}
+  if(!exActive(u)){mentoraToast("🔒 Active d'abord MENTORA EX IA pour choisir un mode.");renderEx();return}
   u.exMode=mode;saveUsers(users);
   syncExModeSelect(u);renderEx();setModeBadge({label:"Discussion"});
 }
@@ -2528,7 +2536,7 @@ function syncExModeSelect(u){
 function accessExAi(){
   const u=currentUser();
   if(!u)return showView("login");
-  if(!exActive(u)){alert("🔒 MENTORA EX IA n'est pas active sur ton compte. Active ton offre pour y accéder.");renderEx();window.scrollTo({top:0,behavior:"smooth"});return}
+  if(!exActive(u)){mentoraToast("🔒 MENTORA EX IA n'est pas active sur ton compte. Active ton offre pour y accéder.");renderEx();window.scrollTo({top:0,behavior:"smooth"});return}
   openChat();syncExModeSelect(u);
   setModeBadge({label:"Discussion"});
   const ci=$("chatInput");
@@ -2538,7 +2546,7 @@ function adminGiveEx(i){
   const users=loadUsers();
   users[i].exGrant=!users[i].exGrant;
   saveUsers(users);renderAdmin();
-  alert(users[i].exGrant?("🚀 Accès MENTORA EX IA donné à "+users[i].email+" : il peut activer son offre de 14 jours."):("Accès MENTORA EX IA retiré à "+users[i].email+"."));
+  mentoraToast(users[i].exGrant?("🚀 Accès MENTORA EX IA donné à "+users[i].email+" : il peut activer son offre de 14 jours."):("Accès MENTORA EX IA retiré à "+users[i].email+"."));
 }
 /* Mode Claude : projet Roblox réel, fichiers + PDF guide */
 function isRobloxRequest(text){
@@ -2695,14 +2703,14 @@ function renderAdmin(){
 async function adminResetPass(i){
   const users=loadUsers(); const temp=Math.random().toString(36).slice(2,10);
   users[i].passHash=await sha256(temp); saveUsers(users);
-  alert("Nouveau mot de passe temporaire pour "+users[i].email+" : "+temp);
+  mentoraToast("Nouveau mot de passe temporaire pour "+users[i].email+" : "+temp);
 }
 function adminSetPlan(i){
   const users=loadUsers(); const plan=$("adminPlan"+i).value; const dur=$("adminDur"+i).value;
   users[i].plan=plan; users[i].planDuration=plan==="gratuit"?null:dur;
   users[i].planUntil=(plan==="gratuit"||dur==="vie")?null:Date.now()+PLAN_DURATIONS[dur].ms;
   saveUsers(users); renderAdmin();
-  alert("Formule donnée : "+PLAN_NAMES[plan]+(plan==="gratuit"?"":" · "+PLAN_DURATIONS[dur].label));
+  mentoraToast("Formule donnée : "+PLAN_NAMES[plan]+(plan==="gratuit"?"":" · "+PLAN_DURATIONS[dur].label));
 }
 
 /* ---------- Langues ---------- */
