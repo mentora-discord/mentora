@@ -403,7 +403,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
     <button class="btn" onclick="choosePlan('gratuit')">Commencer gratuitement</button>
    </div>
    <div class="card plan pop">
-    <span class="tag">⭐ LE PLUS CHOISI</span>
+    <span class="tag">⭐ CRÉATION DÉBLOQUÉE</span>
     <h3>Premium</h3>
     <div class="price">9,99 €<small>/mois</small></div>
     <p>Réserve d'utilisation ×10 et création de projets.</p>
@@ -658,10 +658,10 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
     <h2 style="text-align:left">Mon abonnement</h2>
     <p class="sub" style="text-align:left;margin:0 0 20px">Formule actuelle : <b id="planCurrent">Gratuit</b> <span class="badge b-demo">PAIEMENT EN ATTENTE</span></p>
     <div class="grid plans">
-     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Utilisation : 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora (petite question ≈ 1 %, image ≈ 5 %, projet ≈ 10 %)</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir Gratuit</button></div>
-     <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Premium</h3><div class="price">9,99 €<small>/mois</small></div><ul><li>Réserve d'utilisation ×10, réinitialisation tous les 8 ou 10 jours selon l'utilisation</li><li>Photos, images, sites</li></ul><button class="btn btn-primary" onclick="choosePlan('plus')">Passer à Premium 9,99 €</button></div>
+     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Utilisation : 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora (petite question ≈ 1 %, image ≈ 5 %, projet ≈ 10 %)</li></ul><button class="btn" onclick="choosePlan('gratuit')">Choisir Gratuit</button></div>
+     <div class="card plan pop"><span class="tag">⭐ CRÉATION DÉBLOQUÉE</span><h3>Premium</h3><div class="price">9,99 €<small>/mois</small></div><ul><li>Réserve d'utilisation ×10, réinitialisation tous les 8 ou 10 jours selon l'utilisation</li><li>Photos, images, sites</li></ul><button class="btn btn-primary" onclick="choosePlan('plus')">Passer à Premium 9,99 €</button></div>
      <div class="card plan"><h3>Premium</h3><div class="price">29,99 €<small>/mois</small></div><ul><li>Réserve d'utilisation ×40, réinitialisation tous les 8 ou 10 jours selon l'utilisation</li><li>Projets complexes, priorité</li></ul><button class="btn" onclick="choosePlan('pro')">Passer à Premium 29,99 €</button></div>
-     <div class="card plan"><span class="tag">♾️ Mentora Ex ILLIMITÉE</span><h3>Premium</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>Mentora Ex illimitée, aucune attente, ne boude jamais</li><li>Répond à tout, mémoire complète</li><li>Crée sites, applis et bots avec code complet</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Premium 49,99 €</button></div>
+     <div class="card plan"><span class="tag">♾️ Mentora Ex ILLIMITÉE</span><h3>Premium</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>Mentora Ex illimitée, aucune attente, ne boude jamais</li><li>Répond à tout, mémoire complète</li><li>Crée sites, applis et bots avec code complet</li></ul><button class="btn btn-primary" onclick="choosePlan('unlimited')">Choisir Premium 49,99 €</button></div>
     </div>
     <div class="card" style="margin-top:18px">
      <h3>🚀 MENTORA EX IA — 49,99 €</h3>
@@ -857,15 +857,24 @@ const PLAN_PRICES={plus:9.99,pro:29.99,unlimited:49.99};
 function choosePlan(plan){
   wantedPlan = plan;
   if(plan!=="gratuit"){ if(currentUser()){showView("dashboard");openPanelById("panel-plan");showPayment();} else showView("register"); return; }
-  if(currentUser()){ setPlan(plan); showView("dashboard"); }
+  const cu=currentUser();
+  if(cu){
+    if(effPlan(cu)!=="gratuit"&&!isPatron()){
+      if(window._confirmDowngrade!==cu.email){window._confirmDowngrade=cu.email;mentoraToast("⚠️ Tu es en "+planLabel(cu)+". Clique encore sur Gratuit pour confirmer le retour à la formule gratuite.");setTimeout(()=>window._confirmDowngrade=null,5000);return}
+      window._confirmDowngrade=null;
+    }
+    setPlan(plan); showView("dashboard");
+  }
   else showView("register");
 }
 function showPayment(){const b=$("paymentBox");const amt=PLAN_PRICES[wantedPlan]||49.99;const t=$("paymentTitle");if(t)t.textContent="💳 Payer Premium — "+amt.toFixed(2).replace(".",",")+" €/mois";if(b){b.style.display="block";b.scrollIntoView({behavior:"smooth"})}}
 function loadPayments(){try{return JSON.parse(localStorage.getItem("mentora_payments")||"[]")}catch(e){return[]}}
 function startPayment(method){
   const u=currentUser(); if(!u)return showView("login");
-  const pays=loadPayments();
-  const amt=PLAN_PRICES[wantedPlan]||49.99;pays.unshift({email:u.email,amount:amt,plan:wantedPlan||"unlimited",method,status:"en attente",at:new Date().toISOString()});
+  let pays=loadPayments();
+  const amt=PLAN_PRICES[wantedPlan]||49.99;
+  pays=pays.filter(x=>!(x.email===u.email&&x.plan===(wantedPlan||"unlimited")&&x.status==="en attente"));
+  pays.unshift({email:u.email,amount:amt,plan:wantedPlan||"unlimited",method,status:"en attente",at:new Date().toISOString()});
   localStorage.setItem("mentora_payments",JSON.stringify(pays));
   $("paymentMsg").textContent="⏳ Demande "+method+" enregistrée ("+amt.toFixed(2).replace(".",",")+" €/mois). Ton accès Premium s'activera après confirmation du paiement par le prestataire connecté. Aucun accès payant n'est donné avant paiement confirmé.";
 }
@@ -1465,7 +1474,7 @@ function cleanSearchQuery(text){
     .replace(/[?!.]+/g," ")
     .replace(/\s+/g," ").trim();
 }
-async function fetchTimeout(url,ms){const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),ms||8000);try{return await fetch(url,{signal:ctrl.signal})}finally{clearTimeout(t)}}
+async function fetchTimeout(url,ms,opts){const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),ms||8000);try{return await fetch(url,Object.assign({},opts||{},{signal:ctrl.signal}))}finally{clearTimeout(t)}}
 async function wikiSearch(lang,query){
   const api="https://"+lang+".wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch="+encodeURIComponent(query);
   const r=await fetchTimeout(api);
@@ -1557,7 +1566,7 @@ function mentoraKind(text,hasPhoto){
   return{kind:"discussion",complex:false};
 }
 async function liaApi(text,u,uploaded,docs,sources,mode){
-  if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi|je m\'appelle|mon prenom est|mon prénom est|j\'aime|je deteste|je déteste|mon jeu prefere|mon jeu préféré)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
+  if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi|je m\'appelle|mon prenom est|mon prénom est|j\'aime|je deteste|je déteste|mon jeu prefere|mon jeu préféré)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");const cur=(localStorage.getItem(k)||"").split(" | ").map(x=>x.trim()).filter(Boolean);const entry=String(text).trim().slice(0,240);if(entry&&!cur.some(x=>x.toLowerCase()===entry.toLowerCase()))cur.push(entry);localStorage.setItem(k,cur.slice(-20).join(" | ").slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
   const editingProject=isProjectEdit(text);
   const kindInfo=editingProject?{kind:"modification-projet",complex:true}:(mode?{kind:mode.id,complex:mode.complex}:mentoraKind(text,Array.isArray(uploaded)&&uploaded.length>0));
@@ -1636,20 +1645,20 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
       const base=msgs.map(m=>m.role+": "+m.content).join("\n");
       const notes=await Promise.all(photos.map((ph,i)=>geminiText(base+"\n\nInstruction interne : la photo "+(i+1)+"/"+photos.length+" est jointe à ce message. Analyse UNIQUEMENT cette photo : transcris fidèlement tout texte, exercice, question et consigne visibles, et décris les éléments importants. Ne réponds pas encore à la demande finale.",ph)));
       const finalPrompt=base+"\n\nAnalyses des "+photos.length+" photos jointes, dans l'ordre :\n"+notes.map((n,i)=>"--- Photo "+(i+1)+" ---\n"+n).join("\n")+"\n\nRéponds maintenant à la demande de l'utilisateur en tenant compte de TOUTES les photos, dans l'ordre. Si c'est un devoir, résous tous les exercices de toutes les photos, dans l'ordre, méthode + résultat, calculs vérifiés.";
-      try{return await geminiText(finalPrompt,undefined,"gemini-3-flash-preview",45000);}
+      try{return await geminiText(finalPrompt,undefined,"gemini-3-flash-preview",25000);}
       catch(e2){return await geminiText(finalPrompt);}
     }catch(e){/* secours ci-dessous, avec la première photo */}
   }
   const fullPrompt=msgs.map(m=>m.role+": "+m.content).join("\n");
   const lastImage=(msgs[msgs.length-1]||{}).image;
   const attempts=[
-    ...(kindInfo.complex?[async()=>geminiText(fullPrompt,lastImage,"gemini-3-flash-preview",45000)]:[]),
+    ...(kindInfo.complex?[async()=>geminiText(fullPrompt,lastImage,"gemini-3-flash-preview",25000)]:[]),
     async()=>geminiText(fullPrompt,lastImage),
-    async()=>{const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
+    async()=>{const r=await fetchTimeout("https://text.pollinations.ai/openai",20000,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
       if(!r.ok)throw new Error(r.status);const j=await r.json();
       const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();if(!t)throw new Error("empty");return t;},
     async()=>{const hist=msgs.slice(-8).map(m=>(m.role==="user"?"Utilisateur: ":"Mentora Ex: ")+m.content).join("\n");
-      const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(sys.slice(0,400)+"\n\n"+hist+"\nLIA:"));
+      const r=await fetchTimeout("https://text.pollinations.ai/"+encodeURIComponent(sys.slice(0,400)+"\n\n"+hist+"\nLIA:"),20000);
       if(!r.ok)throw new Error(r.status);const t=(await r.text()).trim();
       if(!t||t.startsWith("{"))throw new Error("empty");return t;},
   ];
@@ -1659,7 +1668,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
       try{const t=await fn();if(/Free limit reached/.test(t))throw new Error("ratelimit");return t;}
       catch(e){lastErr=e;}
     }
-    if(round===0)await sleep(15000);
+    if(round===0)await sleep(4000);
   }
   throw lastErr||new Error("api");
 }
@@ -1703,7 +1712,7 @@ function imageBlobToDataUrl(blob){
   });
 }
 async function generateOneImage(prompt){
-  const r=await fetch("https://lia-gemini.nexora-activate.workers.dev/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+  const r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
   if(!r.ok)throw new Error(r.status);
   const blob=await r.blob();
   if(!blob.type.startsWith("image/"))throw new Error("not-image");
