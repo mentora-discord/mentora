@@ -250,6 +250,11 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 .work-actions a{font-weight:800;color:#2563eb}
 @media(max-width:820px){.work-panel{width:100vw;height:100dvh}.work-head{padding:12px}.work-steps{padding:8px 12px;font-size:.78rem}.work-tabs{padding:10px 12px 0}.work-tabs button{flex:1;padding:12px}.work-body{padding:10px 12px}.work-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid #eee;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.work-actions button{padding:11px 12px}}
 .work-status{margin:10px 16px 0;padding:10px 12px;border:1px solid #dbe4ff;background:#f4f7ff;color:#1e3a8a;border-radius:12px;font-size:.9rem;line-height:1.45;display:none}.work-status.show{display:block}
+.work-panel{padding-top:env(safe-area-inset-top)}
+.work-actions button,.work-tabs button,.work-head button{min-height:44px;touch-action:manipulation}
+.work-body iframe{min-height:320px}
+.work-body textarea{overflow:auto;-webkit-overflow-scrolling:touch;line-height:1.5;tab-size:2}
+@media(max-width:820px){.work-panel{width:100vw;max-width:100vw}.work-steps{display:grid;grid-template-columns:repeat(4,1fr)}.work-steps span{text-align:center;padding:7px 2px;font-size:.72rem;white-space:nowrap;overflow:hidden}.work-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.work-actions button,.work-actions select{width:100%;max-width:none;min-height:46px;font-size:.95rem}.work-actions #workDiscordLinks{grid-column:1/-1;text-align:center}.work-body{flex:1;min-height:0}.work-body iframe{min-height:0}.work-body textarea{font-size:16px}.gpt-form input{font-size:16px}}
 /* Mentora nouvelle génération : modes, documents, sources, feedback, polish */
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .gpt{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -1096,7 +1101,7 @@ function renderChatLog(){ renderLiaCounter();
       if(hm){
         const before=m.text.slice(0,hm.index).trim(), after=m.text.slice(hm.index+hm[0].length).trim();
         if(before){const p=document.createElement("div");p.innerHTML=fmt(before);d.appendChild(p)}
-        const f=document.createElement("iframe");f.className="site-preview";f.title="Aperçu du site créé";f.setAttribute("sandbox","allow-scripts allow-modals allow-forms");f.srcdoc=hm[1].trim();d.appendChild(f);
+        const f=document.createElement("iframe");f.className="site-preview";f.title="Aperçu du site créé";f.setAttribute("sandbox","allow-scripts allow-modals allow-forms allow-popups");f.srcdoc=workPreviewDoc(hm[1].trim(),"site",0);d.appendChild(f);
         const det=document.createElement("details");det.className="site-code";
         const sum=document.createElement("summary");sum.textContent="Voir le code du site";det.appendChild(sum);
         const pre=document.createElement("pre");pre.textContent=hm[1].trim();det.appendChild(pre);d.appendChild(det);
@@ -1734,7 +1739,7 @@ function renderDashStats(u){
 }
 
 /* ---------- Fenêtre de travail Mentora (projets, test, versions, Discord) ---------- */
-let workState={kind:"site",error:"",tested:false};
+let workState={kind:"site",error:"",tested:false,testPassed:false,testId:0,step:0,health:null,fixing:false,placeholder:false,_resolve:null,_timer:null,_grace:null};
 function projectKey(){return "mentora_project_v1_"+(sessionEmail()||"guest")}
 function loadProject(){try{return JSON.parse(localStorage.getItem(projectKey())||"null")||{title:"",code:"",kind:"site",versions:[]}}catch(e){return{title:"",code:"",kind:"site",versions:[]}}}
 function saveProject(pr){try{localStorage.setItem(projectKey(),JSON.stringify(pr))}catch(e){pr.versions=(pr.versions||[]).slice(-3);try{localStorage.setItem(projectKey(),JSON.stringify(pr))}catch(e2){}}}
@@ -1751,6 +1756,9 @@ function isDiscordServerRequest(text){
 function toggleWorkPanel(open){const el=$("workPanel");if(el)el.classList.toggle("open",!!open);
   const rb=$("workReopen");if(rb&&loadProject().code)rb.style.display="";}
 function setWorkStep(n,state){
+  /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
+  if(n===3&&!workState.testPassed){n=2;state="err";}
+  workState.step=n;
   document.querySelectorAll("#workSteps span").forEach((el,i)=>{
     el.className=i<n?"done":(i===n?(state||"on"):"");
   });
@@ -1766,59 +1774,145 @@ function renderWorkVersions(){
   sel.innerHTML='<option value="">Versions ('+(pr.versions||[]).length+')</option>'+
     (pr.versions||[]).map((v,i)=>'<option value="'+i+'">v'+(i+1)+" · "+new Date(v.at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" · "+escapeHtml(v.label||"")+'</option>').join("");
 }
-function openWorkPanel(title,code,kind,saveVersion){
-  workState.kind=kind||"site";workState.error="";workState.tested=false;
+function isWorkPlaceholder(code){return /^Mentora (prépare|comprend|modifie|crée)/.test(String(code||"").trim())}
+function workLoadingDoc(msg){
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#eef2ff,#fff);color:#111827;padding:24px;box-sizing:border-box;text-align:center}.box{max-width:420px}.spin{width:54px;height:54px;margin:0 auto 18px;border-radius:50%;border:6px solid #dbe4ff;border-top-color:#2563eb;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}p{color:#475569;line-height:1.55}</style></head><body><div class="box"><div class="spin"></div><h2>'+escapeHtml(msg||"Mentora travaille…")+'</h2><p>1. Comprendre → 2. Coder → 3. Tester → 4. Terminé<br>Le site apparaîtra ici dès qu\'il sera prêt et testé.</p></div></body></html>';
+}
+function openWorkPanel(title,code,kind,saveVersion,opts){
+  opts=opts||{};
+  const placeholder=!!opts.placeholder||isWorkPlaceholder(code)||/mentoraTestId|id=["']mentora-app["']/.test(String(code||""));
+  /* Même code déjà testé avec succès : ne pas retester en boucle (chat + fenêtre) */
+  if(!placeholder&&code&&code===$("workCode").value&&workState.testPassed&&(kind||"site")===workState.kind&&$("workPanel").classList.contains("open")){
+    return Promise.resolve({ok:true,health:workState.health,cached:true});
+  }
+  workState.kind=kind||"site";workState.error="";workState.tested=false;workState.testPassed=false;workState.health=null;workState.placeholder=placeholder;
   $("workTitle").textContent="🛠️ "+(title||"Fenêtre de travail");
-  $("workCode").value=code||"";
   $("workError").className="work-error";$("workError").textContent="";
   $("workFixBtn").style.display="none";
   $("workDiscordLinks").style.display=workState.kind==="discord"?"":"none";
+  renderWorkVersions();
+  if(placeholder){
+    /* Jamais exécuter ni afficher le texte d'attente comme du code : cause du Script error + écran noir */
+    $("workCode").value="";
+    toggleWorkPanel(true);workTab("preview");setWorkStep(0);
+    $("workFrame").srcdoc=workLoadingDoc(code);
+    renderWorkFiles("");
+    return Promise.resolve({ok:false,placeholder:true});
+  }
+  $("workCode").value=code||"";
   if(code&&saveVersion!==false){
     const pr=loadProject();
     pr.title=title||pr.title||"Projet Mentora";pr.code=code;pr.kind=workState.kind;
     pr.versions=pr.versions||[];
-    if(!pr.versions.length||pr.versions[pr.versions.length-1].code!==code){
+    if(!pr.versions.some(v=>v.code===code)){
       pr.versions.push({at:Date.now(),code,label:(title||"Projet").slice(0,28)});
       pr.versions=pr.versions.slice(-10);
     }
     saveProject(pr);
   }
-  renderWorkVersions();renderWorkFiles(code);toggleWorkPanel(true);workTab("preview");setWorkStep(2);
-  testWork();
+  renderWorkVersions();renderWorkFiles(code);toggleWorkPanel(true);workTab("preview");
+  return testWork();
 }
-function workPreviewDoc(code){
-  const hook='<script>window.addEventListener("error",function(e){parent.postMessage({mentoraError:(e.message||"Erreur JavaScript")+(e.lineno?" (ligne "+e.lineno+")":"")},"*")});window.addEventListener("unhandledrejection",function(e){parent.postMessage({mentoraError:"Erreur : "+(e.reason&&e.reason.message?e.reason.message:e.reason)},"*")});<\/script>';
-  if(workState.kind==="roblox"){
+function workHook(testId){
+  return '<script>(function(){var TID='+Number(testId||0)+';var errs=[];'
+  +'function send(o){o.mentoraTestId=TID;try{parent.postMessage(o,"*")}catch(e){}}'
+  +'function clean(m){m=String(m||"Erreur JavaScript");if(/^script error\\.?$/i.test(m.trim()))return "Erreur JavaScript masquée par le navigateur (souvent un script externe bloqué dans l\'aperçu)";return m}'
+  +'window.addEventListener("error",function(e){var t=e.target;if(t&&t!==window&&(t.tagName==="IMG"||t.tagName==="LINK"))return;if(t&&t!==window&&t.src)return;var m=clean(e.message)+(e.lineno?" (ligne "+e.lineno+")":"");if(errs.indexOf(m)<0){errs.push(m);send({mentoraError:m})}},true);'
+  +'window.addEventListener("unhandledrejection",function(e){var m="Erreur : "+clean(e.reason&&e.reason.message?e.reason.message:e.reason);if(errs.indexOf(m)<0){errs.push(m);send({mentoraError:m})}});'
+  +'document.addEventListener("submit",function(e){e.preventDefault()},true);'
+  +'document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a"):null;if(a&&/^https?:/i.test(a.getAttribute("href")||""))a.target="_blank"},true);'
+  +'function rescue(){try{var els=document.querySelectorAll("body *");for(var i=0;i<els.length;i++){var el=els[i],cs=getComputedStyle(el),r=el.getBoundingClientRect();if(r.width>0&&r.height>0&&cs.opacity==="0"&&(el.textContent||"").trim()){el.style.opacity="1";el.style.transform="none"}}}catch(e){}}'
+  +'function health(){rescue();var text=(document.body?document.body.innerText:"").replace(/\\s+/g," ").trim();var vis=0,els=document.querySelectorAll("h1,h2,h3,p,a,button,section,li,span,div");for(var i=0;i<els.length;i++){var r=els[i].getBoundingClientRect(),cs=getComputedStyle(els[i]);if(r.width>8&&r.height>8&&cs.display!=="none"&&cs.visibility!=="hidden"&&Number(cs.opacity)>0.05)vis++}'
+  +'send({mentoraHealth:{textLen:text.length,visible:vis,height:Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0),buttons:document.querySelectorAll("button,a").length,title:document.title||"",errors:errs.slice()}})}'
+  +'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(health,350)});else setTimeout(health,350);'
+  +'window.addEventListener("load",function(){setTimeout(health,650)});setTimeout(health,1600);'
+  +'})();<\/script>';
+}
+function sanitizePreviewHtml(code){
+  /* Scripts et styles externes : cause classique du « Script error » générique et des aperçus cassés */
+  return String(code||"")
+    .replace(/<script\b[^>]*\bsrc\s*=\s*["'][^"']*["'][^>]*>\s*<\/script>/gi,"")
+    .replace(/<link\b[^>]*rel\s*=\s*["']stylesheet["'][^>]*>/gi,"");
+}
+function injectWorkHook(html,testId){
+  const hook=workHook(testId);
+  if(/<head[^>]*>/i.test(html))return html.replace(/<head([^>]*)>/i,"<head$1>"+hook);
+  if(/<html[^>]*>/i.test(html))return html.replace(/<html([^>]*)>/i,"<html$1><head>"+hook+"</head>");
+  return hook+html;
+}
+function workPreviewDoc(code,kind,testId){
+  kind=kind||workState.kind;code=String(code||"");
+  if(isWorkPlaceholder(code))return workLoadingDoc(code);
+  if(kind==="roblox"){
     const files=parseRobloxFiles(code);
-    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}a.btn{display:inline-block;background:#e2231a;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;margin:6px 6px 6px 0}li{margin:4px 0}</style></head><body><h2>🎮 Ton projet Roblox est prêt</h2><p><b>Fichiers du projet :</b></p><ul>'+files.map(f=>"<li>"+escapeHtml(f.name)+"</li>").join("")+'</ul><p>Télécharge chaque fichier et le PDF guide avec les boutons sous cette fenêtre, puis suis le guide : il donne l\'arborescence Explorer exacte où placer chaque script.</p><p><a class="btn" target="_blank" href="https://create.roblox.com/">Ouvrir Roblox Studio (officiel)</a></p><p><b>Honnêtement :</b> Mentora a préparé tous les fichiers, mais ce site ne peut pas ouvrir directement le projet préparé dans Roblox Studio. Tu ouvres Studio avec le bouton officiel, puis tu places les scripts comme le guide l\'explique, étape par étape.</p><pre>'+escapeHtml(code)+'</pre></body></html>';
+    return injectWorkHook('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;background:#fff;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}a.btn{display:inline-block;background:#e2231a;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;margin:6px 6px 6px 0}li{margin:4px 0}</style></head><body><h2>🎮 Ton projet Roblox est prêt</h2><p><b>Fichiers du projet :</b></p><ul>'+files.map(f=>"<li>"+escapeHtml(f.name)+"</li>").join("")+'</ul><p>Télécharge chaque fichier et le PDF guide avec les boutons sous cette fenêtre, puis suis le guide : il donne l\'arborescence Explorer exacte où placer chaque script.</p><p><a class="btn" target="_blank" href="https://create.roblox.com/">Ouvrir Roblox Studio (officiel)</a></p><p><b>Honnêtement :</b> Mentora a préparé tous les fichiers, mais ce site ne peut pas ouvrir directement le projet préparé dans Roblox Studio. Tu ouvres Studio avec le bouton officiel, puis tu places les scripts comme le guide l\'explique, étape par étape.</p><pre>'+escapeHtml(code)+'</pre></body></html>',testId);
   }
-  if(workState.kind==="discord"){
-    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}a.btn{display:inline-block;background:#5865F2;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;margin:6px 6px 6px 0}</style></head><body><h2>Plan de ton serveur Discord</h2><pre>'+escapeHtml(code)+'</pre><p><a class="btn" target="_blank" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F">1. Connexion Discord officielle</a><a class="btn" target="_blank" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912">2. Inviter MENTORA sur ton serveur</a></p><p><b>Étape restante honnête :</b> Mentora a préparé le plan complet. La création automatique des salons et rôles demande le bot MENTORA connecté à ton serveur + le backend Mentora. Invite MENTORA avec le bouton 2, crée ton serveur vide sur Discord, puis le plan ci-dessus sert à tout construire dans l\'ordre. Aucun serveur n\'a été simulé.</p></body></html>';
+  if(kind==="discord"){
+    return injectWorkHook('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;background:#fff;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}a.btn{display:inline-block;background:#5865F2;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;margin:6px 6px 6px 0}</style></head><body><h2>Plan de ton serveur Discord</h2><pre>'+escapeHtml(code)+'</pre><p><a class="btn" target="_blank" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F">1. Connexion Discord officielle</a><a class="btn" target="_blank" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912">2. Inviter MENTORA sur ton serveur</a></p><p><b>Étape restante honnête :</b> Mentora a préparé le plan complet. La création automatique des salons et rôles demande le bot MENTORA connecté à ton serveur + le backend Mentora. Invite MENTORA avec le bouton 2, crée ton serveur vide sur Discord, puis le plan ci-dessus sert à tout construire dans l\'ordre. Aucun serveur n\'a été simulé.</p></body></html>',testId);
   }
   if(/<html[\s>]/i.test(code)||/<!DOCTYPE/i.test(code)){
-    return /<\/body>/i.test(code)?code.replace(/<\/body>/i,hook+"</body>"):code+hook;
+    return injectWorkHook(sanitizePreviewHtml(code),testId);
   }
-  if(workState.kind==="python"){
-    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;padding:24px;color:#0d0d0d;line-height:1.6}</style></head><body><h2>🐍 Code Python prêt</h2><p>Le code est dans l\'onglet <b>Code</b>, tu peux le copier ou le télécharger.</p><p>Pour l\'exécuter : 1. Installe Python. 2. Enregistre le code dans <b>main.py</b>. 3. Lance <b>python main.py</b> dans un terminal.</p><p>Mentora n\'exécute pas Python dans le navigateur : aucune fausse exécution.</p></body></html>';
+  if(kind==="python"){
+    return injectWorkHook('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;padding:24px;background:#fff;color:#0d0d0d;line-height:1.6}</style></head><body><h2>🐍 Code Python prêt</h2><p>Le code est dans l\'onglet <b>Code</b>, tu peux le copier ou le télécharger.</p><p>Pour l\'exécuter : 1. Installe Python. 2. Enregistre le code dans <b>main.py</b>. 3. Lance <b>python main.py</b> dans un terminal.</p><p>Mentora n\'exécute pas Python dans le navigateur : aucune fausse exécution.</p></body></html>',testId);
   }
-  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:ui-monospace,monospace;background:#0d1117;color:#e6edf3;padding:20px;white-space:pre-wrap}</style></head><body><div id="out"></div>'+hook+'<script>var out=document.getElementById("out");console.log=function(){out.textContent+=Array.from(arguments).join(" ")+"\\n"};<\/script><script>\n'+code+'\n<\/script></body></html>';
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:ui-monospace,monospace;background:#fff;color:#111827;padding:20px;white-space:pre-wrap;line-height:1.6}h2{font-family:system-ui}</style>'+workHook(testId)+'</head><body><h2>▶️ Résultat du code</h2><div id="out"></div><script>var out=document.getElementById("out");console.log=function(){out.textContent+=Array.from(arguments).join(" ")+"\n"};<\/script><script>\n'+code+'\n<\/script></body></html>';
+}
+function finishWorkTest(id,result){
+  if(id!==workState.testId||!workState._resolve)return;
+  clearTimeout(workState._timer);clearTimeout(workState._grace);
+  const resolve=workState._resolve;workState._resolve=null;
+  workState.tested=true;workState.testPassed=!!result.ok;workState.health=result.health||workState.health;
+  workState.error=result.ok?"":String(result.error||"Test échoué");
+  const box=$("workError");
+  if(result.ok){
+    box.className="work-error";box.textContent="";$("workFixBtn").style.display="none";
+    setWorkStep(3);
+  }else{
+    box.textContent="❌ Erreur trouvée pendant le test :\n"+workState.error+"\nAppuie sur « Corriger avec Mentora » : je corrige et je reteste automatiquement.";
+    box.className="work-error show";$("workFixBtn").style.display="";
+    setWorkStep(2,"err");
+  }
+  resolve(result);
 }
 function testWork(){
+  if(workState.placeholder)return Promise.resolve({ok:false,placeholder:true});
   const code=$("workCode").value;
-  workState.error="";workState.tested=true;
+  const id=++workState.testId;
+  workState.error="";workState.tested=false;workState.testPassed=false;workState.health=null;
   $("workError").className="work-error";$("workError").textContent="";$("workFixBtn").style.display="none";
   setWorkStep(2);
-  $("workFrame").srcdoc=workPreviewDoc(code);
-  clearTimeout(testWork._t);
-  testWork._t=setTimeout(()=>{if(!workState.error)setWorkStep(3);},1800);
+  setWorkStatus("▶️ Étape 3/4 · Tester : je charge l'aperçu et je vérifie qu'il s'affiche sans erreur…");
+  return new Promise(resolve=>{
+    workState._resolve=resolve;
+    clearTimeout(workState._timer);clearTimeout(workState._grace);
+    workState._timer=setTimeout(()=>{
+      finishWorkTest(id,{ok:false,error:"L'aperçu n'a pas répondu au test (chargement bloqué ou page vide). Le code est gardé dans l'onglet Code."});
+    },6000);
+    $("workFrame").srcdoc=workPreviewDoc(code,workState.kind,id);
+  });
 }
 window.addEventListener("message",e=>{
   const frame=$("workFrame");
-  if(!frame||e.source!==frame.contentWindow)return;
-  if(e.data&&e.data.mentoraError){
-    workState.error=String(e.data.mentoraError);
-    const box=$("workError");box.textContent="❌ Erreur trouvée pendant le test :\n"+workState.error;box.className="work-error show";
-    $("workFixBtn").style.display="";setWorkStep(2,"err");
+  if(!frame||e.source!==frame.contentWindow||!e.data)return;
+  if(e.data.mentoraTestId!==workState.testId)return;
+  if(e.data.mentoraError){
+    finishWorkTest(workState.testId,{ok:false,error:String(e.data.mentoraError)});
+    return;
+  }
+  if(e.data.mentoraHealth){
+    const h=e.data.mentoraHealth;workState.health=h;
+    if(h.errors&&h.errors.length){finishWorkTest(workState.testId,{ok:false,error:h.errors.join("\n"),health:h});return;}
+    const isSite=workState.kind==="site";
+    const minText=isSite?80:15,minVis=isSite?5:1,minH=isSite?300:80;
+    if(h.textLen<minText||h.visible<minVis||h.height<minH){
+      finishWorkTest(workState.testId,{ok:false,health:h,error:"Aperçu vide ou invisible détecté (texte visible : "+h.textLen+" caractères, éléments visibles : "+h.visible+", hauteur : "+h.height+"px). Mentora doit corriger l'affichage au lieu de montrer un écran noir."});
+      return;
+    }
+    /* Petit délai de grâce pour les erreurs tardives avant de valider Terminé */
+    clearTimeout(workState._grace);
+    const id=workState.testId;
+    workState._grace=setTimeout(()=>finishWorkTest(id,{ok:true,health:workState.health}),900);
   }
 });
 function copyWorkCode(){
@@ -1839,20 +1933,54 @@ function restoreWorkVersion(idx){
   openWorkPanel(pr.title||"Projet Mentora",v.code,pr.kind||"site",false);
 }
 async function fixWorkError(){
+  if(workState.fixing)return;
   const u=currentUser();if(!u)return;
   const charge=chargeUsage(3,u);
   if(!charge.ok){addMsg("ai","⛔ Utilisation à "+fmtPct(charge.pct)+". "+usageResetText(charge)+".");return}
-  setWorkStep(1);
-  const code=$("workCode").value;
-  const prompt="Tu es Mentora Ex. Corrige ce code qui produit cette erreur : "+workState.error+"\nRenvoie une courte phrase puis le code complet corrigé dans un seul bloc de code, sans rien enlever d'autre.\n--- CODE ---\n"+code;
+  workState.fixing=true;
+  const explanations=[];
   try{
-    let t;
-    try{t=await geminiText(prompt,undefined,"gemini-3-flash-preview",45000)}catch(e){t=await geminiText(prompt)}
-    const m=t.match(/```(?:html|javascript|js)?\s*([\s\S]*?)```/);
-    const fixed=m?m[1].trim():t.trim();
-    openWorkPanel(loadProject().title||"Projet corrigé",fixed,workState.kind);
-    addMsg("ai","🔧 J'ai corrigé l'erreur et retesté dans la fenêtre de travail.");
-  }catch(e){setWorkStep(2,"err");addMsg("ai","Désolée, la correction automatique a échoué. L'erreur reste affichée dans la fenêtre de travail.");}
+    for(let attempt=1;attempt<=3;attempt++){
+      const code=$("workCode").value;
+      const err=workState.error||"Erreur inconnue pendant le test";
+      setWorkStep(1);
+      setWorkStatus("🔧 Correction tentative "+attempt+"/3 : je cherche la cause de « "+err.slice(0,120)+" », je corrige, puis je reteste…");
+      const prompt="Tu es Mentora Ex. Le projet ci-dessous échoue au test dans l'aperçu avec cette erreur précise :\n"+err+"\n"
+        +"Analyse le code, trouve la vraie cause, corrige-la sans enlever les fonctionnalités ni le design. Vérifie : scripts externes interdits, IDs présents, balises fermées, aucun élément invisible (opacity:0 sans déclencheur), fond et texte contrastés, JS sans erreur de syntaxe ni de référence.\n"
+        +"Réponds exactement ainsi : première ligne « CORRECTION: » suivie d'une phrase simple en français qui explique ce que tu as corrigé, puis le code complet corrigé dans un seul bloc de code.";
+      let t;
+      try{t=await geminiText(prompt+"\n--- CODE ---\n"+code,undefined,"gemini-3-flash-preview",90000)}
+      catch(e){setWorkStatus("⏳ Le modèle le plus fort est très demandé, je continue la correction avec le modèle rapide, sans interrompre…");t=await geminiText(prompt+"\n--- CODE ---\n"+code,undefined,undefined,90000)}
+      const expl=(t.match(/CORRECTION\s*:\s*(.+)/i)||[])[1];
+      if(expl)explanations.push("Tentative "+attempt+" : "+expl.trim());
+      const m=t.match(/```(?:html|javascript|js)?\s*([\s\S]*?)```/);
+      const fixed=(m?m[1]:t.replace(/^CORRECTION\s*:.*$/im,"")).trim();
+      if(!fixed||fixed===code){
+        explanations.push("Tentative "+attempt+" : aucun changement utile proposé.");
+        continue;
+      }
+      $("workCode").value=fixed;
+      const pr=loadProject();pr.code=fixed;pr.kind=workState.kind;
+      pr.versions=pr.versions||[];if(!pr.versions.some(v=>v.code===fixed))pr.versions.push({at:Date.now(),code:fixed,label:"Correction "+attempt});pr.versions=pr.versions.slice(-10);saveProject(pr);
+      renderWorkVersions();
+      setWorkStep(2);
+      setWorkStatus("▶️ Correction appliquée, je reteste automatiquement (tentative "+attempt+"/3)…");
+      const result=await testWork();
+      if(result.ok){
+        setWorkStatus("✅ Correction réussie et retestée : l'aperçu s'affiche sans erreur.\n"+explanations.join("\n"));
+        addMsg("ai","🔧 Correction réussie et retestée dans la fenêtre de travail ✅\n"+explanations.join("\n"));
+        return;
+      }
+      explanations.push("Retest "+attempt+" : encore en échec — "+String(result.error||"").slice(0,160));
+    }
+    setWorkStep(2,"err");
+    setWorkStatus("⚠️ Je n'ai pas réussi à corriger après 3 tentatives. Je préfère te le dire plutôt que d'afficher une fausse réussite.\n"+explanations.join("\n")+"\nErreur restante : "+workState.error);
+    addMsg("ai","⚠️ Correction non réussie après 3 tentatives, je ne vais pas faire semblant.\n"+explanations.join("\n")+"\nErreur restante affichée dans la fenêtre de travail. Tu peux réappuyer sur « Corriger avec Mentora » ou me décrire ce que tu vois.");
+  }catch(e){
+    setWorkStep(2,"err");
+    setWorkStatus("⚠️ La correction automatique a été interrompue par le service IA. L'erreur reste affichée ci-dessous, le code n'a pas été perdu.");
+    addMsg("ai","Désolée, la correction automatique a été interrompue par le service IA. L'erreur reste affichée dans la fenêtre de travail.");
+  }finally{workState.fixing=false;}
 }
 function extractWorkFromReply(t){
   const hm=String(t).match(/```html\s*([\s\S]*?)```/);
@@ -1932,22 +2060,37 @@ function setWorkStatus(txt){
   el.textContent=txt||"";el.classList.toggle("show",!!txt);
 }
 async function siteModelCall(prompt){
-  /* Modèle fort d'abord, un nouvel essai s'il est en quota, puis modèle rapide avec le même prompt pro */
-  try{return await geminiText(prompt,undefined,"gemini-3-flash-preview",90000)}
-  catch(e1){
-    setWorkStatus("⏳ Le modèle le plus fort est très demandé, je réessaie une fois pour garder la qualité…");
-    await sleep(4000);
-    try{return await geminiText(prompt,undefined,"gemini-3-flash-preview",90000)}
-    catch(e2){
-      setWorkStatus("⏳ Modèle fort indisponible, je continue avec le modèle rapide et le même niveau d'exigence…");
-      return await geminiText(prompt,undefined,undefined,90000);
+  /* Modèle fort d'abord ; si quota récent connu, secours immédiat sans interrompre la création */
+  let lastFail=0;try{lastFail=Number(localStorage.getItem("mentora_strong_fail")||0)}catch(e){}
+  if(Date.now()-lastFail>120000){
+    try{const r=await geminiText(prompt,undefined,"gemini-3-flash-preview",90000);try{localStorage.removeItem("mentora_strong_fail")}catch(e){}return r;}
+    catch(e1){
+      try{localStorage.setItem("mentora_strong_fail",String(Date.now()))}catch(e){}
+      setWorkStatus("⏳ Le modèle le plus fort est très demandé en ce moment. Pas d'inquiétude : je continue ta création sans l'interrompre, avec le modèle rapide et le même niveau d'exigence, puis je teste le résultat.");
     }
+  }else{
+    setWorkStatus("⏳ Je continue ta création avec le modèle rapide (le plus fort est saturé), même niveau d'exigence, puis je teste le résultat.");
   }
+  return await geminiText(prompt,undefined,undefined,90000);
 }
+let siteFlowRunning=false;let siteFlowQueued=null;
 async function siteFlow(text,u){
+  /* Une seule création à la fois : la 2e demande attend proprement, jamais deux flux qui s'écrasent */
+  if(siteFlowRunning){
+    siteFlowQueued={text,u};
+    setWorkStatus("⏳ Une création est déjà en cours. Ta nouvelle demande est en file d'attente : elle commencera juste après, sans mélanger les deux sites.");
+    while(siteFlowRunning)await sleep(500);
+    if(siteFlowQueued&&siteFlowQueued.text!==text)return "⏳ Ta demande a été remplacée par la plus récente, qui est en cours dans la fenêtre de travail.";
+    siteFlowQueued=null;
+  }
+  siteFlowRunning=true;
+  try{return await siteFlowOnce(text,u);}
+  finally{siteFlowRunning=false;}
+}
+async function siteFlowOnce(text,u){
   const editing=isProjectEdit(text);
   const current=editing?(loadProject().code||""):"";
-  openWorkPanel(editing?"Modification du site":"Création du site",current||"Mentora prépare ton site…","site",false);
+  openWorkPanel(editing?"Modification du site":"Création du site",current||"Mentora prépare ton site…","site",false,{placeholder:!current});
   setWorkStep(0);
   setWorkStatus(editing?"🧠 Je relis ton site actuel et j'applique seulement ta modification, sans tout recommencer…":"🧠 Brief en cours : sujet, public, couleurs, sections et interactions adaptées à ta demande…");
   const memKey="lia_memoire_";let perso="";try{perso=localStorage.getItem(memKey+(sessionEmail()||"guest"))||""}catch(e){}
@@ -1975,13 +2118,17 @@ async function siteFlow(text,u){
   setWorkStep(2);setWorkStatus("▶️ Site prêt, je le teste dans l'aperçu…");
   const titleMatch=html.match(/<title>([^<]+)<\/title>/i);
   const title=titleMatch?titleMatch[1].trim().slice(0,60):"Site Mentora";
-  openWorkPanel(title,html,"site");
-  setTimeout(()=>setWorkStatus(check.ok?"✅ Site complet et testé : aperçu ci-dessus, code dans l'onglet Code, téléchargeable. Dis-moi une modification, je l'applique sans tout recommencer.":"⚠️ Site affiché, mais contrôle qualité incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille."),2000);
-  const intro=editing?"✅ Modification appliquée, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code.";
+  const testResult=await openWorkPanel(title,html,"site");
+  if(testResult&&testResult.ok){
+    setWorkStatus(check.ok?"✅ Étape 4/4 · Terminé : site complet, aperçu testé sans erreur, code dans l'onglet Code, téléchargeable. Dis-moi une modification, je l'applique sans tout recommencer.":"⚠️ Aperçu testé sans erreur, mais contrôle qualité incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.");
+  }else{
+    setWorkStatus("⚠️ Le site est créé mais le test de l'aperçu a trouvé un problème : "+String((testResult&&testResult.error)||workState.error||"erreur inconnue")+" Appuie sur « Corriger avec Mentora » : correction et retest automatiques.");
+  }
+  const intro=(testResult&&testResult.ok)?(editing?"✅ Modification appliquée et retestée, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code."):"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora ».";
   return intro+"\n\n```html\n"+html+"\n```\n\nPour le mettre en ligne : télécharge le fichier avec le bouton ⬇️, nomme-le index.html, puis dépose-le sur GitHub Pages ou Vercel. Dis-moi ce que tu veux changer (couleurs, sections, prix, textes), je modifie ce site sans tout recommencer.";
 }
 async function discordServerFlow(text,u){
-  openWorkPanel("Serveur Discord","Préparation du plan de ton serveur…","discord",false);
+  openWorkPanel("Serveur Discord","Mentora prépare le plan de ton serveur…","discord",false,{placeholder:true});
   setWorkStep(0);
   const prompt="Tu es Mentora Ex. L'utilisateur veut créer un serveur Discord. Demande : "+text+"\nPrépare le PLAN COMPLET et concret du serveur, en français simple : nom proposé, catégories et salons dans l'ordre (avec emojis), rôles dans l'ordre, permissions de chaque rôle, salon de bienvenue, règlement court, tickets, vocal. Si le thème n'est pas précisé, propose un serveur communautaire propre et dis à la fin quelle question poser pour personnaliser. Texte clair, étapes numérotées, pas de code.";
   setWorkStep(1);
@@ -2190,7 +2337,7 @@ function downloadRobloxPdf(){
   a.download="mentora-projet-roblox-guide.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 async function robloxFlow(text,u){
-  openWorkPanel("Projet Roblox","Mentora comprend ton jeu…","roblox",false);
+  openWorkPanel("Projet Roblox","Mentora comprend ton jeu…","roblox",false,{placeholder:true});
   setWorkStep(0);setTimeout(()=>setWorkStep(1),600);
   const editing=isProjectEdit(text)&&loadProject().kind==="roblox";
   const prompt="Tu es Mentora EX IA, mode Claude de Mentora (tu n'es pas réellement Claude). Crée un projet Roblox COMPLET et fonctionnel en Luau, sans code tronqué, sans points de suspension.\n"
