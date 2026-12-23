@@ -350,6 +350,13 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 .work-actions #workFixBtn{grid-column:1/-1;background:#fff7ed;border-color:#fed7aa;color:#9a3412}
 .work-actions #workCancelBtn,.work-actions #workRetryBtn{grid-column:1/-1}
 @media(max-width:820px){.work-body{padding:0 8px}.work-body iframe{min-height:36dvh;border-radius:0 0 14px 14px}.work-steps span{font-size:.68rem}.work-status{font-size:.88rem}.work-actions{position:static}}
+
+/* v80 progression + aide navigateur intégré */
+.work-progress{height:6px;background:#dde4f3;margin:8px 10px 0;border-radius:99px;overflow:hidden}
+.work-progress i{display:block;height:100%;width:25%;background:linear-gradient(90deg,#2563eb,#16a34a);border-radius:99px;transition:width .4s}
+.work-inapp{display:none;margin:8px 10px 0;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.45}
+.work-inapp.show{display:block}
+.work-inapp button{margin-top:8px;background:#9a3412;color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:800;min-height:40px}
 </style>
 </head>
 <body>
@@ -660,7 +667,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
    <aside class="work-panel" id="workPanel" aria-label="Fenêtre de travail Mentora">
     <div class="work-head"><b id="workTitle">🛠️ Fenêtre de travail</b><button type="button" onclick="toggleWorkPanel(false)" aria-label="Fermer la fenêtre de travail">✕ Fermer</button></div>
     <div class="work-steps" id="workSteps"><span data-step="0">1 Comprendre</span><span data-step="1">2 Coder</span><span data-step="2">3 Tester</span><span data-step="3">4 Terminé</span></div>
-    <div class="work-status" id="workStatus" aria-live="polite"></div>
+    <div class="work-progress" aria-hidden="true"><i id="workProgressFill"></i></div><div class="work-inapp" id="workInApp"></div><div class="work-status" id="workStatus" aria-live="polite"></div>
     <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">👀 Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button></div>
     <div class="work-body">
      <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
@@ -1951,10 +1958,12 @@ function toggleWorkPanel(open){const el=$("workPanel");if(el)el.classList.toggle
       _workRestoring=true;
       try{openWorkPanel(pr.title||"Projet Mentora",pr.code,pr.kind||"site",false);}finally{_workRestoring=false;}
     }}}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=80";if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>mentoraToast("🔗 Lien copié : colle-le dans Safari."));else mentoraToast(url);}
+function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok/i.test(ua)?"TikTok":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML="📱 Tu es dans le navigateur de <b>"+app+"</b> : l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">🔗 Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
   if(n===3&&!workState.testPassed){n=2;state="err";}
-  workState.step=n;
+  workState.step=n;const pf=$("workProgressFill");if(pf)pf.style.width=((n+1)*25)+"%";checkInAppBrowser();
   document.querySelectorAll("#workSteps span").forEach((el,i)=>{
     el.className=i<n?"done":(i===n?(state||"on"):"");
   });
