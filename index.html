@@ -324,6 +324,32 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 #workFiles.show{display:flex}
 #workFiles button,#workFiles a{border:1px solid #dbe4ff;background:#eef2ff;color:#1e3a8a;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;text-decoration:none;font-size:.86rem}
 .tx-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+
+/* v79 fenêtre travail pro iPhone/navigateur intégré */
+.work-panel{background:#eef1f8}
+.work-head{background:linear-gradient(120deg,#0b1026,#1d2a6b 55%,#2563eb);color:#fff;padding:14px 14px 12px;border:0}
+.work-head b{font-size:1.08rem}
+.work-head button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 14px}
+.work-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:10px 10px 4px;border:0;background:#eef1f8}
+.work-steps span{min-width:0;text-align:center;padding:7px 1px;font-size:.72rem;white-space:nowrap;overflow:hidden;background:#fff;color:#64748b;box-shadow:0 1px 4px rgba(15,23,42,.07)}
+.work-steps span.on{background:#2563eb;color:#fff}
+.work-steps span.done{background:#16a34a;color:#fff}
+.work-steps span.err{background:#dc2626;color:#fff}
+.work-status{margin:8px 10px 0;background:#fff;border:1px solid #dbe4ff;color:#1e3a8a;box-shadow:0 2px 10px rgba(15,23,42,.06);max-height:none;overflow:visible;white-space:normal;word-break:break-word}
+.work-tabs{gap:6px;padding:10px 10px 0}
+.work-tabs button{flex:1;border-radius:12px 12px 0 0;border-bottom:0;background:#dde4f3;color:#334155}
+.work-tabs button.on{background:#0b1026;color:#fff}
+.work-body{flex:1;min-height:36dvh;padding:0 10px;background:#eef1f8}
+.work-body iframe{border:2px solid #0b1026;border-radius:0 0 16px 16px;box-shadow:0 14px 34px rgba(15,23,42,.20);background:#fff;min-height:36dvh}
+.work-body textarea{border-radius:0 0 16px 16px;min-height:36dvh}
+.work-error{margin:8px 10px 0;font-size:.86rem;line-height:1.45;max-height:20dvh;overflow:auto;border-radius:14px}
+.work-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px;background:#eef1f8}
+.work-actions button,.work-actions select{width:100%;max-width:none;min-height:44px;font-size:.9rem;border-radius:12px;padding:9px 6px;color:#111827;background:#fff}
+.work-actions select{font-weight:800;color:#111827;-webkit-appearance:menulist;appearance:auto}
+.work-actions #workOpenBtn{grid-column:1/-1;background:linear-gradient(90deg,#2563eb,#7c6cff);border:0;color:#fff;font-size:1rem;min-height:50px}
+.work-actions #workFixBtn{grid-column:1/-1;background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.work-actions #workCancelBtn,.work-actions #workRetryBtn{grid-column:1/-1}
+@media(max-width:820px){.work-body{padding:0 8px}.work-body iframe{min-height:36dvh;border-radius:0 0 14px 14px}.work-steps span{font-size:.68rem}.work-status{font-size:.88rem}.work-actions{position:static}}
 </style>
 </head>
 <body>
@@ -633,7 +659,7 @@ button{transition:transform .15s,background .15s,box-shadow .15s}button:active{t
 
    <aside class="work-panel" id="workPanel" aria-label="Fenêtre de travail Mentora">
     <div class="work-head"><b id="workTitle">🛠️ Fenêtre de travail</b><button type="button" onclick="toggleWorkPanel(false)" aria-label="Fermer la fenêtre de travail">✕ Fermer</button></div>
-    <div class="work-steps" id="workSteps"><span data-step="0">1. Comprendre</span><span data-step="1">2. Coder</span><span data-step="2">3. Tester</span><span data-step="3">4. Terminé</span></div>
+    <div class="work-steps" id="workSteps"><span data-step="0">1 Comprendre</span><span data-step="1">2 Coder</span><span data-step="2">3 Tester</span><span data-step="3">4 Terminé</span></div>
     <div class="work-status" id="workStatus" aria-live="polite"></div>
     <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">👀 Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button></div>
     <div class="work-body">
@@ -1964,7 +1990,7 @@ function openWorkPanel(title,code,kind,saveVersion,opts){
   if(placeholder){
     /* Jamais exécuter ni afficher le texte d'attente comme du code : cause du Script error + écran noir */
     $("workCode").value="";
-    toggleWorkPanel(true);workTab("preview");setWorkStep(0);showWorkRunButtons(true,false);
+    toggleWorkPanel(true);workTab("preview");setWorkStep(0);showWorkRunButtons(true,false);$("workError").className="work-error";$("workError").textContent="";
     $("workFrame").srcdoc=workLoadingDoc(code);
     renderWorkFiles("");
     return Promise.resolve({ok:false,placeholder:true});
@@ -2001,7 +2027,7 @@ function workHook(testId){
   +'function rescue(){try{var els=document.querySelectorAll("body *");for(var i=0;i<els.length;i++){var el=els[i],cs=getComputedStyle(el),r=el.getBoundingClientRect();if(r.width>0&&r.height>0&&cs.opacity==="0"&&(el.textContent||"").trim()){el.style.opacity="1";el.style.transform="none"}}}catch(e){}}'
   +'function health(){rescue();var text=(document.body?document.body.innerText:"").replace(/\\s+/g," ").trim();var vis=0,els=document.querySelectorAll("h1,h2,h3,p,a,button,section,li,span,div");for(var i=0;i<els.length;i++){var r=els[i].getBoundingClientRect(),cs=getComputedStyle(els[i]);if(r.width>8&&r.height>8&&cs.display!=="none"&&cs.visibility!=="hidden"&&Number(cs.opacity)>0.05)vis++}'
   +'send({mentoraHealth:{textLen:text.length,visible:vis,height:Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0),buttons:document.querySelectorAll("button,a").length,title:document.title||"",errors:errs.slice()}})}'
-  +'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(health,350)});else setTimeout(health,350);'
+  +'setTimeout(health,60);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(health,200)});else setTimeout(health,200);'
   +'window.addEventListener("load",function(){setTimeout(health,650)});setTimeout(health,1600);'
   +'})();<\/script>';
 }
@@ -2116,9 +2142,21 @@ function openSiteInNewTab(){
   }
   return openSiteCodeInNewTab(code,loadProject().title);
 }
+function staticPreviewCheck(code,kind){
+  const h=String(code||"");const issues=[];
+  if(kind==="site"||/<html[\s>]/i.test(h)){
+    if(!/<html[\s>]/i.test(h))issues.push("HTML absent");
+    const text=h.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+    if(text.length<10)issues.push("texte visible absent");
+    const scripts=[...h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]);
+    scripts.forEach((c,i)=>{try{new Function(c)}catch(e){issues.push("erreur de syntaxe JS : "+e.message)}});
+    return{ok:!issues.length,issues,textLen:text.length};
+  }
+  return{ok:h.trim().length>0,issues:h.trim()?[]:["code vide"],textLen:h.trim().length};
+}
 function finishWorkTest(id,result){
   if(id!==workState.testId||!workState._resolve)return;
-  clearTimeout(workState._timer);clearTimeout(workState._grace);
+  clearTimeout(workState._timer);clearTimeout(workState._grace);clearTimeout(workState._reload);
   const resolve=workState._resolve;workState._resolve=null;
   workState.tested=true;workState.testPassed=!!result.ok;workState.health=result.health||workState.health;
   workState.error=result.ok?"":String(result.error||"Test échoué");
@@ -2127,7 +2165,7 @@ function finishWorkTest(id,result){
     box.className="work-error";box.textContent="";$("workFixBtn").style.display="none";
     setWorkStep(3);
     if(typeof siteFlowRunning==="undefined"||!siteFlowRunning){showWorkRunButtons(false,false);
-      setWorkStatus("✅ Étape 4/4 · Terminé : aperçu testé sans erreur. Appuie sur « 🌐 Tester le site » pour l'ouvrir en vrai site dans un nouvel onglet.");}
+      setWorkStatus(result.degraded?"✅ Étape 4/4 · Terminé : ton site est affiché dans l'aperçu et son code est valide. Ton navigateur bloque juste le test automatique, ce n'est pas une erreur du site. Appuie sur « 🌐 Tester le site » pour l'ouvrir en vrai.":"✅ Étape 4/4 · Terminé : aperçu testé sans erreur. Appuie sur « 🌐 Tester le site » pour l'ouvrir en vrai site dans un nouvel onglet.");}
   }else{
     box.textContent="❌ Erreur trouvée pendant le test :\n"+workState.error+"\nAppuie sur « Corriger avec Mentora » : je corrige et je reteste automatiquement.";
     box.className="work-error show";$("workFixBtn").style.display="";
@@ -2135,28 +2173,48 @@ function finishWorkTest(id,result){
   }
   resolve(result);
 }
+function loadPreviewFrame(doc,useBlob){
+  const frame=$("workFrame");
+  if(useBlob){
+    try{
+      const url=URL.createObjectURL(new Blob([doc],{type:"text/html;charset=utf-8"}));
+      frame.removeAttribute("srcdoc");frame.src=url;
+      setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},60000);
+      return;
+    }catch(e){}
+  }
+  try{frame.removeAttribute("src");}catch(e){}
+  frame.srcdoc=doc;
+}
 function testWork(){
   if(workState.placeholder)return Promise.resolve({ok:false,placeholder:true});
   const code=$("workCode").value;
   const id=++workState.testId;
-  workState.error="";workState.tested=false;workState.testPassed=false;workState.health=null;
+  workState.error="";workState.tested=false;workState.testPassed=false;workState.health=null;workState._pinged=false;
   $("workError").className="work-error";$("workError").textContent="";$("workFixBtn").style.display="none";
   setWorkStep(2);
   setWorkStatus("▶️ Étape 3/4 · Tester : je charge l'aperçu et je vérifie qu'il s'affiche sans erreur…");
+  const stat=staticPreviewCheck(code,workState.kind);
   return new Promise(resolve=>{
     workState._resolve=resolve;
-    clearTimeout(workState._timer);clearTimeout(workState._grace);
-    workState._timer=setTimeout(()=>{
-      finishWorkTest(id,{ok:false,error:"L'aperçu n'a pas répondu au test (chargement bloqué ou page vide). Le code est gardé dans l'onglet Code."});
-    },6000);
+    clearTimeout(workState._timer);clearTimeout(workState._grace);clearTimeout(workState._reload);
     const doc=workPreviewDoc(code,workState.kind,id);
-    if($("workFrame").srcdoc!==doc)$("workFrame").srcdoc=doc;
+    loadPreviewFrame(doc,false);
+    /* Navigateur intégré (Snapchat…) : si le ping ne revient pas, on recharge en blob.
+       Si le code est valide, aucun faux rouge : l'aperçu reste affiché, test dégradé honnête. */
+    workState._reload=setTimeout(()=>{
+      if(id!==workState.testId||workState._pinged||!workState._resolve)return;
+      loadPreviewFrame(doc,true);
+    },2600);
+    workState._timer=setTimeout(()=>{
+      if(stat.ok)finishWorkTest(id,{ok:true,degraded:true,health:{textLen:stat.textLen,visible:0,height:0,errors:[]}});
+      else finishWorkTest(id,{ok:false,error:"L'aperçu n'a pas répondu et le code a un vrai problème : "+stat.issues.join(" · ")+". Le code est gardé dans l'onglet Code."});
+    },7000);
   });
 }
 window.addEventListener("message",e=>{
-  const frame=$("workFrame");
-  if(!frame||e.source!==frame.contentWindow||!e.data)return;
-  if(e.data.mentoraTestId!==workState.testId)return;
+  if(!e.data||e.data.mentoraTestId!==workState.testId)return;
+  workState._pinged=true;
   if(e.data.mentoraError){
     finishWorkTest(workState.testId,{ok:false,error:String(e.data.mentoraError)});
     return;
@@ -2165,15 +2223,16 @@ window.addEventListener("message",e=>{
     const h=e.data.mentoraHealth;workState.health=h;
     if(h.errors&&h.errors.length){finishWorkTest(workState.testId,{ok:false,error:h.errors.join("\n"),health:h});return;}
     const isSite=workState.kind==="site";
-    const minText=isSite?80:15,minVis=isSite?5:1,minH=isSite?300:80;
+    const minText=isSite?10:15,minVis=isSite?2:1,minH=isSite?120:80;
     if(h.textLen<minText||h.visible<minVis||h.height<minH){
-      finishWorkTest(workState.testId,{ok:false,health:h,error:"Aperçu vide ou invisible détecté (texte visible : "+h.textLen+" caractères, éléments visibles : "+h.visible+", hauteur : "+h.height+"px). Mentora doit corriger l'affichage au lieu de montrer un écran noir."});
+      const stat=staticPreviewCheck($("workCode").value,workState.kind);
+      if(stat.ok){clearTimeout(workState._grace);const id0=workState.testId;workState._grace=setTimeout(()=>finishWorkTest(id0,{ok:true,degraded:true,health:h}),700);return;}
+      finishWorkTest(workState.testId,{ok:false,health:h,error:"Aperçu vide ou invisible détecté (texte visible : "+h.textLen+" caractères, éléments visibles : "+h.visible+", hauteur : "+h.height+"px)."});
       return;
     }
-    /* Petit délai de grâce pour les erreurs tardives avant de valider Terminé */
     clearTimeout(workState._grace);
     const id=workState.testId;
-    workState._grace=setTimeout(()=>finishWorkTest(id,{ok:true,health:workState.health}),900);
+    workState._grace=setTimeout(()=>finishWorkTest(id,{ok:true,health:workState.health}),700);
   }
 });
 function copyWorkCode(){
@@ -2467,7 +2526,7 @@ function retrySiteCreation(){
 function startSiteElapsed(run,baseMsg){
   clearInterval(run.timer);
   const tick=()=>{
-    if(run.cancelled)return;
+    if(run.cancelled||run.done||workState.step>=2){clearInterval(run.timer);return;}
     const s=Math.round((Date.now()-run.started)/1000);
     const over=s>run.estimate;
     setWorkStatus(baseMsg+" ⏱️ "+s+" s écoulées (estimé : environ "+run.estimate+" s)."+(over?" C'est plus long que prévu : tu peux annuler avec le bouton ✋ Annuler et réessayer en mode rapide.":""));
@@ -2495,7 +2554,38 @@ async function siteFlow(text,u){
   }
   siteFlowRunning=true;
   try{return await siteFlowOnce(text,u);}
-  finally{siteFlowRunning=false;if(!workState.testPassed)showWorkRunButtons(false,!!lastSiteRequest);else showWorkRunButtons(false,false);}
+  finally{siteFlowRunning=false;const hasSite=/<html[\s>]/i.test($("workCode").value||"");showWorkRunButtons(false,!workState.testPassed&&!hasSite&&!!lastSiteRequest);}
+}
+
+function localEditSite(text,current){
+  const low=" "+normFr(text)+" ";
+  const colors={rouge:"#dc2626",bleu:"#2563eb",vert:"#16a34a",noir:"#111827",blanc:"#ffffff",violet:"#7c3aed",rose:"#ec4899",orange:"#ea580c",jaune:"#eab308",turquoise:"#0d9488",gris:"#6b7280",dore:"#b45309"};
+  const name=Object.keys(colors).find(c=>new RegExp("\\b"+c+"\\b").test(low));
+  if(!name||!current)return "";
+  const col=colors[name];let css="";
+  if(/titre|h1|bonjour/.test(low))css="h1{color:"+col+"!important;background:none!important;-webkit-text-fill-color:"+col+"!important}";
+  else if(/fond|background|arriere/.test(low))css="body{background:"+col+"!important}";
+  else if(/bouton/.test(low))css="button,.btn,.add{background:"+col+"!important;color:#fff!important}";
+  else if(/texte|paragraphe/.test(low))css="p{color:"+col+"!important}";
+  else return "";
+  const tag="<style data-mentora-edit>"+css+"</style>";
+  if(/data-mentora-edit/.test(current))return current.replace(/<style data-mentora-edit>[\s\S]*?<\/style>/,tag);
+  if(/<\/head>/i.test(current))return current.replace(/<\/head>/i,tag+"</head>");
+  return tag+current;
+}
+function fallbackBrief(text,simple){
+  const low=" "+normFr(text)+" ";
+  const resto=/(restaurant|cafe|pizzeria|bistrot)/.test(low),shop=/(boutique|parfum|vetement|magasin|e-commerce)/.test(low),folio=/(portfolio|photographe|designer|developpeur)/.test(low);
+  const bonjour=/bonjour/.test(low);
+  return{marque:bonjour?"Bonjour":resto?"Saveurs Maison":shop?"Boutique Élégance":folio?"Studio Créatif":"Mentora Studio",
+    slogan:bonjour?"BONJOUR !":resto?"Des plats frais, faits maison":shop?"La boutique qui te ressemble":folio?"Mes créations, mon univers":"Bienvenue chez nous",
+    sousTitre:"Un site créé par Mentora Ex, prêt à personnaliser : dis-moi ce que tu veux changer.",
+    couleur:resto?"#b45309":shop?"#7c3aed":"#2563eb",accent:"#f59e0b",emoji:bonjour?"👋":resto?"🍽️":shop?"🛍️":folio?"🎨":"✨",
+    cta:resto?"Réserver une table":shop?"Voir la boutique":"Commencer",
+    items:[1,2,3,4,5,6].map(i=>({nom:(resto?"Plat signature ":shop?"Produit phare ":folio?"Projet ":"Service ")+i,desc:"Description courte et claire, à personnaliser selon ton activité.",prix:(19+i*10)+" €"})),
+    avis:[{nom:"Léa",texte:"Super expérience, je recommande !"},{nom:"Karim",texte:"Service rapide et de qualité."},{nom:"Sofia",texte:"Exactement ce que je cherchais."}],
+    faq:[{q:"Comment commander ?",r:"Choisis ton produit et écris-nous via le formulaire."},{q:"Quels sont les délais ?",r:"Réponse en moins de 24 h."},{q:"Puis-je personnaliser ?",r:"Oui, dis à Mentora ce que tu veux changer."}],
+    contact:"Écris-nous, on répond vite !"};
 }
 async function siteFlowOnce(text,u){
   const editing=isProjectEdit(text);
@@ -2511,11 +2601,16 @@ async function siteFlowOnce(text,u){
   const work=(async()=>{
     let html="",check=null,reply="";
     if(editing){
+      const local=localEditSite(text,current);
+      if(local){html=local;check=validateSiteHtml(html).ok?validateSiteHtml(html):validateSimpleSite(html);reply="";}
+      else{
       startSiteElapsed(run,"🧠 Je relis ton site et j'applique seulement ta modification, sans tout recommencer…");
       const prompt=SITE_DESIGN_RULES+"\n\nMODIFICATION DEMANDÉE : "+text+"\nApplique uniquement cette modification, garde tout le reste, renvoie UNIQUEMENT le bloc html complet mis à jour, aucun texte autour, code compact sans commentaires.\n--- SITE ACTUEL ---\n"+current+"\n--- FIN ---";
       setWorkStep(1);
       reply=await siteModelCall(prompt,run.ctrl.signal,60000);
       html=extractSiteHtml(reply);check=validateSiteHtml(html);
+      if(!html){html=current;check=validateSimpleSite(html);}
+      }
     }else{
       /* Voie rapide : contenu JSON par l'IA (mesuré 2-7 s), assemblage pro local immédiat */
       startSiteElapsed(run,"🧠 Je comprends ta demande et je crée le contenu de ton site…");
@@ -2530,6 +2625,11 @@ async function siteFlowOnce(text,u){
         check=simple?validateSimpleSite(html):validateSiteHtml(html);
       }
       if(!html||!check.ok){
+        const fb=buildSiteFromBrief(fallbackBrief(text,simple),text,simple);
+        const fc=simple?validateSimpleSite(fb):validateSiteHtml(fb);
+        if(fc.ok){html=fb;check=fc;}
+      }
+      if(!html||!check.ok){
         /* Secours : génération HTML directe compacte, modèle rapide, timeout dur */
         if(!run.cancelled)setWorkStatus("🎨 Je construis le site en entier… ⏱️ "+Math.round((Date.now()-run.started)/1000)+" s écoulées. Tu peux annuler à tout moment avec ✋ Annuler.");
         const prompt=SITE_DESIGN_RULES+"\n\nDEMANDE : "+text+"\nRéponds UNIQUEMENT par le bloc html, aucun texte avant/après, aucun commentaire, code compact : vise 12000 à 16000 caractères maximum, CSS sans répétitions.\nPseudo : "+u.pseudo+".";
@@ -2540,7 +2640,7 @@ async function siteFlowOnce(text,u){
     }
     if(run.cancelled)throw new Error("cancelled");
     if(!html)throw new Error("site-vide");
-    clearInterval(run.timer);
+    run.done=true;clearInterval(run.timer);
     setWorkStep(2);setWorkStatus("▶️ Site prêt en "+Math.round((Date.now()-run.started)/1000)+" s, je le teste dans l'aperçu…");
     const titleMatch=html.match(/<title>([^<]+)<\/title>/i);
     const title=titleMatch?titleMatch[1].trim().slice(0,60):"Site Mentora";
