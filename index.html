@@ -223,6 +223,33 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 #photoPreview{display:flex;gap:6px;flex:0 1 auto;max-width:min(46vw,270px);overflow-x:auto;padding:2px}#photoPreview[hidden]{display:none}#photoPreview .photo-thumb{position:relative;flex:0 0 auto;width:46px;height:46px}#photoPreview img{width:46px;height:46px;object-fit:cover;border-radius:12px;display:block}#photoPreview button{position:absolute;top:2px;right:2px;width:18px;height:18px;border:none;border-radius:50%;background:rgba(17,17,17,.85);color:#fff;font-size:.65rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .gpt .msg.me img.user-photo{max-width:min(260px,100%);height:auto;border-radius:14px;display:block;margin-bottom:8px}
 .gpt .msg.me .user-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}.gpt .msg.me .user-photos img.user-photo{width:100%;height:100%;max-width:none;object-fit:cover;margin:0;aspect-ratio:1}
+/* Fenêtre de travail Mentora + jauge d'utilisation */
+.usage-wrap{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.usage-bar{width:min(220px,50vw);height:8px;border-radius:99px;background:#ececf1;overflow:hidden;display:inline-block;vertical-align:middle}
+.usage-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#7c6cff);border-radius:99px;transition:width .4s}
+.work-panel{position:fixed;top:0;right:0;height:100dvh;width:min(720px,58vw);z-index:130;background:#fff;color:#0d0d0d;box-shadow:-20px 0 60px rgba(0,0,0,.25);display:none;flex-direction:column}
+.work-panel.open{display:flex}
+.work-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #e5e5e5}
+.work-head b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.work-head button,.work-actions button,.work-tabs button{border:1px solid #e0e0e0;background:#fff;color:#0d0d0d;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
+.work-head button:hover,.work-actions button:hover,.work-tabs button:hover{background:#f4f4f5}
+.work-steps{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:.85rem}
+.work-steps span{padding:5px 10px;border-radius:99px;background:#f4f4f5;color:#6b7280;font-weight:700}
+.work-steps span.on{background:#2563eb;color:#fff}
+.work-steps span.done{background:#dcfce7;color:#166534}
+.work-steps span.err{background:#fee2e2;color:#b91c1c}
+.work-tabs{display:flex;gap:8px;padding:10px 16px 0}
+.work-tabs button.on{background:#0d0d0d;color:#fff}
+.work-body{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column}
+.work-body iframe{flex:1;width:100%;border:1px solid #e5e5e5;border-radius:14px;background:#fff;min-height:0}
+.work-body textarea{flex:1;width:100%;border:1px solid #e5e5e5;border-radius:14px;background:#0d1117;color:#e6edf3;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;resize:none;min-height:0;box-sizing:border-box}
+.work-error{display:none;margin:0 16px 10px;background:#fff1f0;border:1px solid #fecaca;color:#b91c1c;border-radius:12px;padding:10px 14px;font-size:.9rem;white-space:pre-wrap;word-break:break-word}
+.work-error.show{display:block}
+.work-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 16px 16px}
+.work-actions select{border:1px solid #e0e0e0;border-radius:10px;padding:8px;background:#fff;max-width:180px}
+.work-actions a{font-weight:800;color:#2563eb}
+@media(max-width:820px){.work-panel{width:100vw}}
+
 </style>
 </head>
 <body>
@@ -286,14 +313,14 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 
  <section id="offres">
   <h2 data-i18n="plansTitle">Quatre formules</h2>
-  <p class="sub">Commence gratuitement, passe à Premium quand tu veux plus de messages et plus de capacités.</p>
+  <p class="sub">Commence gratuitement, passe à Premium quand tu veux une plus grande réserve d'utilisation et plus de capacités.</p>
   <div class="grid plans">
    <div class="card plan">
     <h3>Gratuit</h3>
     <div class="price">0 €</div>
     <p>Pour découvrir Mentora Ex.</p>
     <ul>
-     <li>Mentora Ex : 15 messages / 24 h</li>
+     <li>Utilisation : 100 % / 24 h (petite question ≈ 1 %, image ≈ 5 %, projet ≈ 10 %)</li>
      <li>Discussion naturelle + mémoire de conversation</li>
      <li>Photos et devoirs</li>
      <li class="no">Messages illimités</li>
@@ -304,10 +331,10 @@ body.lia-mode .gpt-note{flex:0 0 auto}
     <span class="tag">⭐ LE PLUS CHOISI</span>
     <h3>Premium</h3>
     <div class="price">9,99 €<small>/mois</small></div>
-    <p>Plus de messages et une meilleure expérience.</p>
+    <p>Réserve d'utilisation ×10 et création de projets.</p>
     <ul>
      <li>Tout le Gratuit</li>
-     <li>Plus de messages que Gratuit</li>
+     <li>Réserve d'utilisation ×10 par rapport au Gratuit</li>
      <li>Photos, images et sites dans le chat</li>
      <li>Réponses plus détaillées</li>
     </ul>
@@ -316,10 +343,10 @@ body.lia-mode .gpt-note{flex:0 0 auto}
    <div class="card plan">
     <h3>Premium</h3>
     <div class="price">29,99 €<small>/mois</small></div>
-    <p>Encore plus de messages et de capacités.</p>
+    <p>Réserve d'utilisation ×40 et projets complexes.</p>
     <ul>
      <li>Tout Premium 9,99 €</li>
-     <li>Limite de messages plus importante</li>
+     <li>Réserve d'utilisation ×40 par rapport au Gratuit</li>
      <li>Projets plus complexes, en priorité</li>
     </ul>
     <button class="btn" onclick="choosePlan('pro')">Choisir Premium 29,99 €</button>
@@ -493,6 +520,7 @@ body.lia-mode .gpt-note{flex:0 0 auto}
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
       <span class="gpt-title">MENTORA DÉMO</span>
       <span class="gpt-right">
+<button class="gpt-ico" id="workReopen" onclick="toggleWorkPanel(true)" aria-label="Fenêtre de travail" title="Fenêtre de travail" style="display:none">🛠️</button>
 <button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬</button>
       </span>
      </div>
@@ -503,17 +531,36 @@ body.lia-mode .gpt-note{flex:0 0 auto}
       <input id="chatInput" placeholder="Demander à Mentora Ex" autocomplete="off">
       <button class="gpt-send" type="submit" aria-label="Envoyer">↑</button>
      </form>
-     <p class="gpt-note"><span id="liaCounter"></span> Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
+     <p class="gpt-note"><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
    </div>
 
+
+   <aside class="work-panel" id="workPanel" aria-label="Fenêtre de travail Mentora">
+    <div class="work-head"><b id="workTitle">🛠️ Fenêtre de travail</b><button type="button" onclick="toggleWorkPanel(false)" aria-label="Fermer la fenêtre de travail">✕ Fermer</button></div>
+    <div class="work-steps" id="workSteps"><span data-step="0">1. Comprendre</span><span data-step="1">2. Coder</span><span data-step="2">3. Tester</span><span data-step="3">4. Terminé</span></div>
+    <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">👀 Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button></div>
+    <div class="work-body">
+     <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe>
+     <textarea id="workCode" style="display:none" spellcheck="false" aria-label="Code du projet"></textarea>
+    </div>
+    <div class="work-error" id="workError"></div>
+    <div class="work-actions">
+     <button type="button" onclick="testWork()">▶️ Tester</button>
+     <button type="button" id="workFixBtn" onclick="fixWorkError()" style="display:none">🔧 Corriger avec Mentora</button>
+     <button type="button" onclick="copyWorkCode()">⧉ Copier le code</button>
+     <button type="button" onclick="downloadWorkCode()">⬇️ Télécharger</button>
+     <select id="workVersions" aria-label="Versions du projet" onchange="restoreWorkVersion(this.value)"></select>
+     <span id="workDiscordLinks" style="display:none"><a href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" target="_blank" rel="noopener">Connexion Discord</a> · <a href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" target="_blank" rel="noopener">Inviter MENTORA</a></span>
+    </div>
+   </aside>
    <div class="panel" id="panel-plan">
     <h2 style="text-align:left">Mon abonnement</h2>
     <p class="sub" style="text-align:left;margin:0 0 20px">Formule actuelle : <b id="planCurrent">Gratuit</b> <span class="badge b-demo">PAIEMENT EN ATTENTE</span></p>
     <div class="grid plans">
-     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Mentora Ex : 15 messages / 24 h</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir (démo)</button></div>
-     <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Premium</h3><div class="price">9,99 €<small>/mois</small></div><ul><li>Plus de messages</li><li>Photos, images, sites</li></ul><button class="btn btn-primary" onclick="setPlan('plus')">Passer à Premium 9,99 € (démo)</button></div>
-     <div class="card plan"><h3>Premium</h3><div class="price">29,99 €<small>/mois</small></div><ul><li>Limite plus importante</li><li>Projets complexes, priorité</li></ul><button class="btn" onclick="setPlan('pro')">Passer à Premium 29,99 € (démo)</button></div>
+     <div class="card plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>Utilisation : 100 % / 24 h (petite question ≈ 1 %, image ≈ 5 %, projet ≈ 10 %)</li></ul><button class="btn" onclick="setPlan('gratuit')">Choisir (démo)</button></div>
+     <div class="card plan pop"><span class="tag">⭐ POPULAIRE</span><h3>Premium</h3><div class="price">9,99 €<small>/mois</small></div><ul><li>Réserve d'utilisation ×10</li><li>Photos, images, sites</li></ul><button class="btn btn-primary" onclick="setPlan('plus')">Passer à Premium 9,99 € (démo)</button></div>
+     <div class="card plan"><h3>Premium</h3><div class="price">29,99 €<small>/mois</small></div><ul><li>Réserve d'utilisation ×40</li><li>Projets complexes, priorité</li></ul><button class="btn" onclick="setPlan('pro')">Passer à Premium 29,99 € (démo)</button></div>
      <div class="card plan"><span class="tag">♾️ Mentora Ex ILLIMITÉE</span><h3>Premium</h3><div class="price">49,99 €<small>/mois</small></div><ul><li>Mentora Ex illimitée, aucune attente, ne boude jamais</li><li>Répond à tout, mémoire complète</li><li>Crée sites, applis et bots avec code complet</li></ul><button class="btn btn-primary" onclick="showPayment()">Choisir Premium 49,99 €</button></div>
     </div>
     <div class="card" id="paymentBox" style="display:none;margin-top:18px">
@@ -794,19 +841,46 @@ $("formProfile").addEventListener("submit", e=>{
   const ok=$("profOk"); ok.textContent="Profil enregistré ✅"; ok.style.display="block";
 });
 
-/* ---------- Mentora Ex : quota gratuit 15 msg / 24 h ---------- */
-const LIA_FREE_LIMIT=15, LIA_WINDOW=24*3600000;
-function quotaKey(){return "lia_quota_"+(sessionEmail()||"guest")}
-function loadQuota(){let q;try{q=JSON.parse(localStorage.getItem(quotaKey())||"null")}catch(e){q=null}
-  if(!q||!q.resetAt||Date.now()>=q.resetAt){q={count:0,resetAt:Date.now()+LIA_WINDOW};saveQuota(q)}return q}
-function saveQuota(q){localStorage.setItem(quotaKey(),JSON.stringify(q))}
-function quotaExempt(u){return isUnlimited(u)||effPlan(u)!=="gratuit"}
-function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();
-  if(!u){el.textContent="";return}
-  if(isPatron()){el.textContent="👑 Patron : illimité.";return}
-  if(quotaExempt(u)){el.textContent="♾️ Illimité.";return}
-  const q=loadQuota();el.textContent="Messages gratuits restants : "+Math.max(0,LIA_FREE_LIMIT-q.count)+"/"+LIA_FREE_LIMIT+" (reset dans "+fmtRemain(q.resetAt-Date.now())+").";}
-
+/* ---------- Mentora Ex : consommation en pourcentage ---------- */
+const LIA_WINDOW=24*3600000;
+const USAGE_RESERVE={gratuit:100,plus:1000,pro:4000,unlimited:Infinity};
+function usageKey(){return "mentora_usage_v1_"+(sessionEmail()||"guest")}
+function loadUsage(){let q;try{q=JSON.parse(localStorage.getItem(usageKey())||"null")}catch(e){q=null}
+  if(!q||!q.resetAt||Date.now()>=q.resetAt){
+    q={used:0,resetAt:Date.now()+LIA_WINDOW};
+    try{const old=JSON.parse(localStorage.getItem("lia_quota_"+(sessionEmail()||"guest"))||"null");
+      if(old&&old.count&&old.resetAt&&Date.now()<old.resetAt){q.used=Math.min(100,Math.round(old.count/15*100));q.resetAt=old.resetAt;}}catch(e){}
+    saveUsage(q);
+  }return q}
+function saveUsage(q){try{localStorage.setItem(usageKey(),JSON.stringify(q))}catch(e){}}
+function usageReserve(u){return isUnlimited(u)?Infinity:(USAGE_RESERVE[effPlan(u)]||100)}
+function usagePct(u,q){const r=usageReserve(u);if(!isFinite(r))return 0;return Math.min(100,(q||loadUsage()).used/r*100)}
+function fmtPct(x){return (x>0&&x<1?x.toFixed(1).replace(".",","):String(Math.round(x)))+" %"}
+function chargeUsage(cost,u){
+  if(isUnlimited(u))return{ok:true,unlimited:true};
+  const q=loadUsage(),reserve=usageReserve(u);
+  if(q.used+cost>reserve)return{ok:false,used:q.used,reserve,pct:usagePct(u,q),resetAt:q.resetAt};
+  q.used+=cost;saveUsage(q);renderLiaCounter();
+  return{ok:true,used:q.used,reserve,pct:usagePct(u,q),resetAt:q.resetAt};
+}
+function usageCost(text,uploaded,imgReq){
+  const photos=Array.isArray(uploaded)?uploaded.length:0;
+  if(imgReq)return imgReq.count===2?9:5;
+  if(isDiscordServerRequest(text))return 10;
+  const k=mentoraKind(text,photos>0);
+  if(k.kind==="site")return 10;
+  if(isProjectEdit(text))return 5;
+  if(photos>0)return 3+2*(photos-1);
+  if(k.complex)return 3;
+  return 1;
+}
+function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();const fill=$("usageFill");
+  if(!u){el.textContent="";if(fill)fill.style.width="0";return}
+  if(isPatron()){el.textContent="👑 Patron · Utilisation : illimitée";if(fill)fill.style.width="0";return}
+  if(isUnlimited(u)){el.textContent="♾️ Premium 49,99 € · Utilisation : illimitée";if(fill)fill.style.width="0";return}
+  const q=loadUsage(),pct=usagePct(u,q);
+  el.textContent="Utilisation : "+fmtPct(pct)+" · reset dans "+fmtRemain(q.resetAt-Date.now());
+  if(fill)fill.style.width=pct+"%";}
 /* ---------- Chat IA démo ---------- */
 const PAID_FEATURES=[
   {keys:["xp","niveau","classement"],name:"Système de niveaux XP"},
@@ -945,7 +1019,7 @@ function aiBrain(text,u){
   const feat=PAID_FEATURES.find(f=>f.keys.some(k=>low.includes(norm(k))));
   const wantsCreate=/(ajoute|cree|mets|installe|fais|veux|besoin)/.test(low);
   if(/(prix|tarif|coute|combien|offre|abonnement)/.test(low)&&!feat)
-    return "Nos formules :\n• Gratuit — 0 € : Mentora Ex 15 messages/24 h\n• Premium — 9,99 €/mois : plus de messages\n• Premium — 29,99 €/mois : limite plus importante\n• Premium — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
+    return "Nos formules :\n• Gratuit — 0 € : utilisation 100 %/24 h (petite question ≈1 %, image ≈5 %, projet ≈10 %)\n• Premium — 9,99 €/mois : réserve ×10 + création de projets\n• Premium — 29,99 €/mois : réserve ×40 + projets complexes\n• Premium — 49,99 €/mois : Mentora Ex illimitée, aucune attente, mémoire complète, création de projets (sites, bots, scripts)\n\nDétails dans le menu ☰ → Offres.";
   if(/(fonctionnalite|fonction|que peux|tu sais faire|capacite)/.test(low)&&!wantsCreate)
     return "Je sais : 💬 discuter, 📷 analyser tes photos et devoirs, 🖼️ créer des images, 🌐 créer des sites affichés directement ici, 📄 faire des PDF et 🚀 des projets complets. Liste complète : menu ☰ → Fonctionnalités.";
   return null;
@@ -962,19 +1036,69 @@ function liaFallback(text,u){
   
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function geminiText(prompt,image){
-  const r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image:image||undefined})});
-  if(!r.ok)throw new Error(r.status);
-  const j=await r.json();if(!j.text)throw new Error("empty");return j.text;
+async function geminiText(prompt,image,model,timeoutMs){
+  const ctrl=(timeoutMs&&typeof AbortController!=="undefined")?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),timeoutMs):null;
+  try{
+    const r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();if(!j.text)throw new Error("empty");return j.text;
+  }finally{if(timer)clearTimeout(timer);}
+}
+/* Mentora intelligence : type de demande + modèle adapté.
+   Questions difficiles (maths, logique, devoir, code, site, prompt pro, business)
+   -> modèle Gemini plus fort, avec repli automatique sur le modèle rapide.
+   Discussion simple -> modèle rapide, réponse immédiate. */
+function mentoraKind(text,hasPhoto){
+  const low=" "+String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")+" ";
+  if(hasPhoto)return{kind:"devoir-photo",complex:true};
+  if(/(site|page web|landing|portfolio|boutique en ligne)/.test(low)&&/(cree|creer|fais|fait|genere|modifie|veux|besoin)/.test(low))return{kind:"site",complex:true};
+  if(/prompt/.test(low))return{kind:"prompt-pro",complex:true};
+  if(/(code|script|fonction|javascript|python|bug|erreur|programme|application|bot discord)/.test(low))return{kind:"code",complex:true};
+  if(/(devoir|exercice|corrige|brevet|controle|dissertation|redaction|expose)/.test(low))return{kind:"devoir",complex:true};
+  if(/(calcule|calcul|combien font|equation|pythagore|thales|pourcentage|fraction|geometrie|probabilite|derivee|integrale|pourcent|%|augmente|baisse|reduction|solde|logique|syllogisme|enigme|raisonnement)/.test(low)||/\d\s*[+\-x*/=]\s*\d/.test(low))return{kind:"maths-logique",complex:true};
+  if(/(business|entreprise|vendre|marketing|client|prix de vente|strategie|investir|argent)/.test(low)&&low.length>60)return{kind:"business",complex:true};
+  if(low.trim().length>220)return{kind:"longue",complex:true};
+  return{kind:"discussion",complex:false};
 }
 async function liaApi(text,u,uploaded){
   if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");localStorage.setItem(k,((localStorage.getItem(k)||"")+" | "+text).slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
-  const sys="Tu es Mentora Ex, l'IA de MENTORA. Tu parles naturellement en français, humour, second degré, jamais robotique. Tu te souviens de TOUTE la conversation en cours. Tu discutes naturellement de tout : journée, jeux, business, histoires. Tu ne ramènes PAS tout à la création. Exemple salut ca va -> oui El hamdoulileh et toi. Tu retiens ce que l utilisateur t apprend (expressions, préférences) et tu réutilises. Les IMAGES (photo, personnage, logo, miniature, affiche) sont créées directement par Mentora Ex et affichées dans la conversation, y compris 2 images ensemble pour une miniature si demandé : ne donne jamais de lien d'image externe ni de prompt à copier pour une image. Si on te demande un LIEN, donne le lien en texte, jamais en image ni en site. Si on te demande un SITE, crée un vrai site professionnel complet : une courte phrase, puis UN bloc ```html autonome (CSS et JS intégrés, boutons et animations fonctionnels), puis les étapes pour le mettre en ligne (fichier index.html, GitHub Pages ou Vercel). Jamais CodePen. Si on te demande de MODIFIER un site déjà créé dans la conversation, renvoie le bloc html complet mis à jour. Si on te demande un PROMPT, rédige un vrai prompt professionnel détaillé adapté exactement à la demande et au contexte de la conversation, directement copiable, jamais de modèle générique avec crochets. "+(premium?"Utilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais. ":"")+"Offres : Gratuit 0€ (15 msg/24h), Premium 9,99€/mois, Premium 29,99€/mois, Premium 49,99€/mois illimité. Pseudo : "+u.pseudo+". Formule : "+u.plan+".";
+  const editingProject=isProjectEdit(text);
+  const kindInfo=editingProject?{kind:"modification-projet",complex:true}:mentoraKind(text,Array.isArray(uploaded)&&uploaded.length>0);
+  const sys=[
+    "Tu es Mentora Ex, l'IA française de MENTORA, créée par sniko. Tu es intelligente, précise et naturelle. Tu réponds dans la langue de l'utilisateur, en français naturel par défaut, avec humour et second degré quand ça ne nuit pas à la justesse. Jamais robotique, jamais de réponse préfabriquée, tu ne ramènes pas tout à la création. Exemple : salut ça va -> Oui El hamdoulileh et toi ? puis tu continues la discussion.",
+    "RÈGLES D'INTELLIGENCE (toujours) :",
+    "1. Avant de répondre, relis la question en silence : qu'est-ce qui est vraiment demandé ? Quelles infos sont données, lesquelles manquent ?",
+    "2. Réfléchis en interne avant d'écrire, surtout maths, logique, code et devoirs. Vérifie chaque calcul une deuxième fois, contrôle les unités et les ordres de grandeur. Ne montre pas ton raisonnement interne, montre seulement la méthode utile.",
+    "3. N'invente jamais : pas de fausse source, fausse date, faux prix, faux lien. Si tu n'es pas sûre, dis-le clairement ou pose UNE question courte si une info essentielle manque. Mieux vaut demander que deviner faux.",
+    "4. Longueur adaptée : question courte = réponse courte et directe. Question complexe = réponse structurée, étapes numérotées, une idée par étape. Pas de remplissage, pas de répétition de la question.",
+    "5. Utilise toute la conversation et la mémoire personnelle : prénoms, préférences, expressions, contexte. Ne redemande pas ce qui a déjà été dit.",
+    "6. Si l'utilisateur se trompe, corrige-le gentiment avec la preuve ou le calcul, sans le rabaisser.",
+    "SELON LE TYPE DE DEMANDE :",
+    "- Discussion : naturelle, vivante, tu rebondis, tu poses des questions, tu retiens ce qu'on t'apprend.",
+    "- Maths / logique : méthode étape par étape, calculs vérifiés, résultat final en gras à la fin. Attention aux pièges (pourcentages successifs, tous/certains).",
+    "- Devoir / photo de devoir : lis TOUTES les questions visibles, réponds dans l'ordre, numérote comme l'énoncé, vocabulaire du niveau de l'élève, méthode + résultat pour chaque exercice. Si une partie est illisible, dis laquelle au lieu d'inventer.",
+    "- Code : code complet et fonctionnel, jamais de points de suspension à la place du code demandé. Vérifie en silence les erreurs courantes (variables, parenthèses, cas limites : tableau vide, zéro, texte vide). Explique brièvement comment lancer et tester.",
+    "- Site : une courte phrase, puis UN bloc de code html autonome complet (CSS et JS intégrés, boutons, menus et animations fonctionnels, beau sur téléphone), puis les étapes de mise en ligne (fichier index.html, GitHub Pages ou Vercel). Jamais CodePen. Modification d'un site de la conversation = renvoie le bloc html complet mis à jour.",
+    "- Image : les images sont créées directement par Mentora Ex et affichées dans la conversation (1 ou 2). Ne donne jamais de lien d'image externe ni de prompt à copier pour une image. Si on demande un LIEN, donne le lien en texte, jamais en image ni en site.",
+    "- Prompt pro : un vrai prompt professionnel, détaillé, adapté exactement au contexte (secteur, cible, objectif, contraintes), directement copiable, jamais de modèle générique avec crochets à remplir.",
+    "- Business / argent : concret, chiffres et hypothèses annoncées, étapes d'action, risques honnêtes. Jamais de promesse de gains garantis.",
+    "Offres MENTORA (seulement si on te demande les prix) : Gratuit 0 € (utilisation 100 %/24 h : petite question environ 1 %, image environ 5 %, projet environ 10 %), Premium 9,99 €/mois (réserve x10, création de projets), Premium 29,99 €/mois (réserve x40), Premium 49,99 €/mois illimité."
+  ].join("\n")
+    +(kindInfo.complex?"\nType de demande détecté : "+kindInfo.kind+". Applique les règles de ce type, vérifie ta réponse avant de l'envoyer.":"")
+    +(premium?"\nUtilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais.":"")
+    +(editingProject?"\nMODIFICATION DE PROJET : voici le code actuel du projet de l'utilisateur. Applique uniquement la modification demandée, garde tout le reste, et renvoie une courte phrase puis le bloc de code html complet mis à jour.\n--- CODE ACTUEL ---\n"+(loadProject().code||"")+"\n--- FIN DU CODE ---":"")
+    +"\nPseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
   const memKey="lia_memoire_"+(sessionEmail()||"guest");let perso="";try{perso=localStorage.getItem(memKey)||""}catch(e){}
-  const msgs=[{role:"system",content:sys+(perso?"\nCe que cet utilisateur t a appris, retiens-le : "+perso:"")}];
-  if(c)c.messages.forEach(m=>{if(m.text!=="…"&&!/^Mentora Ex écrit/.test(m.text))msgs.push({role:m.who==="me"?"user":"assistant",content:m.text})});
+  const msgs=[{role:"system",content:sys+(perso?"\nMémoire personnelle de cet utilisateur (à utiliser naturellement) : "+perso:"")}];
+  if(c){
+    const hist=c.messages.filter(m=>m.text!=="…"&&!/^Mentora Ex écrit/.test(m.text));
+    let budget=14000;const kept=[];
+    for(let i=hist.length-1;i>=0;i--){const len=String(hist[i].text||"").length;if(kept.length>=12&&budget-len<0)break;budget-=len;kept.unshift(hist[i]);if(kept.length>=40)break;}
+    kept.forEach(m=>msgs.push({role:m.who==="me"?"user":"assistant",content:m.text}));
+  }
   const photos=Array.isArray(uploaded)?uploaded:(uploaded?[uploaded]:[]);
   if(msgs[msgs.length-1].content!==text)msgs.push({role:"user",content:text});
   if(photos.length){msgs[msgs.length-1].image=photos[0];if(!msgs[msgs.length-1].content)msgs[msgs.length-1].content="Analyse la ou les photos jointes et réponds à ce qu'elles montrent."}
@@ -982,11 +1106,16 @@ async function liaApi(text,u,uploaded){
     try{
       const base=msgs.map(m=>m.role+": "+m.content).join("\n");
       const notes=await Promise.all(photos.map((ph,i)=>geminiText(base+"\n\nInstruction interne : la photo "+(i+1)+"/"+photos.length+" est jointe à ce message. Analyse UNIQUEMENT cette photo : transcris fidèlement tout texte, exercice, question et consigne visibles, et décris les éléments importants. Ne réponds pas encore à la demande finale.",ph)));
-      return await geminiText(base+"\n\nAnalyses des "+photos.length+" photos jointes, dans l'ordre :\n"+notes.map((n,i)=>"--- Photo "+(i+1)+" ---\n"+n).join("\n")+"\n\nRéponds maintenant à la demande de l'utilisateur en tenant compte de TOUTES les photos, dans l'ordre. Si c'est un devoir, résous tous les exercices de toutes les photos, dans l'ordre.");
+      const finalPrompt=base+"\n\nAnalyses des "+photos.length+" photos jointes, dans l'ordre :\n"+notes.map((n,i)=>"--- Photo "+(i+1)+" ---\n"+n).join("\n")+"\n\nRéponds maintenant à la demande de l'utilisateur en tenant compte de TOUTES les photos, dans l'ordre. Si c'est un devoir, résous tous les exercices de toutes les photos, dans l'ordre, méthode + résultat, calculs vérifiés.";
+      try{return await geminiText(finalPrompt,undefined,"gemini-3-flash-preview",45000);}
+      catch(e2){return await geminiText(finalPrompt);}
     }catch(e){/* secours ci-dessous, avec la première photo */}
   }
+  const fullPrompt=msgs.map(m=>m.role+": "+m.content).join("\n");
+  const lastImage=(msgs[msgs.length-1]||{}).image;
   const attempts=[
-    async()=>geminiText(msgs.map(m=>m.role+": "+m.content).join("\n"),(msgs[msgs.length-1]||{}).image),
+    ...(kindInfo.complex?[async()=>geminiText(fullPrompt,lastImage,"gemini-3-flash-preview",45000)]:[]),
+    async()=>geminiText(fullPrompt,lastImage),
     async()=>{const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
       if(!r.ok)throw new Error(r.status);const j=await r.json();
       const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();if(!t)throw new Error("empty");return t;},
@@ -1105,30 +1234,44 @@ $("formChat").addEventListener("submit", e=>{
   const uploaded=photoList.length?photoList.slice():null; clearPhoto();
   $("chatInput").value=""; addMsg("me",text,uploaded);
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
-  if(u&&!quotaExempt(u)){
-    const q=loadQuota();
-    if(q.count>=LIA_FREE_LIMIT){
-      setTimeout(()=>addMsg("ai","⛔ Limite gratuite atteinte : 15 messages utilisés. Reviens dans "+fmtRemain(q.resetAt-Date.now())+", ou passe à Premium (49,99 €/mois) pour Mentora Ex illimitée ♾️"),350);
-      renderLiaCounter(); return;
-    }
-    q.count++; saveQuota(q); renderLiaCounter();
-  }
   const reply=liaReply(text,u);
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
-  if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450); }
-  else{
-    const imgReq=imageRequest(text,uploaded);
-    if(imgReq){
-      addMsg("ai",imgReq.count===2?"🎨 Mentora Ex crée tes 2 images…":"🎨 Mentora Ex crée ton image…");
-      createImages(text,imgReq,uploaded)
-        .then(images=>replaceLastAi(images.length===2?"Voici tes 2 images 🎨 Tu peux les télécharger pour ta miniature.":"Voici ton image 🎨",images))
-        .catch(()=>replaceLastAi("Désolée, la création d'image a échoué cette fois. Réessaie dans quelques secondes."))
-        .finally(()=>renderDashStats(u));
-    }else{
-      addMsg("ai","Mentora Ex écrit…"); startTyping();
-      liaApi(text,u,uploaded).then(t=>{ replaceLastAi(t); }).catch(()=>{ replaceLastAi(liaFallback(text,u)); }).finally(()=>renderDashStats(u));
+  if(reply!==null){ setTimeout(()=>{ addMsg("ai",reply); renderDashStats(u); },450); return; }
+  const imgReq=imageRequest(text,uploaded);
+  const discordReq=isDiscordServerRequest(text);
+  const kindInfo=mentoraKind(text,!!(uploaded&&uploaded.length));
+  const creation=(kindInfo.kind==="site"||discordReq||isProjectEdit(text));
+  if(creation&&!isUnlimited(u)&&effPlan(u)==="gratuit"){
+    setTimeout(()=>addMsg("ai","🔒 La création de sites et de serveurs Discord est réservée aux formules Premium dès 9,99 €/mois. Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/4vtkAhASc"),350);
+    return;
+  }
+  const cost=usageCost(text,uploaded,imgReq);
+  const charge=chargeUsage(cost,u);
+  if(!charge.ok){
+    setTimeout(()=>addMsg("ai","⛔ Utilisation à "+fmtPct(charge.pct)+" : cette demande coûte environ "+fmtPct(cost/charge.reserve*100)+" de ta réserve. Reset dans "+fmtRemain(charge.resetAt-Date.now())+" (à "+new Date(charge.resetAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+"), ou passe à Premium pour une réserve plus grande."),350);
+    renderLiaCounter(); return;
+  }
+  if(discordReq){
+    addMsg("ai","Mentora Ex prépare ton serveur Discord…");
+    discordServerFlow(text,u).then(t=>replaceLastAi(t))
+      .catch(()=>replaceLastAi("Désolée, la préparation du serveur a échoué. Réessaie, ou dis-moi le thème du serveur."))
+      .finally(()=>renderDashStats(u));
+    return;
+  }
+  if(imgReq){
+    addMsg("ai",imgReq.count===2?"🎨 Mentora Ex crée tes 2 images…":"🎨 Mentora Ex crée ton image…");
+    createImages(text,imgReq,uploaded)
+      .then(images=>replaceLastAi(images.length===2?"Voici tes 2 images 🎨 Tu peux les télécharger pour ta miniature.":"Voici ton image 🎨",images))
+      .catch(()=>replaceLastAi("Désolée, la création d'image a échoué cette fois. Réessaie dans quelques secondes."))
+      .finally(()=>renderDashStats(u));
+  }else{
+    if(kindInfo.kind==="site"||kindInfo.kind==="code"||isProjectEdit(text)){
+      openWorkPanel(kindInfo.kind==="site"?"Création du site":"Fenêtre de travail",loadProject().code||"Mentora comprend ta demande…","site",false);
+      setWorkStep(0);setTimeout(()=>setWorkStep(1),600);
     }
+    addMsg("ai","Mentora Ex écrit…"); startTyping();
+    liaApi(text,u,uploaded).then(t=>{ replaceLastAi(t); }).catch(()=>{ replaceLastAi(liaFallback(text,u)); }).finally(()=>renderDashStats(u));
   }
 });
 let typingTimer=null;
@@ -1148,7 +1291,7 @@ function replaceLastAi(t,images){clearInterval(typingTimer);
     const chats=loadChats(), c=chats.find(x=>x.id===currentChatId);
     if(c&&c.messages.length&&c.messages[c.messages.length-1].who==="ai")c.messages[c.messages.length-1].text=part;
     saveChats(chats); renderChatLog();
-    if(i>=words.length)clearInterval(iv);},30);
+    if(i>=words.length){clearInterval(iv);const w=extractWorkFromReply(t);if(w)openWorkPanel(w.title,w.code,w.kind);} },30);
 }
 function renderDashStats(u){
   $("statFeatures").textContent=u.features.length;
@@ -1156,6 +1299,143 @@ function renderDashStats(u){
   $("featureList").innerHTML=u.features.length
     ? u.features.map(f=>"• "+escapeHtml(f)).join("<br>")
     : "Aucune pour le moment. Demande-en une dans le Chat IA !";
+}
+
+/* ---------- Fenêtre de travail Mentora (projets, test, versions, Discord) ---------- */
+let workState={kind:"site",error:"",tested:false};
+function projectKey(){return "mentora_project_v1_"+(sessionEmail()||"guest")}
+function loadProject(){try{return JSON.parse(localStorage.getItem(projectKey())||"null")||{title:"",code:"",kind:"site",versions:[]}}catch(e){return{title:"",code:"",kind:"site",versions:[]}}}
+function saveProject(pr){try{localStorage.setItem(projectKey(),JSON.stringify(pr))}catch(e){pr.versions=(pr.versions||[]).slice(-3);try{localStorage.setItem(projectKey(),JSON.stringify(pr))}catch(e2){}}}
+function isProjectEdit(text){
+  const pr=loadProject();if(!pr.code)return false;
+  const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  if(/(nouveau site|nouvelle application|recommence|de zero|autre site)/.test(low))return false;
+  return /(change|modifie|ajoute|enleve|retire|remplace|mets|met |agrandis|reduis|couleur|titre|bouton|fond|texte|image|menu|plus grand|plus petit)/.test(low);
+}
+function isDiscordServerRequest(text){
+  const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return /discord/.test(low)&&/(serveur|server)/.test(low)&&/(cree|creer|fais|fait|genere|monte|construis|veux)/.test(low);
+}
+function toggleWorkPanel(open){const el=$("workPanel");if(el)el.classList.toggle("open",!!open);
+  const rb=$("workReopen");if(rb&&loadProject().code)rb.style.display="";}
+function setWorkStep(n,state){
+  document.querySelectorAll("#workSteps span").forEach((el,i)=>{
+    el.className=i<n?"done":(i===n?(state||"on"):"");
+  });
+}
+function workTab(tab){
+  $("workFrame").style.display=tab==="preview"?"":"none";
+  $("workCode").style.display=tab==="code"?"":"none";
+  $("workTabPreview").classList.toggle("on",tab==="preview");
+  $("workTabCode").classList.toggle("on",tab==="code");
+}
+function renderWorkVersions(){
+  const pr=loadProject(),sel=$("workVersions");if(!sel)return;
+  sel.innerHTML='<option value="">Versions ('+(pr.versions||[]).length+')</option>'+
+    (pr.versions||[]).map((v,i)=>'<option value="'+i+'">v'+(i+1)+" · "+new Date(v.at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" · "+escapeHtml(v.label||"")+'</option>').join("");
+}
+function openWorkPanel(title,code,kind,saveVersion){
+  workState.kind=kind||"site";workState.error="";workState.tested=false;
+  $("workTitle").textContent="🛠️ "+(title||"Fenêtre de travail");
+  $("workCode").value=code||"";
+  $("workError").className="work-error";$("workError").textContent="";
+  $("workFixBtn").style.display="none";
+  $("workDiscordLinks").style.display=workState.kind==="discord"?"":"none";
+  if(code&&saveVersion!==false){
+    const pr=loadProject();
+    pr.title=title||pr.title||"Projet Mentora";pr.code=code;pr.kind=workState.kind;
+    pr.versions=pr.versions||[];
+    if(!pr.versions.length||pr.versions[pr.versions.length-1].code!==code){
+      pr.versions.push({at:Date.now(),code,label:(title||"Projet").slice(0,28)});
+      pr.versions=pr.versions.slice(-10);
+    }
+    saveProject(pr);
+  }
+  renderWorkVersions();toggleWorkPanel(true);workTab("preview");setWorkStep(2);
+  testWork();
+}
+function workPreviewDoc(code){
+  const hook='<script>window.addEventListener("error",function(e){parent.postMessage({mentoraError:(e.message||"Erreur JavaScript")+(e.lineno?" (ligne "+e.lineno+")":"")},"*")});window.addEventListener("unhandledrejection",function(e){parent.postMessage({mentoraError:"Erreur : "+(e.reason&&e.reason.message?e.reason.message:e.reason)},"*")});<\/script>';
+  if(workState.kind==="discord"){
+    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}a.btn{display:inline-block;background:#5865F2;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;margin:6px 6px 6px 0}</style></head><body><h2>Plan de ton serveur Discord</h2><pre>'+escapeHtml(code)+'</pre><p><a class="btn" target="_blank" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F">1. Connexion Discord officielle</a><a class="btn" target="_blank" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912">2. Inviter MENTORA sur ton serveur</a></p><p><b>Étape restante honnête :</b> Mentora a préparé le plan complet. La création automatique des salons et rôles demande le bot MENTORA connecté à ton serveur + le backend Mentora. Invite MENTORA avec le bouton 2, crée ton serveur vide sur Discord, puis le plan ci-dessus sert à tout construire dans l\'ordre. Aucun serveur n\'a été simulé.</p></body></html>';
+  }
+  if(/<html[\s>]/i.test(code)||/<!DOCTYPE/i.test(code)){
+    return /<\/body>/i.test(code)?code.replace(/<\/body>/i,hook+"</body>"):code+hook;
+  }
+  if(workState.kind==="python"){
+    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;padding:24px;color:#0d0d0d;line-height:1.6}</style></head><body><h2>🐍 Code Python prêt</h2><p>Le code est dans l\'onglet <b>Code</b>, tu peux le copier ou le télécharger.</p><p>Pour l\'exécuter : 1. Installe Python. 2. Enregistre le code dans <b>main.py</b>. 3. Lance <b>python main.py</b> dans un terminal.</p><p>Mentora n\'exécute pas Python dans le navigateur : aucune fausse exécution.</p></body></html>';
+  }
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:ui-monospace,monospace;background:#0d1117;color:#e6edf3;padding:20px;white-space:pre-wrap}</style></head><body><div id="out"></div>'+hook+'<script>var out=document.getElementById("out");console.log=function(){out.textContent+=Array.from(arguments).join(" ")+"\\n"};<\/script><script>\n'+code+'\n<\/script></body></html>';
+}
+function testWork(){
+  const code=$("workCode").value;
+  workState.error="";workState.tested=true;
+  $("workError").className="work-error";$("workError").textContent="";$("workFixBtn").style.display="none";
+  setWorkStep(2);
+  $("workFrame").srcdoc=workPreviewDoc(code);
+  clearTimeout(testWork._t);
+  testWork._t=setTimeout(()=>{if(!workState.error)setWorkStep(3);},1800);
+}
+window.addEventListener("message",e=>{
+  const frame=$("workFrame");
+  if(!frame||e.source!==frame.contentWindow)return;
+  if(e.data&&e.data.mentoraError){
+    workState.error=String(e.data.mentoraError);
+    const box=$("workError");box.textContent="❌ Erreur trouvée pendant le test :\n"+workState.error;box.className="work-error show";
+    $("workFixBtn").style.display="";setWorkStep(2,"err");
+  }
+});
+function copyWorkCode(){
+  const ta=$("workCode");
+  if(navigator.clipboard)navigator.clipboard.writeText(ta.value);
+  else{ta.style.display="";ta.select();document.execCommand("copy");}
+}
+function downloadWorkCode(){
+  const ext=workState.kind==="python"?"py":(workState.kind==="discord"?"txt":(/<html[\s>]/i.test($("workCode").value)?"html":"js"));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([$("workCode").value],{type:"text/plain;charset=utf-8"}));
+  a.download="projet-mentora."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function restoreWorkVersion(idx){
+  if(idx==="")return;
+  const pr=loadProject(),v=(pr.versions||[])[Number(idx)];if(!v)return;
+  pr.code=v.code;saveProject(pr);
+  openWorkPanel(pr.title||"Projet Mentora",v.code,pr.kind||"site",false);
+}
+async function fixWorkError(){
+  const u=currentUser();if(!u)return;
+  const charge=chargeUsage(3,u);
+  if(!charge.ok){addMsg("ai","⛔ Utilisation à "+fmtPct(charge.pct)+". Reset dans "+fmtRemain(charge.resetAt-Date.now())+".");return}
+  setWorkStep(1);
+  const code=$("workCode").value;
+  const prompt="Tu es Mentora Ex. Corrige ce code qui produit cette erreur : "+workState.error+"\nRenvoie une courte phrase puis le code complet corrigé dans un seul bloc de code, sans rien enlever d'autre.\n--- CODE ---\n"+code;
+  try{
+    let t;
+    try{t=await geminiText(prompt,undefined,"gemini-3-flash-preview",45000)}catch(e){t=await geminiText(prompt)}
+    const m=t.match(/```(?:html|javascript|js)?\s*([\s\S]*?)```/);
+    const fixed=m?m[1].trim():t.trim();
+    openWorkPanel(loadProject().title||"Projet corrigé",fixed,workState.kind);
+    addMsg("ai","🔧 J'ai corrigé l'erreur et retesté dans la fenêtre de travail.");
+  }catch(e){setWorkStep(2,"err");addMsg("ai","Désolée, la correction automatique a échoué. L'erreur reste affichée dans la fenêtre de travail.");}
+}
+function extractWorkFromReply(t){
+  const hm=String(t).match(/```html\s*([\s\S]*?)```/);
+  if(hm)return{title:"Site Mentora",code:hm[1].trim(),kind:"site"};
+  const jm=String(t).match(/```(?:javascript|js)\s*([\s\S]*?)```/);
+  if(jm)return{title:"Code JavaScript",code:jm[1].trim(),kind:"javascript"};
+  const pm=String(t).match(/```python\s*([\s\S]*?)```/);
+  if(pm)return{title:"Code Python",code:pm[1].trim(),kind:"python"};
+  return null;
+}
+async function discordServerFlow(text,u){
+  openWorkPanel("Serveur Discord","Préparation du plan de ton serveur…","discord",false);
+  setWorkStep(0);
+  const prompt="Tu es Mentora Ex. L'utilisateur veut créer un serveur Discord. Demande : "+text+"\nPrépare le PLAN COMPLET et concret du serveur, en français simple : nom proposé, catégories et salons dans l'ordre (avec emojis), rôles dans l'ordre, permissions de chaque rôle, salon de bienvenue, règlement court, tickets, vocal. Si le thème n'est pas précisé, propose un serveur communautaire propre et dis à la fin quelle question poser pour personnaliser. Texte clair, étapes numérotées, pas de code.";
+  setWorkStep(1);
+  let plan;
+  try{plan=await geminiText(prompt,undefined,"gemini-3-flash-preview",45000)}catch(e){plan=await geminiText(prompt)}
+  openWorkPanel("Serveur Discord",plan,"discord");
+  return "Voici le plan complet de ton serveur Discord dans la fenêtre de travail 🛠️\n\n1. Clique « Connexion Discord officielle » (jamais ton mot de passe dans le chat).\n2. Crée ton serveur vide sur Discord, puis invite MENTORA avec le bouton d'invitation.\n3. Le plan affiche les catégories, salons, rôles et permissions dans l'ordre.\n\nHonnêtement : la création automatique complète demande le bot MENTORA sur ton serveur + le backend. Je ne simule pas un serveur créé. Dis-moi le thème exact (jeux, business, communauté…) et je refais le plan sur mesure.";
 }
 
 /* ---------- Admin démo ---------- */
@@ -1226,7 +1506,7 @@ function applyLang(){
  renderFeatures();
 }
 const FEATURE_ROWS=[
-["Discussion Mentora Ex",1,1,1,1],["15 messages / 24 h",1,0,0,0],["Plus de messages",0,1,1,1],
+["Discussion Mentora Ex",1,1,1,1],["Utilisation 100 % / 24 h",1,0,0,0],["Réserve d'utilisation ×10 / ×40",0,1,1,1],
 ["Photos et devoirs",1,1,1,1],["Images générées dans le chat",1,1,1,1],["Sites affichés dans le chat + code",1,1,1,1],
 ["PDF et documents",0,1,1,1],["Projets complexes en priorité",0,0,1,1],
 ["Messages illimités, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création avancée sites/applis/projets",0,0,0,1]
