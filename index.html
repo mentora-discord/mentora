@@ -897,7 +897,7 @@ function refreshNav(){
   applyLang();
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
-function logout(){ clearSession(); refreshNav(); showView("home") }
+function logout(){ clearSession(); try{clearPhoto();clearDocs()}catch(e){} const ci=$("chatInput"); if(ci)ci.value=""; const wc=$("workCode"); if(wc)wc.value=""; const cl=$("chatLog"); if(cl)cl.innerHTML=""; refreshNav(); showView("home") }
 
 /* ---------- Inscription + vérification ---------- */
 $("formRegister").addEventListener("submit", async e=>{
@@ -1661,13 +1661,13 @@ async function liaApi(text,u,uploaded,docs,sources,mode){
   const attempts=[
     ...(kindInfo.complex?[async()=>geminiText(fullPrompt,lastImage,"gemini-3-flash-preview",25000)]:[]),
     async()=>geminiText(fullPrompt,lastImage),
-    async()=>{const r=await fetchTimeout("https://text.pollinations.ai/openai",20000,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs})});
+    ...((photos.length||(Array.isArray(docs)&&docs.length))?[]:[async()=>{const r=await fetchTimeout("https://text.pollinations.ai/openai",20000,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs.map(m=>({role:m.role,content:m.content}))})});
       if(!r.ok)throw new Error(r.status);const j=await r.json();
       const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();if(!t)throw new Error("empty");return t;},
     async()=>{const hist=msgs.slice(-8).map(m=>(m.role==="user"?"Utilisateur: ":"Mentora Ex: ")+m.content).join("\n");
       const r=await fetchTimeout("https://text.pollinations.ai/"+encodeURIComponent(sys.slice(0,400)+"\n\n"+hist+"\nMentora Ex:"),20000);
       if(!r.ok)throw new Error(r.status);const t=(await r.text()).trim();
-      if(!t||t.startsWith("{"))throw new Error("empty");return t;},
+      if(!t||t.startsWith("{"))throw new Error("empty");return t;}] ),
   ];
   let lastErr;
   for(let round=0;round<2;round++){
@@ -1777,6 +1777,7 @@ function liaReply(text,u){
 $("formChat").addEventListener("submit", e=>{
   e.preventDefault();
   const text=$("chatInput").value.trim(); if(!text&&!photoList.length&&!docList.length) return;
+  const nowMs=Date.now(); if(window._lastSendText===text&&nowMs-(window._lastSendAt||0)<1500)return; window._lastSendText=text; window._lastSendAt=nowMs;
   const uploaded=photoList.length?photoList.slice():null; clearPhoto();
   const docs=docList.length?docList.slice():null; clearDocs();
   $("chatInput").value=""; autoGrowChat(); addMsg("me",text,uploaded,docs);
@@ -1844,7 +1845,7 @@ $("formChat").addEventListener("submit", e=>{
       if(mode.id==="recherche"){
         sources=await webSearch(text);
         if(!sources.length){
-          replaceLastAi("🔎 J'ai cherché, mais je n'ai trouvé aucune source fiable pour cette question. Je préfère te le dire plutôt qu'inventer une réponse. Reformule avec des mots plus précis, ou envoie-moi un document/photo à analyser.");
+          refundUsage(cost,u); replaceLastAi("🔎 J'ai cherché, mais je n'ai trouvé aucune source fiable pour cette question. Je préfère te le dire plutôt qu'inventer une réponse. Reformule avec des mots plus précis, ou envoie-moi un document/photo à analyser.");
           return;
         }
       }
