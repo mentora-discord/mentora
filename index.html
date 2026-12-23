@@ -1381,21 +1381,25 @@ function compressPhoto(file){
     const r=new FileReader();
     r.onload=()=>{const im=new Image();
       im.onload=()=>{try{const c=document.createElement("canvas");const sc=Math.min(1,1024/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.82))}catch(e){resolve(r.result)}};
-      im.onerror=()=>resolve(r.result);
+      im.onerror=()=>resolve(null);
       im.src=r.result;};
     r.onerror=()=>resolve(null);
     r.readAsDataURL(file);
   });
 }
-async function photoChoisie(inp){
+let attachBusy=0;
+async function photoChoisie(inp){attachBusy++;try{return await photoChoisieInner(inp)}finally{attachBusy--}}
+async function photoChoisieInner(inp){
   const files=Array.from(inp.files||[]);inp.value="";
   if(!files.length)return;
   const room=PHOTO_MAX-photoList.length;
   if(room<=0){mentoraToast("10 photos maximum à la fois.");return}
   if(files.length>room)mentoraToast("10 photos maximum à la fois : seules les "+room+" premières ont été ajoutées.");
   for(const f of files.slice(0,room)){
+    if(f.size>12*1024*1024){mentoraToast("« "+f.name+" » est trop grosse (12 Mo maximum).");continue}
     const data=await compressPhoto(f);
-    if(data){photoList.push(data);renderPhotoPreview()}
+    if(data&&data.length<3000000){photoList.push(data);renderPhotoPreview()}
+    else mentoraToast("Je n'ai pas réussi à lire « "+f.name+" ». Essaie une capture d'écran ou une photo JPG/PNG.");
   }
   $("chatInput").focus();
 }
@@ -1469,14 +1473,15 @@ function loadPdfJs(){
   if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
   if(pdfJsPromise)return pdfJsPromise;
   pdfJsPromise=new Promise((resolve,reject)=>{
+    const to=setTimeout(()=>{pdfJsPromise=null;reject(new Error("pdfjs-timeout"))},15000);
     const sc=document.createElement("script");
     sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-    sc.onload=()=>{
+    sc.onload=()=>{clearTimeout(to);
       if(!window.pdfjsLib){reject(new Error("pdfjs"));return}
       window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
       resolve(window.pdfjsLib);
     };
-    sc.onerror=()=>reject(new Error("pdfjs-cdn"));
+    sc.onerror=()=>{clearTimeout(to);pdfJsPromise=null;reject(new Error("pdfjs-cdn"))};
     document.head.appendChild(sc);
   });
   return pdfJsPromise;
@@ -1495,7 +1500,8 @@ async function extractPdfText(file){
   if(pdf.numPages>pages)text+="\n[Document tronqué : "+pages+" premières pages sur "+pdf.numPages+" analysées.]";
   return{text:text.trim(),pages:pdf.numPages};
 }
-async function docChoisie(inp){
+async function docChoisie(inp){attachBusy++;try{return await docChoisieInner(inp)}finally{attachBusy--}}
+async function docChoisieInner(inp){
   const files=Array.from(inp.files||[]);inp.value="";
   if(!files.length)return;
   for(const f of files){
@@ -1620,7 +1626,7 @@ function mentoraKind(text,hasPhoto){
   return{kind:"discussion",complex:false};
 }
 async function liaApi(text,u,uploaded,docs,sources,mode){
-  if(/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi|je m\'appelle|mon prenom est|mon prénom est|j\'aime|je deteste|je déteste|mon jeu prefere|mon jeu préféré)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");const cur=(localStorage.getItem(k)||"").split(" | ").map(x=>x.trim()).filter(Boolean);const entry=String(text).trim().slice(0,240);if(entry&&!cur.some(x=>x.toLowerCase()===entry.toLowerCase()))cur.push(entry);localStorage.setItem(k,cur.slice(-20).join(" | ").slice(-2000))}catch(e){}}
+  if(!/(ne retiens pas|n'apprends pas|oublie que|ne mémorise pas|ne memorise pas)/i.test(text)&&/(retiens|apprends|je prefere|je préfère|appelle-moi|appelle moi|souviens-toi|souviens toi|je m\'appelle|mon prenom est|mon prénom est|j\'aime|je deteste|je déteste|mon jeu prefere|mon jeu préféré)/i.test(text)){try{const k="lia_memoire_"+(sessionEmail()||"guest");const cur=(localStorage.getItem(k)||"").split(" | ").map(x=>x.trim()).filter(Boolean);const entry=String(text).trim().slice(0,240);if(entry&&!cur.some(x=>x.toLowerCase()===entry.toLowerCase()))cur.push(entry);localStorage.setItem(k,cur.slice(-20).join(" | ").slice(-2000))}catch(e){}}
   const premium=isUnlimited(u);
   const editingProject=isProjectEdit(text);
   const kindInfo=editingProject?{kind:"modification-projet",complex:true}:(mode?{kind:mode.id,complex:mode.complex}:mentoraKind(text,Array.isArray(uploaded)&&uploaded.length>0));
@@ -1798,11 +1804,13 @@ function liaReply(text,u){
   const insult=isInsult(text);
   if(insult)registerInsultUsage(u); /* insulte = réinitialisation dans 10 jours */
   const b=loadBoude(); const now=Date.now();
+  if(b.lastInsultAt&&now-b.lastInsultAt>7*864e5&&!(b.until>now)){b.stage=0;b.nextDur=1;b.pendingReturn=false}
+  if(insult)b.lastInsultAt=now;
   if(b.until&&b.until>now)return "Je boude encore, reviens dans "+fmtRemain(b.until-now)+".";
   if(b.until&&b.until<=now&&b.pendingReturn){
     b.pendingReturn=false;
     if(insult){
-      const dur=b.nextDur||2; b.until=now+dur*3600000; b.nextDur=dur*2; b.pendingReturn=true; b.stage=2; saveBoude(b);
+      const dur=b.nextDur||2; b.until=now+dur*3600000; b.nextDur=Math.min(24,dur*2); b.pendingReturn=true; b.stage=2; saveBoude(b);
       return "Ah ok, tu recommences direct ? 😤 Je boude. Reviens dans "+fmtDur(dur)+".";
     }
     b.until=0; b.stage=1; saveBoude(b);
@@ -1810,7 +1818,7 @@ function liaReply(text,u){
   }
   if(insult){
     if(!b.stage){b.stage=1;saveBoude(b);return LIA_RIPOSTES[Math.floor(Math.random()*LIA_RIPOSTES.length)];}
-    const dur=b.nextDur||1; b.until=now+dur*3600000; b.nextDur=dur*2; b.pendingReturn=true; b.stage=2; saveBoude(b);
+    const dur=b.nextDur||1; b.until=now+dur*3600000; b.nextDur=Math.min(24,dur*2); b.pendingReturn=true; b.stage=2; saveBoude(b);
     return "Je boude. Reviens dans "+fmtDur(dur)+".";
   }
   return aiBrain(text,u);
@@ -1818,6 +1826,7 @@ function liaReply(text,u){
 let chatBusy=false;
 $("formChat").addEventListener("submit", e=>{
   e.preventDefault();
+  if(attachBusy>0){mentoraToast("📎 Ta pièce jointe se prépare encore. Attends une seconde puis renvoie.");return}
   if(chatBusy){mentoraToast("⏳ Mentora répond déjà à ta demande précédente. Attends sa réponse, ton texte reste ici.");return}
   const text=$("chatInput").value.trim(); if(!text&&!photoList.length&&!docList.length) return;
   chatBusy=true;const sb=$("sendBtn");if(sb){sb.disabled=true;sb.textContent="⏳";sb.style.opacity=".55"}const chatDone=()=>{chatBusy=false;const b=$("sendBtn");if(b){b.disabled=false;b.textContent="↑";b.style.opacity=""}};
@@ -1971,7 +1980,7 @@ function toggleWorkPanel(open){const el=$("workPanel");if(el)el.classList.toggle
       _workRestoring=true;
       try{openWorkPanel(pr.title||"Projet Mentora",pr.code,pr.kind||"site",false);}finally{_workRestoring=false;}
     }}}
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=81";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=82";const done=()=>mentoraToast("🔗 Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML="📱 Tu es dans le navigateur de <b>"+app+"</b> : l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">🔗 Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
