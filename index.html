@@ -857,6 +857,8 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 
 #chatMenuBtn{display:none!important}
 @media(max-width:640px){.settings-item{padding:15px}.panel{padding-left:14px;padding-right:14px}}
+/* v121 : fenêtre Site Mentora / Aperçu / Code / Historique du projet retirée de l'interface */
+#workPanel,#workReopen{display:none!important}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -3529,6 +3531,10 @@ function workGate(){
   return creationGate(currentUser(),kind);
 }
 function toggleWorkPanel(open){
+  /* v121 : cette fenêtre ne doit plus jamais apparaître dans l'interface */
+  const _wp=$("workPanel");if(_wp){_wp.classList.remove("open","work-full");_wp.style.display="none";}
+  const _rb=$("workReopen");if(_rb)_rb.style.display="none";
+  return;
   if(open){const gate=workGate();if(gate&&loadProject(workState.projectId||workState.kind).code){mentoraToast("🔒 "+gate);return}}
   const el=$("workPanel");if(el){el.classList.toggle("open",!!open);if(!open){el.classList.remove("work-full");const fb=$("workFullBtn");if(fb)fb.textContent=" Plein écran";}}
   const rb=$("workReopen");if(rb&&loadProject().code)rb.style.display="";
