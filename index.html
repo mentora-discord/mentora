@@ -1084,7 +1084,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
     <div class="work-progress" aria-hidden="true"><i id="workProgressFill"></i></div>
     <div class="agent-timeline" id="agentTimeline" aria-live="polite"><b>Agent Mentora — travail en cours</b><ol id="agentSteps"><li>Comprendre la demande</li><li>Créer ou modifier les fichiers</li><li>Tester et corriger</li><li>Livrer le résultat</li></ol></div><div class="work-inapp" id="workInApp"></div><div class="work-status" id="workStatus" aria-live="polite"></div>
     <div class="work-error" id="workError"></div>
-    <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button><button type="button" id="workDeviceMobile" onclick="setWorkDevice('mobile')" aria-pressed="false" title="Aperçu au format téléphone (390 px)">Mobile</button><button type="button" id="workDeviceDesktop" class="on" onclick="setWorkDevice('desktop')" aria-pressed="true" title="Aperçu pleine largeur">Ordinateur</button><button type="button" id="workFullBtn" onclick="toggleWorkFullscreen()" aria-label="Aperçu en plein écran">Plein écran</button></div>
+    <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">Aperçu</button><button type="button" id="workDeviceMobile" onclick="setWorkDevice('mobile')" aria-pressed="false" title="Aperçu au format téléphone (390 px)">Mobile</button><button type="button" id="workDeviceDesktop" class="on" onclick="setWorkDevice('desktop')" aria-pressed="true" title="Aperçu pleine largeur">Ordinateur</button><button type="button" id="workFullBtn" onclick="toggleWorkFullscreen()" aria-label="Aperçu en plein écran">Plein écran</button></div>
     <div class="work-body" id="workBody">
      <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts"></iframe>
      <textarea id="workCode" style="display:none" spellcheck="false" aria-label="Code du projet"></textarea>
@@ -2195,11 +2195,8 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
         const before=m.text.slice(0,hm.index).trim(), after=m.text.slice(hm.index+hm[0].length).trim();
         if(before){const p=document.createElement("div");p.innerHTML=fmt(before);d.appendChild(p)}
         const f=document.createElement("iframe");f.className="site-preview";f.title="Aperçu du site créé";f.setAttribute("sandbox","allow-scripts");f.srcdoc=workPreviewDoc(hm[1].trim(),"site",0);d.appendChild(f);const openBtn=document.createElement("button");openBtn.type="button";openBtn.className="gen-dl";openBtn.textContent=" Tester le site dans un nouvel onglet";openBtn.onclick=()=>openSiteCodeInNewTab(hm[1].trim());d.appendChild(openBtn);
-        const det=document.createElement("details");det.className="site-code";
-        const sum=document.createElement("summary");sum.textContent="Voir le code du site";det.appendChild(sum);
-        const pre=document.createElement("pre");pre.textContent=hm[1].trim();det.appendChild(pre);d.appendChild(det);
         const steps=document.createElement("div");steps.className="hosting-steps";
-        steps.innerHTML="<b>Mettre ton site en ligne :</b><ol><li>Copie le code ci-dessus dans un fichier nommé <b>index.html</b>.</li><li>Crée un dépôt sur GitHub, envoie le fichier, puis Paramètres → Pages → branche main : ton site est en ligne.</li><li>Ou dépose le fichier sur Vercel (Add New → Project) pour obtenir ton lien.</li></ol>";
+        steps.innerHTML="<b>Mettre ton site en ligne :</b><ol><li>Enregistre ton site dans un fichier nommé <b>index.html</b>.</li><li>Crée un dépôt sur GitHub, envoie le fichier, puis Paramètres → Pages → branche main : ton site est en ligne.</li><li>Ou dépose le fichier sur Vercel (Add New → Project) pour obtenir ton lien.</li></ol>";
         d.appendChild(steps);
         if(after){const p=document.createElement("div");p.innerHTML=fmt(after);d.appendChild(p)}
       }else if(/```\s*(lua|luau)/i.test(m.text)&&!creationAllowed(currentUser(),"roblox")){
@@ -3569,7 +3566,7 @@ function workTab(tab){
   $("workFrame").style.display=tab==="preview"?"":"none";
   $("workCode").style.display=tab==="code"?"":"none";
   $("workTabPreview").classList.toggle("on",tab==="preview");
-  $("workTabCode").classList.toggle("on",tab==="code");
+  const _wtc=$("workTabCode");if(_wtc)_wtc.classList.toggle("on",tab==="code");
   if(tab==="preview"&&workState.dirtyCode&&!workState.placeholder)applyWorkCode(true);
 }
 let _workSaveTimer=null;
@@ -3597,7 +3594,7 @@ function applyWorkCode(fromTab){
   saveProject(pr);renderWorkVersions();renderWorkHistory();renderWorkFiles(code);renderWorkHistory();
   workState.dirtyCode=false;
   if(!fromTab)workTab("preview");
-  else{$("workFrame").style.display="";$("workCode").style.display="none";$("workTabPreview").classList.add("on");$("workTabCode").classList.remove("on")}
+  else{$("workFrame").style.display="";$("workCode").style.display="none";$("workTabPreview").classList.add("on");(function(){const e=$("workTabCode");if(e)e.classList.remove("on")})()}
   setWorkStatus("▶ Ton code modifié est appliqué, je teste l'aperçu…");
   testWork();
 }
@@ -3883,7 +3880,7 @@ function testWork(){
     },2600);
     workState._timer=setTimeout(()=>{
       if(stat.ok)finishWorkTest(id,{ok:true,degraded:true,health:{textLen:stat.textLen,visible:0,height:0,errors:[]}});
-      else finishWorkTest(id,{ok:false,error:"L'aperçu n'a pas répondu et le code a un vrai problème : "+stat.issues.join(" · ")+". Le code est gardé dans l'onglet Code."});
+      else finishWorkTest(id,{ok:false,error:"L'aperçu n'a pas répondu et le code a un vrai problème : "+stat.issues.join(" · ")+"."});
     },7000);
   });
 }
@@ -4410,11 +4407,11 @@ async function siteFlowOnce(text,u,token){
     if(run.cancelled||run.gen!==workState.gen)throw new Error("cancelled");
     const secs=Math.round((Date.now()-run.started)/1000);
     if(testResult&&testResult.ok){
-      setWorkStatus(check.ok?" Étape 4/4 · Terminé en "+secs+" s : site complet, aperçu testé sans erreur, code dans l'onglet Code, téléchargeable. Dis-moi une modification, je l'applique sans tout recommencer.":" Aperçu testé sans erreur, mais contrôle qualité incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.");
+      setWorkStatus(check.ok?" Étape 4/4 · Terminé en "+secs+" s : site complet, aperçu testé sans erreur, téléchargeable. Dis-moi une modification, je l'applique sans tout recommencer.":" Aperçu testé sans erreur, mais contrôle qualité incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.");
     }else{
       setWorkStatus(" Le site est créé mais le test de l'aperçu a trouvé un problème : "+String((testResult&&testResult.error)||workState.error||"erreur inconnue")+" Appuie sur « Corriger avec Mentora » : correction et retest automatiques.");
     }
-    const intro=(usedFallback?"⚠️ Le service IA n\u2019a pas répondu pour le contenu personnalisé : je t\u2019ai fait un site de secours générique à personnaliser, pas un faux site sur mesure.\n":"")+((testResult&&testResult.ok&&check.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé en "+secs+" s dans la fenêtre de travail 🛠️ Aperçu en direct, code dans l'onglet Code."):(testResult&&testResult.ok?"⚠️ Ton site est créé et l'aperçu marche, mais le contrôle qualité est incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.":"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora »."));
+    const intro=(usedFallback?"⚠️ Le service IA n\u2019a pas répondu pour le contenu personnalisé : je t\u2019ai fait un site de secours générique à personnaliser, pas un faux site sur mesure.\n":"")+((testResult&&testResult.ok&&check.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé en "+secs+" s dans la fenêtre de travail 🛠️ Aperçu en direct, "):(testResult&&testResult.ok?"⚠️ Ton site est créé et l'aperçu marche, mais le contrôle qualité est incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.":"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora »."));
     return intro+"\n\n```html\n"+html+"\n```\n\nPour le mettre en ligne : télécharge le fichier avec le bouton ⬇️, nomme-le index.html, puis dépose-le sur GitHub Pages ou Vercel. Dis-moi ce que tu veux changer (couleurs, sections, prix, textes), je modifie ce site sans tout recommencer.";
   })();
   try{
@@ -4679,7 +4676,6 @@ function renderWorkFiles(code){
     b.onclick=()=>openProjectSlot(kind);box.appendChild(b);
   };
   if(workState.kind==="discord"){
-    if(loadProject("bot").code)addSwitch("Voir le code du bot (séparé du plan)","bot");
     if(box.children.length)box.classList.add("show");
     return;
   }
