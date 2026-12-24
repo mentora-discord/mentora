@@ -114,6 +114,8 @@ label.trust input{width:20px;height:20px;flex:0 0 auto;margin:1px 0 0;accent-col
 .center{text-align:center}
 .err{background:rgba(255,107,122,.12);border:1px solid rgba(255,107,122,.4);color:#ffb3ba;border-radius:12px;padding:12px 15px;margin-top:16px;font-size:.92rem;display:none}
 .success{background:rgba(46,230,168,.1);border:1px solid rgba(46,230,168,.4);color:#a7f3d8;border-radius:12px;padding:12px 15px;margin-top:16px;font-size:.92rem;display:none}
+.mail-sent{background:linear-gradient(180deg,rgba(124,108,255,.18),rgba(46,230,168,.08));border:1px solid rgba(124,108,255,.55);color:#e9e6ff;border-radius:16px;padding:18px;margin-top:18px;font-size:.96rem;line-height:1.55;display:none;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.mail-sent b{color:#fff}.mail-sent p{margin:0 0 10px}.mail-sent p:last-child{margin-bottom:0}
 .code-show{font-size:2.2rem;font-weight:900;letter-spacing:.35em;text-align:center;background:rgba(124,108,255,.14);border:1px dashed var(--acc);border-radius:14px;padding:16px;margin:18px 0}
 .dash{display:grid;grid-template-columns:230px 1fr;gap:22px;padding:34px 0 60px}
 .side{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:var(--r);padding:20px;height:fit-content;position:sticky;top:90px}
@@ -836,24 +838,23 @@ body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 
 <div class="view" id="view-forgot">
  <div class="auth-box">
   <h2>Mot de passe oublié</h2>
-  <p class="mut">Entre ton e-mail : Supabase t'enverra un lien sécurisé pour choisir un nouveau mot de passe.</p>
+  <p class="mut" id="forgotIntro">Entre ton e-mail : tu recevras un lien sécurisé pour choisir un nouveau mot de passe. Ton ancien mot de passe ne te sera jamais envoyé.</p>
   <form id="formForgot">
    <label for="forgotEmail">Adresse e-mail</label>
    <input id="forgotEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required placeholder="toi@exemple.com">
    <div class="err" id="forgotErr"></div>
-   <div class="success" id="forgotOk"></div>
-   <button class="btn btn-primary" type="submit">Recevoir le code</button>
+   <div class="mail-sent" id="forgotOk" role="status" aria-live="polite"></div>
+   <button class="btn btn-primary" type="submit" id="forgotBtn">Recevoir le lien sécurisé</button>
   </form>
   <form id="formReset" style="display:none">
-   <div class="code-show" id="resetCodeShow">------</div>
-   <label for="resetCode">Code reçu</label>
-   <input id="resetCode" inputmode="numeric" maxlength="6" required placeholder="123456">
+   <p class="mut">Lien sécurisé validé. Choisis ton nouveau mot de passe : l'ancien deviendra inutilisable.</p>
    <label for="resetPass">Nouveau mot de passe</label>
    <div class="pass-wrap"><input id="resetPass" type="password" aria-label="Nouveau mot de passe" autocomplete="new-password" required minlength="6"><button class="pass-eye" type="button" onclick="togglePass('resetPass',this)" aria-label="Afficher le mot de passe" aria-pressed="false">Voir</button></div>
    <label for="resetPass2">Confirmer</label>
    <div class="pass-wrap"><input id="resetPass2" type="password" aria-label="Confirmer le nouveau mot de passe" autocomplete="new-password" required><button class="pass-eye" type="button" onclick="togglePass('resetPass2',this)" aria-label="Afficher le mot de passe" aria-pressed="false">Voir</button></div>
    <div class="err" id="resetErr"></div>
-   <button class="btn btn-primary" type="submit">Modifier mon mot de passe</button>
+   <div class="success" id="resetOk" role="status" aria-live="polite"></div>
+   <button class="btn btn-primary" type="submit">Enregistrer mon nouveau mot de passe</button>
   </form>
   <p class="center" style="margin-top:18px"><button class="link" onclick="showView('login')">← Retour à la connexion</button></p>
  </div>
@@ -1012,6 +1013,10 @@ body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 
       <div class="success" id="profOk"></div>
       <button class="btn btn-primary" type="submit" style="width:100%;margin-top:18px">Enregistrer</button>
      </form>
+     <h3 style="margin-top:24px">Sécurité</h3>
+     <p style="color:var(--mut);font-size:.92rem">Pour changer ton mot de passe, tu recevras un e-mail avec un lien sécurisé. Ton ancien mot de passe ne te sera jamais envoyé.</p>
+     <button class="btn" type="button" onclick="requestPasswordReset()">Modifier mon mot de passe</button>
+     <div class="mail-sent" id="profMailSent" role="status" aria-live="polite"></div>
      <h3 style="margin-top:24px">Ce que Mentora retient de toi</h3>
      <p id="profMemory" style="color:var(--mut);font-size:.92rem;white-space:pre-line"></p>
      <button class="btn" type="button" onclick="eraseMemory()">Effacer ma mémoire Mentora</button>
@@ -1680,16 +1685,27 @@ $("formLogin").addEventListener("submit", async e=>{
   }
 });
 
-/* ---------- Mot de passe oublié ---------- */
+/* ---------- Mot de passe : reset sécurisé Supabase Auth (lien e-mail, jamais de mot de passe envoyé) ---------- */
+const RESET_MAIL_MSG="<p><b>Un e-mail vient de vous être envoyé pour réinitialiser votre mot de passe.</b></p><p>Vous ne trouvez pas l’e-mail ? Pensez à vérifier votre dossier Courrier indésirable ou vos Spams.</p><p>Si vous ne le trouvez toujours pas, vérifiez que votre adresse e-mail est correcte ou demandez un nouvel envoi.</p>";
+async function sendPasswordResetEmail(email){
+  await sbFetch("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",auth:false,body:{email}});
+}
+async function requestPasswordReset(){
+  const u=currentUser(); if(!u)return showView("login");
+  const box=$("profMailSent");
+  try{await sendPasswordResetEmail(u.email);box.innerHTML=RESET_MAIL_MSG;box.style.display="block";}
+  catch(err){box.textContent=sbAuthError(err);box.style.display="block";}
+}
 $("formForgot").addEventListener("submit", async e=>{
   e.preventDefault(); showErr("forgotErr","");
   const email=$("forgotEmail").value.trim().toLowerCase();
+  const btn=$("forgotBtn"); btn.disabled=true; btn.textContent="Envoi en cours…";
   try{
-    await sbFetch("/auth/v1/recover",{method:"POST",auth:false,body:{email,redirect_to:location.origin+location.pathname}});
-    const ok=$("forgotOk");
-    ok.textContent="Si un compte existe avec cet e-mail, Supabase vient d'envoyer un lien sécurisé. Ouvre-le pour choisir un nouveau mot de passe.";
-    ok.style.display="block";
-  }catch(err){showErr("forgotErr",sbAuthError(err))}
+    await sendPasswordResetEmail(email);
+    const ok=$("forgotOk"); ok.innerHTML=RESET_MAIL_MSG; ok.style.display="block";
+    btn.textContent="Demander un nouvel envoi";
+  }catch(err){showErr("forgotErr",sbAuthError(err));btn.textContent="Recevoir le lien sécurisé";}
+  btn.disabled=false;
 });
 $("formReset").addEventListener("submit", async e=>{
   e.preventDefault(); showErr("resetErr","");
@@ -1706,9 +1722,10 @@ $("formReset").addEventListener("submit", async e=>{
       const u=await sbEnsureLocalUser(sess.user,profile,null,$("resetPass").value);
       writeSession(u.email,true);refreshNav();
     }
-    $("formReset").style.display="none";
+    $("resetPass").value="";$("resetPass2").value="";
+    const ok=$("resetOk");ok.textContent="✅ Mot de passe modifié avec succès. Ton ancien mot de passe ne fonctionne plus. Tu es connecté avec le nouveau.";ok.style.display="block";
     mentoraToast("✅ Mot de passe modifié. Tu es connecté.");
-    openChat();
+    setTimeout(()=>openChat(),1200);
   }catch(err){showErr("resetErr",sbAuthError(err))}
 });
 
@@ -3289,7 +3306,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=107";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=108";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
@@ -4731,10 +4748,10 @@ if(currentUser())openChat();else showView("login");
       sbStoreSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600,user},true);
       history.replaceState(null,"",location.pathname+location.search);
       showView("forgot");
+      $("formForgot").style.display="none";
+      const intro=$("forgotIntro");if(intro)intro.style.display="none";
+      document.querySelector("#view-forgot h2").textContent="Nouveau mot de passe";
       $("formReset").style.display="block";
-      const cs=$("resetCodeShow");if(cs)cs.style.display="none";
-      const ci=$("resetCode");if(ci){ci.required=false;ci.style.display="none"}
-      const ok=$("forgotOk");ok.textContent="Lien validé ✅ Choisis ton nouveau mot de passe ci-dessous.";ok.style.display="block";
       return;
     }
     if(sbSession()){
