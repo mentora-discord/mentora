@@ -895,6 +895,26 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 /* v130 Paramètres : pas de bouton 3 barres en haut à droite */
 body.settings-mode header .burger{display:none!important}
 body.settings-mode header .lang-select{display:none!important}
+/* v132 icones blanches fines, pas d'emojis colores dans accueil/menus */
+.ico-svg{width:23px;height:23px;flex:0 0 auto;color:#f4f2ff;vertical-align:middle}
+.ico-sm{width:18px;height:18px}
+.home-suggest button{color:#e9e6fb}
+.home-suggest button span{display:grid;place-items:center;width:28px;color:#fff;opacity:1}
+.home-suggest .ico-svg{width:25px;height:25px;color:#fff}
+.attach-menu button{display:flex;align-items:center;gap:12px;width:100%}
+.gpt-mic{display:grid;place-items:center;color:#fff}
+.settings-item .ico{color:#fff}
+.settings-item .ico .ico-svg{width:24px;height:24px}
+.drawer-settings-btn .ico-svg{width:20px;height:20px}
+.drawer-settings-btn .lbl{display:flex;align-items:center;gap:10px}
+.side button{display:flex;align-items:center;gap:10px}
+.hist-menu-box button{display:flex;align-items:center;gap:12px;color:#f4f2ff}
+.hist-menu-box button.danger{color:#fda4af}
+.hist-del{display:grid;place-items:center;color:#fff}
+.archived-row>button:last-child{display:grid;place-items:center;color:#fff;background:transparent;border:0;cursor:pointer;padding:8px}
+.upgrade-pill{display:inline-flex;align-items:center;gap:7px}
+.ex-mode .ico{color:#fff;display:grid;place-items:center}
+.ex-mode .ico .ico-svg{width:28px;height:28px}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -917,7 +937,7 @@ body.settings-mode header .lang-select{display:none!important}
  <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">📌 Fonctionnalités</a>
  <a href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord">Discord — 1 semaine gratuite</a>
  <a href="#offres" onclick="showView('offres');toggleDrawer(false);return false" data-i18n="offers">🎟️ Offres</a>
- <a href="#" onclick="openChat();return false" data-i18n="chat">💬 Mentora Ex</a>
+ <a href="#" onclick="openChat();return false" data-i18n="chat"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12Z"/></svg> Mentora Ex</a>
  <a href="#" onclick="openExPage();return false">🔥 MENTORA EX IA</a>
  <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">👑 Patron</a>
  <h3 data-i18n="account">Compte</h3>
@@ -1046,9 +1066,9 @@ body.settings-mode header .lang-select{display:none!important}
 <div class="view" id="view-app">
  <div class="dash">
   <aside class="side">
-   <button class="on" data-panel="panel-chat" onclick="showPanel(this)" data-i18n="chat">💬 Mentora Ex</button>
-   <button data-panel="panel-plan" onclick="showPanel(this)" data-i18n="subscription">🎟️ Mon abonnement</button>
-   <button data-panel="panel-profile" onclick="showPanel(this)" data-i18n="profile">👤 Mon profil</button>
+   <button class="on" data-panel="panel-chat" onclick="showPanel(this)" data-i18n="chat"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12Z"/></svg> Mentora Ex</button>
+   <button data-panel="panel-plan" onclick="showPanel(this)" data-i18n="subscription"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5Z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg> Mon abonnement</button>
+   <button data-panel="panel-profile" onclick="showPanel(this)" data-i18n="profile"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg> Mon profil</button>
   </aside>
   <div>
    <div class="panel on" id="panel-chat">
@@ -1056,9 +1076,9 @@ body.settings-mode header .lang-select{display:none!important}
     <aside class="chat-drawer" id="chatDrawer">
      <button class="btn btn-primary hist-new" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
      <h3 data-i18n="history">Historique</h3>
-     <input id="histSearch" class="hist-search" maxlength="80" placeholder="🔎 Rechercher une conversation" oninput="renderHistory()" autocomplete="off">
+     <input id="histSearch" class="hist-search" maxlength="80" placeholder="Rechercher une conversation" oninput="renderHistory()" autocomplete="off">
      <div id="chatHistory"></div>
-     <button type="button" class="drawer-settings-btn" onclick="toggleHistory(false);openPanelById('panel-settings')">⚙️ Paramètres <span class="chev">›</span></button>
+     <button type="button" class="drawer-settings-btn" onclick="toggleHistory(false);openPanelById('panel-settings')"><span class="lbl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg> Paramètres</span><span class="chev">›</span></button>
     </aside>
     <div hidden aria-hidden="true">
      <div class="sync-status" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">Synchronisation Supabase active</span></div>
@@ -1072,8 +1092,8 @@ body.settings-mode header .lang-select{display:none!important}
     </div>
     <div class="gpt">
      <div class="gpt-top">
-      <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
-      <button type="button" class="upgrade-pill" onclick="showView('offres')">✦ Mettre à niveau</button><span class="mode-badge" id="modeBadge" style="display:none">Mode : Discussion</span>
+      <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button type="button" class="upgrade-pill" onclick="showView('offres')"><svg class="ico-svg ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7Z"/></svg> Mettre à niveau</button><span class="mode-badge" id="modeBadge" style="display:none">Mode : Discussion</span>
       <span class="gpt-right">
 <select id="exModeSelect" style="display:none" onchange="setExMode(this.value)" aria-label="Mode MENTORA EX IA">
 <option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · ???</option><option value="claude">EX · Claude</option>
@@ -1084,9 +1104,9 @@ body.settings-mode header .lang-select{display:none!important}
      <div class="chat-log" id="chatLog"></div>
      <div id="docPreview" hidden></div>
      <div class="home-suggest" id="homeSuggest">
-      <button type="button" onclick="startVoice()"><span>𝄜</span> Démarrer un chat vocal</button>
-      <button type="button" onclick="const c=document.getElementById('chatInput');c.value='Crée-moi une image : ';c.focus();c.dispatchEvent(new Event('input'))"><span>🖼</span> Créer une image ou un sticker</button>
-      <button type="button" onclick="document.getElementById('chatInput').focus()"><span>✎</span> Écrire ou modifier</button>
+      <button type="button" onclick="startVoice()"><span><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4M7.5 7v10M12 4v16M16.5 7v10M21 10v4"/></svg></span> Démarrer un chat vocal</button>
+      <button type="button" onclick="const c=document.getElementById('chatInput');c.value='Crée-moi une image : ';c.focus();c.dispatchEvent(new Event('input'))"><span><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span> Créer une image ou un sticker</button>
+      <button type="button" onclick="document.getElementById('chatInput').focus()"><span><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 4.5 19.5 7.5 9 18l-4 1 1-4Z"/><path d="m14.5 6.5 3 3"/></svg></span> Écrire ou modifier</button>
      </div>
      <div class="suggest-row" id="suggestRow">
       <button type="button" onclick="quickAsk('Explique plus simplement, étape par étape')">Plus simplement</button>
@@ -1097,17 +1117,17 @@ body.settings-mode header .lang-select{display:none!important}
      <form class="gpt-form" id="formChat">
       <button class="gpt-plus" type="button" aria-label="Ajouter un fichier ou une image" title="Ajouter" onclick="document.getElementById('attachMenu').classList.toggle('open')">＋</button>
       <div class="attach-menu" id="attachMenu">
-       <button type="button" onclick="document.getElementById('attachMenu').classList.remove('open');document.getElementById('photoInput').click()">🖼️ Photo ou image</button>
-       <button type="button" onclick="document.getElementById('attachMenu').classList.remove('open');document.getElementById('cameraInput').click()">📷 Caméra</button>
-       <button type="button" onclick="document.getElementById('attachMenu').classList.remove('open');document.getElementById('docInput').click()">📄 Document</button>
-       <button type="button" id="micMenuBtn" onclick="document.getElementById('attachMenu').classList.remove('open');startVoice()">🎤 Parler</button>
+       <button type="button" onclick="document.getElementById('attachMenu').classList.remove('open');document.getElementById('photoInput').click()"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg> Photo ou image</button>
+       <button type="button" onclick="document.getElementById('attachMenu').classList.remove('open');document.getElementById('cameraInput').click()"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.2"/></svg> Caméra</button>
+       <button type="button" onclick="document.getElementById('attachMenu').classList.remove('open');document.getElementById('docInput').click()"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg> Document</button>
+       <button type="button" id="micMenuBtn" onclick="document.getElementById('attachMenu').classList.remove('open');startVoice()"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg> Parler</button>
       </div>
       <input id="photoInput" type="file" accept="image/*" multiple style="display:none" onchange="photoChoisie(this)">
       <input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="photoChoisie(this)">
       <input id="docInput" type="file" accept=".txt,.md,.csv,.json,.html,.js,.py,.pdf,text/plain,text/markdown,text/csv,application/json,text/html,text/javascript,text/x-python,application/pdf" multiple style="display:none" onchange="docChoisie(this)">
       <div id="photoPreview" hidden></div>
       <textarea id="chatInput" rows="1" maxlength="8000" placeholder="Demander à Mentora" autocomplete="off" aria-label="Ton message à Mentora Ex"></textarea>
-      <button class="gpt-mic" type="button" onclick="startVoice()" aria-label="Parler à Mentora" title="Parler">🎤</button><button class="gpt-send" type="submit" id="sendBtn" aria-label="Envoyer">↑</button>
+      <button class="gpt-mic" type="button" onclick="startVoice()" aria-label="Parler à Mentora" title="Parler"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button class="gpt-send" type="submit" id="sendBtn" aria-label="Envoyer">↑</button>
      </form>
      <p class="command-hint">Ctrl/⌘ K : rechercher · Ctrl/⌘ N : nouvelle conversation</p><p class="gpt-note" id="gptNote" hidden><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
@@ -1173,23 +1193,23 @@ body.settings-mode header .lang-select{display:none!important}
 
    <div class="panel" id="panel-settings">
     <button class="back-btn" type="button" onclick="openPanelById('panel-chat')">← Retour à Mentora</button>
-    <h2 style="text-align:left">⚙️ Paramètres</h2>
+    <h2 style="text-align:left">Paramètres</h2>
     <div class="settings-list">
-     <button type="button" class="settings-item" onclick="openPanelById('panel-plan')"><span class="ico">🎟️</span><span><b>Mon abonnement</b><small>Voir, modifier ou annuler</small></span><span class="chev">›</span></button>
-     <button type="button" class="settings-item" onclick="showView('offres')"><span class="ico">💜</span><span><b>Les offres</b><small>0 € · 9,99 € · 29,99 € · 49,99 €</small></span><span class="chev">›</span></button>
-     <button type="button" class="settings-item" onclick="openPanelById('panel-patron')"><span class="ico">👑</span><span><b>Le patron</b><small>Le propriétaire de Mentora</small></span><span class="chev">›</span></button>
-     <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico">👤</span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="openPanelById('panel-plan')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5Z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg></span><span><b>Mon abonnement</b><small>Voir, modifier ou annuler</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="showView('offres')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg></span><span><b>Les offres</b><small>0 € · 9,99 € · 29,99 € · 49,99 €</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="openPanelById('panel-patron')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17-1-9 5.5 4L12 5l3.5 7L21 8l-1 9Z"/><path d="M5 20h14"/></svg></span><span><b>Le patron</b><small>Le propriétaire de Mentora</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
      <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" onclick="openMentoraBrowser(this.href,'Ajouter Mentora à mon serveur');return false"><span class="ico"><img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
      <a class="settings-item" href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
-     <button type="button" class="settings-item" onclick="openExPage()"><span class="ico">🔥</span><span><b>Mentora Ex IA</b><small>Ajouter et choisir tes modes EX</small></span><span class="chev">›</span></button>
-     <button type="button" class="settings-item" id="settingsPatronBtn" style="display:none" onclick="showView('admin')"><span class="ico">👑</span><span><b>Patron</b><small>Visible seulement par toi</small></span><span class="chev">›</span></button>
-     <button type="button" class="settings-item" onclick="openArchivedPanel()"><span class="ico">🗄️</span><span><b>Contenu archivé</b><small>Conversations archivées</small></span><span class="chev">›</span></button>
-     <button type="button" class="settings-item" onclick="logout()"><span class="ico">👋</span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="openExPage()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4 0 6.5-2.6 6.5-6.2 0-4.8-4.3-6.8-5.2-10.3-2.5 1.8-3.4 4-3.4 6.3-1-.7-1.7-1.8-2-3.2C6.4 9 5.5 11.3 5.5 14.8 5.5 18.4 8 21 12 21Z"/></svg></span><span><b>Mentora Ex IA</b><small>Ajouter et choisir tes modes EX</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" id="settingsPatronBtn" style="display:none" onclick="showView('admin')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17-1-9 5.5 4L12 5l3.5 7L21 8l-1 9Z"/><path d="M5 20h14"/></svg></span><span><b>Patron</b><small>Visible seulement par toi</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="openArchivedPanel()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4" rx="1"/><path d="M5.5 9v9.5h13V9M10 13h4"/></svg></span><span><b>Contenu archivé</b><small>Conversations archivées</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="logout()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M18 12H9"/></svg></span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
     </div>
    </div>
    <div class="panel" id="panel-archived">
     <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
-    <h2 style="text-align:left">🗄️ Contenu archivé</h2>
+    <h2 style="text-align:left">Contenu archivé</h2>
     <p style="color:var(--mut)">Tes conversations archivées. Touche pour ouvrir, maintiens pour Supprimer / Renommer / Désarchiver.</p>
     <div id="archivedList"></div>
    </div>
@@ -1197,7 +1217,7 @@ body.settings-mode header .lang-select{display:none!important}
     <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
     <div class="patron-page">
      <img src="owner.jpg" alt="Photo de sniko, Patron de Mentora">
-     <h2>👑 sniko</h2>
+     <h2>sniko</h2>
      <p><b>Fondateur / Owner</b></p>
      <p style="color:var(--mut)">Le propriétaire et créateur de Mentora.</p>
     </div>
@@ -1207,7 +1227,7 @@ body.settings-mode header .lang-select{display:none!important}
     <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
     <h2 style="text-align:left">Mon profil</h2>
     <div class="card" style="max-width:520px;margin-top:18px">
-     <div style="text-align:center;font-size:3rem" aria-hidden="true">👤</div>
+     <div style="text-align:center;color:#fff" aria-hidden="true"><svg width="54" height="54" style="width:54px;height:54px" class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></div>
      <form id="formProfile">
       <label for="profPseudo">Pseudonyme MENTORA</label>
       <input id="profPseudo" maxlength="30" aria-label="Pseudo">
@@ -1246,7 +1266,7 @@ body.settings-mode header .lang-select{display:none!important}
   <div class="ex-choice-counter" id="exChoiceCounter" role="status" aria-live="polite"><b>0/0</b><span>choix restants</span></div>
   <div class="ex-modes">
    <button type="button" class="card ex-mode" id="exModeCard-chatgpt" onclick="chooseExMode('chatgpt')">
-    <div class="ico">💬</div><h3>Mode ChatGPT</h3>
+    <div class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12Z"/></svg></div><h3>Mode ChatGPT</h3>
     <p>Réflexion, rédaction, analyse, génération de contenus et de projets. Images créées directement dans la conversation, téléchargeables.</p><span class="ex-mode-state" id="exModeState-chatgpt">Choisir</span>
    </button>
    <button type="button" class="card ex-mode" id="exModeCard-muse" onclick="chooseExMode('muse')">
@@ -1281,7 +1301,7 @@ body.settings-mode header .lang-select{display:none!important}
   <p class="sub" style="text-align:left;margin:0 0 24px"><b>Patron :</b>le compte du propriétaire — lui seul voit ce panneau. Les mots de passe sont hachés, personne ne peut les voir, même le Patron. À la place : un bouton de réinitialisation.</p><div id="adminLocked" class="demo-note" style="display:none">Seul le Patron voit ce panneau.</div>
   <div class="admin-server"><h3 style="margin:0">👑 Patron — serveur Supabase</h3><p style="color:var(--mut)">Statistiques réelles et don de formule côté serveur. Réservé à l’e-mail Patron par la base de données, même si quelqu’un modifie cette page.</p><div class="stats" id="adminServerStats"><p>Chargement des statistiques serveur…</p></div>
    <form onsubmit="return patronServerSetPlan(event)"><input id="patronTargetEmail" type="email" required placeholder="E-mail de l’utilisateur" aria-label="E-mail de l’utilisateur"><select id="patronTargetPlan" aria-label="Formule à donner"><option value="gratuit">Gratuit 0 €</option><option value="p999">Premium 9,99 €</option><option value="p2999">Premium 29,99 €</option><option value="p4999">Premium 49,99 €</option></select><select id="patronTargetDur" aria-label="Durée"><option value="semaine">1 semaine</option><option value="mois">1 mois</option><option value="an">1 an</option><option value="vie">À vie</option></select><button class="btn btn-primary" type="submit">Donner côté serveur</button></form><p id="patronServerMsg" style="color:var(--mut);margin-top:10px"></p></div>
-  <div class="admin-server"><h3 style="margin:0">👥 Inscrits sur Mentora</h3><p style="color:var(--mut)">Pseudo et e-mail de chaque inscription. Cherche un pseudo ou un e-mail, puis touche la personne pour voir toutes ses conversations.</p>
+  <div class="admin-server"><h3 style="margin:0;display:flex;align-items:center;gap:10px"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.8a3.2 3.2 0 0 1 0 5.9M17.5 14.2a5.5 5.5 0 0 1 3 4.8"/></svg> Inscrits sur Mentora</h3><p style="color:var(--mut)">Pseudo et e-mail de chaque inscription. Cherche un pseudo ou un e-mail, puis touche la personne pour voir toutes ses conversations.</p>
    <form onsubmit="return patronSearchUsers(event)" style="display:flex;gap:8px;flex-wrap:wrap"><input id="patronSearchInput" type="search" placeholder="Pseudo ou e-mail" aria-label="Chercher un pseudo ou un e-mail" style="flex:1;min-width:200px"><button class="btn btn-primary" type="submit">Chercher</button></form>
    <div id="patronUsersList"><p style="color:var(--mut)">Chargement des inscrits…</p></div>
    <div id="patronUserConvs"></div></div>
@@ -1838,7 +1858,7 @@ function refreshNav(){
   $("adminLink").style.display=isPatron()?"":"none";const spb=$("settingsPatronBtn");if(spb)spb.style.display=isPatron()?"":"none";
   $("drawerUser").textContent=u?(" "+u.pseudo+" · "+(planLabel(u))):"";
   $("drawerAccount").innerHTML=u
-   ? '<button onclick="openPanelById(\'panel-profile\')" data-i18n="profile">👤 Mon profil</button><button onclick="openPanelById(\'panel-plan\')" data-i18n="subscription">🎟️ Mon abonnement</button><button onclick="logout()" data-i18n="logout">Se déconnecter</button>'
+   ? '<button onclick="openPanelById(\'panel-profile\')" data-i18n="profile"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg> Mon profil</button><button onclick="openPanelById(\'panel-plan\')" data-i18n="subscription"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5Z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg> Mon abonnement</button><button onclick="logout()" data-i18n="logout">Se déconnecter</button>'
    : '<button onclick="showView(\'login\');toggleDrawer(false)" data-i18n="login">Se connecter</button><button onclick="showView(\'register\');toggleDrawer(false)" data-i18n="start">Commencer</button>';
   checkExExpiry(u);syncExModeSelect(u);
   applyLang();
@@ -2207,7 +2227,7 @@ function openHistoryMenu(id){
   const wrap=document.createElement("div");wrap.className="hist-menu";wrap.id="histMenu";
   wrap.innerHTML='<div class="hist-menu-box" role="menu"><b>'+escapeHtml(chatDisplayTitle(c))+'</b>'
     +'<button type="button" data-a="rename">✏️ Renommer</button>'
-    +'<button type="button" data-a="archive">'+(c.archived?"↩️ Désarchiver":"🗄️ Archiver")+'</button>'
+    +'<button type="button" data-a="archive">'+(c.archived?'<svg class="ico-svg ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5 5 10l3.5 3.5"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg> Désarchiver':'<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4" rx="1"/><path d="M5.5 9v9.5h13V9M10 13h4"/></svg> Archiver')+'</button>'
     +'<button type="button" class="danger" data-a="delete">🗑️ Supprimer</button>'
     +'<button type="button" data-a="cancel">Annuler</button></div>';
   wrap.onclick=e=>{if(e.target===wrap)closeHistoryMenu()};
@@ -2238,14 +2258,14 @@ function openArchivedPanel(){renderArchived();openPanelById('panel-archived')}
 function renderArchived(){
   const el=$("archivedList");if(!el)return;
   const chats=loadChats().filter(c=>c.archived);
-  el.innerHTML=chats.length?chats.map(c=>'<div class="archived-row"><button type="button" class="open" onclick="histClick(event,'+c.id+')" onpointerdown="histPressStart(event,'+c.id+')" onpointerup="histPressEnd()" onpointerleave="histPressEnd()" oncontextmenu="event.preventDefault();openHistoryMenu('+c.id+')">'+escapeHtml(chatDisplayTitle(c))+'</button><button type="button" onclick="toggleArchiveConversation('+c.id+')" aria-label="Désarchiver">↩️</button></div>').join("")
+  el.innerHTML=chats.length?chats.map(c=>'<div class="archived-row"><button type="button" class="open" onclick="histClick(event,'+c.id+')" onpointerdown="histPressStart(event,'+c.id+')" onpointerup="histPressEnd()" onpointerleave="histPressEnd()" oncontextmenu="event.preventDefault();openHistoryMenu('+c.id+')">'+escapeHtml(chatDisplayTitle(c))+'</button><button type="button" onclick="toggleArchiveConversation('+c.id+')" aria-label="Désarchiver"><svg class="ico-svg ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5 5 10l3.5 3.5"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg></button></div>').join("")
     :'<p style="color:var(--mut)">Aucune conversation archivée.</p>';
 }
 function renderHistory(){
   const el=$("chatHistory");if(!el)return;
   const q=($("histSearch")?$("histSearch").value:"").trim().toLowerCase();
   const chats=loadChats().filter(c=>!c.archived&&(!q||chatDisplayTitle(c).toLowerCase().includes(q)||c.messages.some(m=>(m.text||"").toLowerCase().includes(q))));
-  el.innerHTML=chats.map(c=>'<div class="hist-row"><button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="histClick(event,'+c.id+')" onpointerdown="histPressStart(event,'+c.id+')" onpointerup="histPressEnd()" onpointerleave="histPressEnd()" oncontextmenu="event.preventDefault();openHistoryMenu('+c.id+')">'+escapeHtml(chatDisplayTitle(c))+'</button><button class="hist-del" aria-label="Supprimer cette conversation" title="Supprimer" onclick="deleteConversation('+c.id+')">🗑️</button></div>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
+  el.innerHTML=chats.map(c=>'<div class="hist-row"><button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="histClick(event,'+c.id+')" onpointerdown="histPressStart(event,'+c.id+')" onpointerup="histPressEnd()" onpointerleave="histPressEnd()" oncontextmenu="event.preventDefault();openHistoryMenu('+c.id+')">'+escapeHtml(chatDisplayTitle(c))+'</button><button class="hist-del" aria-label="Supprimer cette conversation" title="Supprimer" onclick="deleteConversation('+c.id+')"><svg class="ico-svg ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
 }
 function toggleHistory(open){
   $("chatDrawer").classList.toggle("open",open);
@@ -3722,7 +3742,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=131";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=132";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
