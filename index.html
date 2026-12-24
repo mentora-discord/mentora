@@ -817,6 +817,18 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 #drawerSettings .patron-who img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 auto}
 #drawerSettings .patron-who b{display:block;line-height:1.2}
 #drawerSettings .patron-who small{color:#ffd166;font-weight:700}
+/* v118 organisation simple parametres */
+.settings-list{display:grid;gap:12px;max-width:640px;margin-top:20px}
+.settings-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px;border:1px solid rgba(169,156,255,.28);border-radius:18px;background:rgba(124,108,255,.10);color:inherit;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.settings-item:hover{background:rgba(124,108,255,.20)}
+.settings-item .ico{font-size:1.5rem;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:rgba(124,108,255,.18);flex:0 0 auto}
+.settings-item b{display:block;font-size:1.05rem}.settings-item small{opacity:.75}
+.settings-item .chev{margin-left:auto;font-size:1.4rem;opacity:.6}
+.back-btn{background:none;border:none;color:#b7a8ff;font-weight:800;cursor:pointer;padding:8px 0;font-size:1rem}
+.patron-page{text-align:center;max-width:480px;margin:28px auto}
+.patron-page img{width:128px;height:128px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,209,102,.7)}
+#chatMenuBtn{display:none!important}
+@media(max-width:640px){.settings-item{padding:15px}.panel{padding-left:14px;padding-right:14px}}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -850,6 +862,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 <!-- ============ OFFRES ============ -->
 <div class="view" id="view-offres">
  <section id="offres">
+  <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
   <h2 data-i18n="plansTitle">Quatre formules</h2>
   <p class="sub">Commence gratuitement, passe à Premium quand tu veux une plus grande réserve d'utilisation et plus de capacités.</p>
   <div class="grid plans" data-plans="offres"><noscript><p>Gratuit 0 € · Premium 9,99 €/mois · Premium 29,99 €/mois · Premium 49,99 €/mois. Active JavaScript pour voir le détail des formules.</p></noscript></div>
@@ -975,19 +988,12 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
    <div class="panel on" id="panel-chat">
     <div class="chat-scrim" id="chatScrim" onclick="toggleHistory(false)"></div>
     <aside class="chat-drawer" id="chatDrawer">
-     <button type="button" class="drawer-settings-btn" id="drawerSettingsBtn" aria-expanded="false" aria-controls="drawerSettings" onclick="toggleDrawerSettings()">⚙️ Paramètres <span class="chev">›</span></button>
-     <div id="drawerSettings" hidden>
-      <button type="button" onclick="toggleHistory(false);openPanelById('panel-plan')">🎟️ Mon abonnement</button>
-      <button type="button" onclick="toggleHistory(false);showView('offres')">💜 Les offres</button>
-      <div class="patron-who" aria-label="Le Patron : sniko">
-       <img src="owner.jpg" alt="Photo du Patron sniko">
-       <span><b>👑 Le Patron : sniko</b><small>Owner de Mentora</small></span>
-      </div>
-      <button type="button" onclick="toggleHistory(false);openPanelById('panel-profile')">👤 Mon profil</button>
+     <button type="button" onclick="toggleHistory(false);openPanelById('panel-profile')">👤 Mon profil</button>
       <a href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:cover"> Rejoindre Discord</a>
       <button type="button" onclick="toggleHistory(false);logout()">Se déconnecter</button>
      </div>
      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
+     <button type="button" class="drawer-settings-btn" onclick="toggleHistory(false);openPanelById('panel-settings')">⚙️ Paramètres <span class="chev">›</span></button>
      <h3 data-i18n="history">Historique</h3>
      <input id="histSearch" class="hist-search" maxlength="80" placeholder="🔎 Rechercher une conversation" oninput="renderHistory()" autocomplete="off"><div id="chatHistory"></div>
      <details class="drawer-more">
@@ -1101,6 +1107,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
     </div>
    </aside>
    <div class="panel" id="panel-plan">
+    <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
     <h2 style="text-align:left">Mon abonnement</h2>
     <p class="sub" style="text-align:left;margin:0 0 20px">Formule actuelle : <b id="planCurrent">Gratuit</b><span class="badge b-demo">PAIEMENT EN ATTENTE</span></p>
     <div class="grid plans" data-plans="abonnement"><noscript><p>Gratuit 0 € · Premium 9,99 €/mois · Premium 29,99 €/mois · Premium 49,99 €/mois.</p></noscript></div>
@@ -1122,9 +1129,33 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
     </div>
    </div>
 
+   <div class="panel" id="panel-settings">
+    <button class="back-btn" type="button" onclick="openPanelById('panel-chat')">← Retour à Mentora</button>
+    <h2 style="text-align:left">⚙️ Paramètres</h2>
+    <div class="settings-list">
+     <button type="button" class="settings-item" onclick="openPanelById('panel-plan')"><span class="ico">🎟️</span><span><b>Mon abonnement</b><small>Voir, modifier ou annuler</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="showView('offres')"><span class="ico">💜</span><span><b>Les offres</b><small>0 € · 9,99 € · 29,99 € · 49,99 €</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="openPanelById('panel-patron')"><span class="ico">👑</span><span><b>Le patron</b><small>Le propriétaire de Mentora</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico">👤</span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
+     <a class="settings-item" href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
+     <button type="button" class="settings-item" onclick="logout()"><span class="ico">👋</span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
+    </div>
+   </div>
+   <div class="panel" id="panel-patron">
+    <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
+    <div class="patron-page">
+     <img src="owner.jpg" alt="Photo de sniko, Patron de Mentora">
+     <h2>👑 sniko</h2>
+     <p><b>Fondateur / Owner</b></p>
+     <p style="color:var(--mut)">Le propriétaire et créateur de Mentora.</p>
+    </div>
+   </div>
+
    <div class="panel" id="panel-profile">
+    <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
     <h2 style="text-align:left">Mon profil</h2>
     <div class="card" style="max-width:520px;margin-top:18px">
+     <div style="text-align:center;font-size:3rem" aria-hidden="true">👤</div>
      <form id="formProfile">
       <label for="profPseudo">Pseudonyme MENTORA</label>
       <input id="profPseudo" maxlength="30" aria-label="Pseudo">
