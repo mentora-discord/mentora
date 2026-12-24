@@ -10,6 +10,8 @@
 <meta name="author" content="sniko">
 <meta name="application-name" content="Mentora IA">
 <meta name="theme-color" content="#070812">
+<link rel="preconnect" href="https://mmfmoutpgzgnnqqfhczw.supabase.co" crossorigin>
+<link rel="preconnect" href="https://lia-gemini.nexora-activate.workers.dev" crossorigin>
 <link rel="canonical" href="https://mentora-discord.github.io/mentora/">
 <link rel="icon" type="image/jpeg" href="owner.jpg">
 <link rel="apple-touch-icon" href="owner.jpg">
@@ -620,6 +622,74 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
 .msg.streaming::after{content:" \258D";color:var(--violet);animation:streamBlink 1s steps(1) infinite}
 @keyframes streamBlink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.msg.streaming::after{animation:none}.work-body iframe{transition:none}}
+
+/* v105 refonte majeure : identité Mentora, espace de travail, micro-interactions */
+:root{--mentora-ink:#120e2e;--mentora-violet:#5b4bd6;--mentora-lilac:#a99cff;--mentora-mist:#f4f2ff;--mentora-line:#e3defc;--mentora-radius:20px;--mentora-shadow:0 24px 70px rgba(43,35,112,.16)}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+button,a,input,select,textarea{transition:border-color .18s,background .18s,color .18s,box-shadow .18s,transform .18s}
+button:active{transform:translateY(1px) scale(.99)}
+:focus-visible{outline:3px solid rgba(91,75,214,.45);outline-offset:2px}
+.card,.plan,.auth-box,.ex-mode{border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.16)}
+.card:hover,.plan:hover,.ex-mode:hover{transform:translateY(-4px)}
+.gpt{background:linear-gradient(180deg,#fff,#fbfaff)}
+.gpt-top{background:rgba(255,255,255,.9);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--mentora-line)}
+.gpt-title{letter-spacing:.02em}.gpt-title::before{content:"✦ ";color:var(--mentora-violet)}
+.gpt-ico{border-color:var(--mentora-line);box-shadow:0 4px 14px rgba(43,35,112,.07)}
+.gpt-ico:hover{background:var(--mentora-mist);border-color:#c9c2ff}
+.gpt .msg{animation:mentoraIn .28s ease both}
+@keyframes mentoraIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.gpt-form{border-radius:28px;padding:8px;box-shadow:0 16px 44px rgba(43,35,112,.13)}
+.gpt-form:focus-within{transform:translateY(-1px)}
+.suggest-row button{border-radius:999px;box-shadow:0 5px 16px rgba(43,35,112,.07)}
+.chat-drawer{background:linear-gradient(180deg,#171233,#211a4d);color:#fff;box-shadow:24px 0 70px rgba(18,14,46,.35)}
+.chat-drawer h3{color:#c9c2ff;text-transform:uppercase;letter-spacing:.09em;font-size:.74rem}
+.chat-drawer button.hist,.drawer-quick button{color:#f2f0ff}
+.chat-drawer button.hist.on,.chat-drawer button.hist:hover,.drawer-quick button:hover{background:rgba(169,156,255,.18)}
+.hist-search{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);color:#fff}
+.hist-search::placeholder{color:#bdb6e8}
+.owner-card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.13);color:#fff}
+.owner-card .owner-role{color:#ffd166}
+.sync-status{display:flex;align-items:center;gap:8px;margin:8px 4px 12px;padding:10px 12px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(255,255,255,.06);font-size:.82rem;color:#ddd8ff}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:#2ee6a8;box-shadow:0 0 0 4px rgba(46,230,168,.15);flex:none}
+.sync-status.offline .sync-dot{background:#ffb84d;box-shadow:0 0 0 4px rgba(255,184,77,.15)}
+.workspace-tools{display:grid;gap:8px;margin:6px 0 10px}
+.workspace-search{width:100%;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:11px 12px;color:#fff}
+.workspace-search::placeholder{color:#bdb6e8}
+.workspace-filters{display:flex;gap:6px;flex-wrap:wrap}
+.workspace-filters button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#ddd8ff;border-radius:999px;padding:7px 10px;font-size:.78rem;font-weight:800;min-height:36px}
+.workspace-filters button.on{background:#fff;color:var(--mentora-ink);border-color:#fff}
+.project-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:13px;color:#fff}
+.project-card:hover{border-color:rgba(169,156,255,.65);background:rgba(255,255,255,.1)}
+.project-card.archived{opacity:.58}
+.project-open{display:block;width:100%;text-align:left;background:none;border:none;color:#fff;padding:0;cursor:pointer}
+.project-open b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project-open small{display:block;color:#c9c2ff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.project-meta span{font-size:.7rem;font-weight:800;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 7px;color:#ddd8ff}
+.project-actions{display:flex;gap:5px;margin-top:10px}
+.project-actions button{flex:1;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:8px 4px;font-size:.74rem;font-weight:800;min-height:40px}
+.project-actions button:hover{background:rgba(169,156,255,.22)}
+.project-lib .empty{color:#c9c2ff}
+.work-panel{border-radius:26px 0 0 26px;box-shadow:-28px 0 80px rgba(18,14,46,.28)}
+.work-head{padding:18px}.work-body iframe{border-radius:18px;box-shadow:0 18px 50px rgba(43,35,112,.14)}
+.work-actions button,.work-actions select{border-radius:13px;min-height:44px}
+.command-hint{font-size:.74rem;color:#8b86ad;text-align:center;margin-top:5px}
+@media(max-width:820px){.chat-drawer{width:min(350px,92vw)}.work-panel{border-radius:24px 24px 0 0}.gpt-form{border-radius:24px}.command-hint{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* v105 shell noir violet unifié */
+body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 50% -10%,rgba(91,75,214,.22),transparent 60%),#0b0b1a;color:#f6f4ff}
+.gpt-top{background:rgba(11,11,26,.88);border-color:rgba(255,255,255,.09);color:#fff}.gpt-title{color:#fff}
+.gpt-ico{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#fff}.gpt-ico:hover{background:rgba(169,156,255,.18)}
+.gpt .chat-log{background:transparent}.gpt .msg.ai{color:#f6f4ff}.gpt .msg.me{background:rgba(109,93,240,.24);color:#fff;border:1px solid rgba(169,156,255,.35)}
+.gpt-form{background:rgba(19,19,38,.94);border-color:rgba(169,156,255,.28);color:#fff}
+.gpt-form textarea{color:#fff}.gpt-form textarea::placeholder{color:#aaa7c7}.gpt-plus{color:#ddd8ff}
+.gpt-note{color:#aaa7c7}.gpt-menu{background:#171733;border-color:rgba(255,255,255,.12)}.gpt-menu button{color:#fff}.gpt-menu button:hover{background:rgba(169,156,255,.16)}
+.suggest-row button{background:rgba(109,93,240,.16);border-color:rgba(169,156,255,.3);color:#ddd8ff}
+.mode-badge,#exModeSelect{background:rgba(109,93,240,.18);border-color:rgba(169,156,255,.35);color:#ddd8ff}
+.brief-q b{color:#ddd8ff}.brief-hint{color:#aaa7c7}
+@media(min-width:1200px){.chat-drawer{transform:none!important;visibility:visible!important;width:300px}.chat-scrim{display:none!important}body.lia-mode .gpt{margin-left:300px;width:calc(100vw - 300px)}}
+@media(max-width:560px){.gpt-title{display:block!important;font-size:.95rem}}
 </style>
 </head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
@@ -798,7 +868,18 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
       <button type="button" onclick="toggleHistory(false);showView('offres')">Offres 0 € · 9,99 € · 29,99 € · 49,99 €</button>
       <button type="button" onclick="toggleHistory(false);openExPage()">MENTORA EX IA — mes modes</button>
      </div>
-     <h3>Mes projets</h3>
+     <h3>Espace de travail</h3>
+     <div class="sync-status" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">Synchronisation Supabase active</span></div>
+     <div class="workspace-tools">
+      <input id="projectSearch" class="workspace-search" maxlength="80" placeholder="Rechercher un projet" oninput="renderProjectLibrary()" autocomplete="off" aria-label="Rechercher un projet">
+      <div class="workspace-filters" id="projectFilters" role="group" aria-label="Filtrer les projets">
+       <button type="button" class="on" data-filter="all" onclick="setProjectFilter('all',this)">Tous</button>
+       <button type="button" data-filter="pinned" onclick="setProjectFilter('pinned',this)">Épinglés</button>
+       <button type="button" data-filter="site" onclick="setProjectFilter('site',this)">Sites</button>
+       <button type="button" data-filter="roblox" onclick="setProjectFilter('roblox',this)">Roblox</button>
+       <button type="button" data-filter="archived" onclick="setProjectFilter('archived',this)">Archivés</button>
+      </div>
+     </div>
      <div class="project-lib" id="projectLibrary"><p class="empty">Aucun projet pour le moment.</p></div>
      <button class="exit-lia" onclick="exitLia()">Sortir de Mentora Ex</button>
     </aside>
@@ -818,7 +899,7 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);openPanelById('panel-plan')">🎟️ Mon abonnement</button>
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);showView('offres')">Offres — 0 € à 49,99 €</button>
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);openExPage()">MENTORA EX IA — mes modes</button>
-       <button type="button" role="menuitem" onclick="toggleChatMenu(false);toggleHistory(true)">Mes projets et conversations</button>
+       <button type="button" role="menuitem" onclick="toggleChatMenu(false);toggleHistory(true)">Mes projets et conversations</button><button type="button" role="menuitem" onclick="toggleChatMenu(false);logout()">Se déconnecter</button>
       </div>
      </div>
      <div class="chat-log" id="chatLog"></div>
@@ -837,7 +918,7 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
       <textarea id="chatInput" rows="1" maxlength="8000" placeholder="Demander à Mentora Ex" autocomplete="off" aria-label="Ton message à Mentora Ex"></textarea>
       <button class="gpt-plus" type="button" id="micBtn" aria-label="Parler à Mentora" title="Parler à Mentora" onclick="startVoice()" style="display:none;font-size:.68rem;font-weight:800">Parler</button><button class="gpt-send" type="submit" id="sendBtn" aria-label="Envoyer">↑</button>
      </form>
-     <p class="gpt-note"><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
+     <p class="command-hint">Ctrl/⌘ K : rechercher · Ctrl/⌘ N : nouvelle conversation</p><p class="gpt-note"><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
    </div>
 
@@ -905,7 +986,7 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
      <p id="profMemory" style="color:var(--mut);font-size:.92rem;white-space:pre-line"></p>
      <button class="btn" type="button" onclick="eraseMemory()">Effacer ma mémoire Mentora</button>
      <h3 style="margin-top:24px">Mes données</h3>
-     <p style="color:var(--mut);font-size:.92rem">Conversations, projets et mémoire sont gardés sur cet appareil. Exporte une sauvegarde pour les retrouver sur un autre téléphone ou ordinateur. La synchronisation automatique arrive avec le backend partagé.</p>
+     <p style="color:var(--mut);font-size:.92rem">Conversations, projets et mémoire sont gardés sur cet appareil. Exporte une sauvegarde pour les retrouver sur un autre téléphone ou ordinateur. Synchronisation Supabase active entre tes appareils.</p>
      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn" type="button" onclick="exportMentoraBackup()">⬇ Exporter ma sauvegarde</button>
       <label class="btn" style="cursor:pointer">Importer une sauvegarde<input type="file" accept="application/json,.json" hidden onchange="importMentoraBackup(this)"></label>
@@ -942,7 +1023,7 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
    <button class="btn btn-primary" id="exAccessBtn" onclick="accessExAi()">Accéder à l'IA</button>
    <button class="btn" onclick="openPanelById('panel-plan')">Mon compte et mes transactions</button>
   </div>
-  <div class="demo-note" style="margin-top:24px">ℹ Activation enregistrée sur ton compte dans ce navigateur : elle survit à la déconnexion/reconnexion sur le même navigateur. Le backend partagé et les paiements réels restent en attente du prestataire : aucun faux achat n'est créé ici. Pour Roblox, Mentora prépare les fichiers et le guide PDF, puis t'envoie vers Roblox Studio officiel ; l'ouverture directe du projet préparé dans Studio n'est pas possible depuis ce site.</div>
+  <div class="demo-note" style="margin-top:24px">ℹ Activation enregistrée sur ton compte dans ce navigateur : elle survit à la déconnexion/reconnexion sur le même navigateur. Le backend Supabase est connecté ; les paiements réels restent en attente du prestataire : aucun faux achat n'est créé ici. Pour Roblox, Mentora prépare les fichiers et le guide PDF, puis t'envoie vers Roblox Studio officiel ; l'ouverture directe du projet préparé dans Studio n'est pas possible depuis ce site.</div>
  </section>
 </div>
 
@@ -957,7 +1038,7 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
 <!-- ============ ADMIN ============ -->
 <div class="view" id="view-admin">
  <section>
-  <h2 style="text-align:left">Panneau administrateur <span class="badge b-demo">DÉMO</span></h2>
+  <h2 style="text-align:left">Panneau administrateur <span class="badge b-demo">LOCAL À CE NAVIGATEUR</span></h2>
   <p class="sub" style="text-align:left;margin:0 0 24px"><b>Patron :</b>le compte du propriétaire — lui seul voit ce panneau. Les mots de passe sont hachés, personne ne peut les voir, même le Patron. À la place : un bouton de réinitialisation.</p><div id="adminLocked" class="demo-note" style="display:none">Seul le Patron voit ce panneau.</div>
   <div class="stats" id="adminStats"></div>
   <h3 style="margin:26px 0 12px">ARGENT <span class="badge b-demo">PRESTATAIRE EN ATTENTE</span></h3>
@@ -2441,6 +2522,9 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
     "- Naturel avant tout : parle comme une personne intelligente, pas comme un formulaire. Varie tes débuts de phrase, rebondis sur ce que l'utilisateur vient de dire, adapte ton niveau, ton humour et ta longueur à la personne. Jamais de « En tant qu'IA », jamais de conclusion générique.",
     "- Projet flou : si une info essentielle manque pour bien faire (type de jeu, thème du serveur, activité du site, langage, fonctionnalités), pose 3 à 5 questions courtes adaptées au projet, numérotées, avec des exemples de réponses, puis attends. Si la demande est claire ou si l'utilisateur dit de choisir toi-même, prends l'initiative et avance sans interrogatoire.",
     "- Projet complexe : annonce un mini-plan en étapes, réalise-le entièrement étape par étape dans la même réponse, puis dis comment tester et quelle modification demander ensuite. Ne t'arrête pas au plan.",
+    "- Réflexion avant réponse : pour une demande complexe, construis un plan interne, vérifie les contraintes, les cas limites et la cohérence avant de livrer. Montre seulement le résultat utile, pas un faux raisonnement décoratif.",
+    "- Mémoire utile : retiens décisions, préférences et corrections ; si une nouvelle info contredit l'ancienne, la nouvelle gagne. Si l'utilisateur dit d'oublier quelque chose, confirme et ne l'utilise plus dans la suite.",
+    "- Modification : compare avant/après, change uniquement ce qui est demandé, garde le reste, puis résume précisément ce qui a changé et comment le tester.",
     "- Code / application / bot Discord : structure en fichiers quand c'est pertinent (arborescence, un bloc de code complet par fichier avec son chemin), explique où placer chaque fichier, les dépendances, le lancement et les tests. Pour corriger : identifie la cause, donne le code corrigé complet du fichier concerné, dis ce qui a changé. Garde les décisions des messages précédents sur les projets longs.",
     "- Site : l'aperçu interactif reste intégré dans Mentora, dans la fenêtre de travail. N'annonce jamais l'ouverture automatique d'un nouvel onglet : l'utilisateur choisit lui-même entre aperçu intégré, plein écran, code, téléchargement et test. Les modifications se font en discutant, sans recommencer le site.",
     "VERROU CRÉATION (prioritaire) : site/application complet seulement si le Mode ??? est choisi ; Roblox/Lua seulement si le Mode Claude est choisi ; serveur/bot Discord et projet complet seulement en Premium avec un mode choisi. Si ce n'est pas le cas, n'écris ni le code complet ni les fichiers : explique le mode/formule nécessaire et invite à le choisir dans MENTORA EX IA. Les explications générales et petits exemples pédagogiques restent permis.",
@@ -3016,20 +3100,35 @@ function saveProject(pr){
   return ok;
 }
 function setActiveProject(kind){const store=loadProjects();if(store.slots[kind]){store.activeKind=kind;saveProjects(store)}}
+let projectFilter="all";
+function projectMetaKey(){return "mentora_project_meta_"+(sessionEmail()||"guest")}
+function loadProjectMeta(){try{const m=safeParseStored(projectMetaKey(),{});return m&&typeof m==="object"?m:{}}catch(e){return{}}}
+function saveProjectMeta(m){try{localStorage.setItem(projectMetaKey(),JSON.stringify(m))}catch(e){}}
+function setProjectFilter(f,btn){projectFilter=f;document.querySelectorAll("#projectFilters button").forEach(b=>b.classList.toggle("on",b===btn));renderProjectLibrary()}
+function toggleProjectMeta(kind,key){const m=loadProjectMeta();m[kind]=Object.assign({},m[kind]);m[kind][key]=!m[kind][key];saveProjectMeta(m);renderProjectLibrary();mentoraToast(m[kind][key]?(key==="pinned"?"Projet épinglé.":"Projet archivé."):(key==="pinned"?"Épingle retirée.":"Projet désarchivé."))}
+function renameProject(kind){const pr=loadProject(kind);const name=prompt("Nom du projet",pr.title||PROJECT_LABELS[kind]||"Projet Mentora");if(name==null)return;pr.title=name.trim().slice(0,80)||pr.title;saveProject(pr);mentoraToast("Projet renommé.")}
+function duplicateProject(kind){const pr=loadProject(kind);if(!pr.code)return;const copy=Object.assign({},pr,{title:(pr.title||PROJECT_LABELS[kind]||"Projet")+" — copie",versions:(pr.versions||[]).concat([{code:pr.code,at:Date.now(),label:"Copie"}]).slice(-10)});saveProject(copy);mentoraToast("Copie gardée dans les versions du projet.")}
+function updateSyncStatus(){const box=$("syncStatus"),txt=$("syncStatusText");if(!box||!txt)return;const on=navigator.onLine!==false;box.classList.toggle("offline",!on);txt.textContent=on?"Synchronisation Supabase active":"Hors ligne — copie locale gardée, synchro au retour du réseau"}
+window.addEventListener("online",updateSyncStatus);window.addEventListener("offline",updateSyncStatus);
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();toggleHistory(true);setTimeout(()=>{const i=$("projectSearch")||$("histSearch");if(i)i.focus()},60)}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();try{newChat()}catch(err){}}});
 function renderProjectLibrary(){
-  const box=$("projectLibrary");if(!box)return;
-  const store=loadProjects();
-  const kinds=Object.keys(store.slots).filter(k=>store.slots[k]&&store.slots[k].code);
-  if(!kinds.length){box.innerHTML='<p class="empty">Aucun projet pour le moment. Demande un site, un serveur Discord ou un jeu Roblox.</p>';return}
+  const box=$("projectLibrary");if(!box)return;updateSyncStatus();
+  const store=loadProjects(),meta=loadProjectMeta(),q=($("projectSearch")?$("projectSearch").value:"").trim().toLowerCase();
+  let kinds=Object.keys(store.slots).filter(k=>store.slots[k]&&store.slots[k].code);
+  kinds=kinds.filter(k=>{const pr=store.slots[k],m=meta[k]||{};if(projectFilter==="pinned"&&!m.pinned)return false;if(projectFilter==="archived"&&!m.archived)return false;if(projectFilter!=="archived"&&m.archived)return false;if(["site","roblox"].includes(projectFilter)&&k!==projectFilter)return false;return !q||(PROJECT_LABELS[k]||k).toLowerCase().includes(q)||String(pr.title||"").toLowerCase().includes(q)||String(pr.code||"").toLowerCase().includes(q)});
+  if(!kinds.length){box.innerHTML='<p class="empty">Aucun projet ici. Demande un site, un serveur Discord ou un jeu Roblox, ou change le filtre.</p>';return}
   box.innerHTML="";
-  kinds.sort((a,b)=>(store.slots[b].updatedAt||0)-(store.slots[a].updatedAt||0)).forEach(k=>{
-    const pr=store.slots[k];
-    const b=document.createElement("button");b.type="button";
-    const when=pr.updatedAt?new Date(pr.updatedAt).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" · ":"";
-    b.innerHTML=escapeHtml(PROJECT_LABELS[k]||k)+"<small>"+escapeHtml(when+(pr.title||"Projet Mentora"))+"</small>";
-    b.setAttribute("aria-label","Rouvrir le projet "+(PROJECT_LABELS[k]||k));
-    b.onclick=()=>openProjectSlot(k);
-    box.appendChild(b);
+  kinds.sort((a,b)=>((meta[b]||{}).pinned?1:0)-((meta[a]||{}).pinned?1:0)||(store.slots[b].updatedAt||0)-(store.slots[a].updatedAt||0)).forEach(k=>{
+    const pr=store.slots[k],m=meta[k]||{},card=document.createElement("article");card.className="project-card"+(m.archived?" archived":"");
+    const when=pr.updatedAt?new Date(pr.updatedAt).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
+    const size=Math.max(1,Math.round(new Blob([pr.code]).size/1024));
+    card.innerHTML='<button type="button" class="project-open"><b>'+escapeHtml(pr.title||PROJECT_LABELS[k]||k)+'</b><small>'+escapeHtml(PROJECT_LABELS[k]||k)+(when?' · '+when:'')+'</small></button><div class="project-meta"><span>'+size+' Ko</span><span>'+((pr.versions||[]).length)+' version(s)</span>'+(m.pinned?'<span>Épinglé</span>':'')+(pr.cloudId?'<span>Synchronisé</span>':'<span>Local</span>')+'</div><div class="project-actions"><button type="button" data-a="pin">'+(m.pinned?'Désépingler':'Épingler')+'</button><button type="button" data-a="rename">Renommer</button><button type="button" data-a="copy">Dupliquer</button><button type="button" data-a="archive">'+(m.archived?'Restaurer':'Archiver')+'</button></div>';
+    card.querySelector(".project-open").onclick=()=>openProjectSlot(k);
+    card.querySelector('[data-a="pin"]').onclick=()=>toggleProjectMeta(k,"pinned");
+    card.querySelector('[data-a="rename"]').onclick=()=>renameProject(k);
+    card.querySelector('[data-a="copy"]').onclick=()=>duplicateProject(k);
+    card.querySelector('[data-a="archive"]').onclick=()=>toggleProjectMeta(k,"archived");
+    box.appendChild(card);
   });
 }
 function openProjectSlot(kind){
@@ -3099,7 +3198,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=102";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Attention : ton compte local ne suit pas dans Safari, reconnecte-toi là-bas.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=105";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
@@ -4454,7 +4553,7 @@ function renderAdmin(){
   const ok=pays.filter(p=>p.status==="réussi"), wait=pays.filter(p=>p.status==="en attente"), fail=pays.filter(p=>p.status==="échoué");
   const total=ok.reduce((a,p)=>a+(Number(p.amount)||0),0);
   $("adminMoney").innerHTML=
-    '<div class="stat"><span>Total gagné</span><b>'+total.toFixed(2).replace(".",",")+' €</b></div>'+
+    '<div class="stat"><span>Total demandes locales</span><b>'+total.toFixed(2).replace(".",",")+' €</b></div>'+
     '<div class="stat"><span>Personnes ayant payé</span><b>'+new Set(ok.map(p=>p.email)).size+'</b></div>'+
     '<div class="stat"><span>Abonnements Premium 49,99 €</span><b>'+counts.unlimited+'</b></div>'+
     '<div class="stat"><span>Réussis / En attente / Échoués</span><b>'+ok.length+' / '+wait.length+' / '+fail.length+'</b></div>';
