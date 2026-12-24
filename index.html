@@ -719,6 +719,25 @@ body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 
 button{transition:transform .15s,filter .15s}button:active{transform:scale(.97)}
 .gpt .msg{animation:cardIn .3s ease both}
 @media(prefers-reduced-motion:reduce){.project-card,.gpt .msg{animation:none}button{transition:none}}
+
+/* v110 grande évolution */
+:root{--violet:#7c5cff;--violet2:#a99cff}
+body{scrollbar-color:#5b4bd6 #0b0b1a}
+:focus-visible{outline:3px solid rgba(169,156,255,.85);outline-offset:2px}
+.gpt .chat-log{scroll-behavior:smooth}
+.gpt .msg{border-radius:20px;line-height:1.62}
+.gpt-form{border-radius:24px;transition:box-shadow .25s,border-color .25s}
+.workspace-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.workspace-stats span{background:rgba(124,92,255,.14);border:1px solid rgba(169,156,255,.28);border-radius:13px;padding:9px 6px;text-align:center;color:#efeaff;font-size:.74rem}
+.workspace-stats b{display:block;font-size:1rem}
+.workspace-sort{width:100%;margin:6px 0;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:11px 12px;color:#fff}
+.project-notes{margin-top:12px;display:grid;gap:8px}.project-notes textarea{width:100%;box-sizing:border-box;border-radius:13px;border:1px solid rgba(169,156,255,.35);background:rgba(0,0,0,.25);color:#fff;padding:11px;min-height:64px}
+.project-notes button,.quality-box button{border:1px solid rgba(169,156,255,.45);background:rgba(124,92,255,.2);color:#fff;border-radius:11px;padding:10px;font-weight:800;min-height:44px}
+.quality-box{margin:10px 18px;padding:14px;border:1px solid rgba(169,156,255,.35);border-radius:16px;background:linear-gradient(145deg,rgba(124,92,255,.16),rgba(255,255,255,.04));color:#efeaff}
+.quality-score{font-size:1.7rem;font-weight:950;color:#c9c2ff}
+.server-usage{border:1px solid rgba(124,92,255,.4);border-radius:20px;padding:18px;margin:18px 0;background:linear-gradient(145deg,rgba(124,92,255,.14),transparent)}
+@media(max-width:560px){.quality-box{margin-inline:10px}.workspace-stats{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.gpt .chat-log{scroll-behavior:auto}}
 </style>
 </head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
@@ -908,7 +927,7 @@ button{transition:transform .15s,filter .15s}button:active{transform:scale(.97)}
        <button type="button" data-filter="archived" onclick="setProjectFilter('archived',this)">Archivés</button>
       </div>
      </div>
-     <select id="projectFolderFilter" class="workspace-folder" onchange="renderProjectLibrary()" aria-label="Filtrer par dossier"><option value="">Tous les dossiers</option></select>
+     <div class="workspace-stats" id="workspaceStats" aria-label="Statistiques de l’espace de travail"></div><select id="projectSort" class="workspace-sort" onchange="renderProjectLibrary()" aria-label="Trier les projets"><option value="recent">Tri : plus récents</option><option value="name">Tri : nom A à Z</option><option value="size">Tri : plus gros projets</option><option value="versions">Tri : plus de versions</option></select><select id="projectFolderFilter" class="workspace-folder" onchange="renderProjectLibrary()" aria-label="Filtrer par dossier"><option value="">Tous les dossiers</option></select>
      <div class="active-project" id="activeProject">Aucun projet actif</div>
      <div class="project-new" aria-label="Créer un projet indépendant">
       <button type="button" onclick="createIndependentProject('site')">＋ Site</button>
@@ -970,13 +989,13 @@ button{transition:transform .15s,filter .15s}button:active{transform:scale(.97)}
      <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts"></iframe>
      <textarea id="workCode" style="display:none" spellcheck="false" aria-label="Code du projet"></textarea>
     </div>
-    <div id="workFiles"></div><div class="work-history" id="workHistory"></div>
+    <div id="workFiles"></div><div class="quality-box" id="workQuality" aria-live="polite"></div><div class="work-history" id="workHistory"></div>
     <div class="work-actions">
      <button type="button" id="workCancelBtn" onclick="cancelSiteCreation()" style="display:none;background:#fee2e2;border-color:#fecaca;color:#b91c1c" title="Arrêter la création ou la correction en cours">■ Arrêter</button>
      <button type="button" id="workRetryBtn" onclick="retrySiteCreation()" style="display:none;background:#dcfce7;border-color:#bbf7d0;color:#166534">Réessayer en mode rapide</button>
      <button type="button" id="workOpenBtn" onclick="openSiteInNewTab()" style="background:#5b4bd6;border-color:#5b4bd6;color:#fff">Tester le site</button>
      <button type="button" id="workApplyBtn" onclick="applyWorkCode()" title="Enregistrer ton code modifié et l'appliquer à l'aperçu">Appliquer à l'aperçu</button>
-     <button type="button" onclick="testWork()" title="Vérification automatique de l'aperçu par Mentora">Test</button>
+     <button type="button" onclick="testWork()" title="Vérification automatique de l'aperçu par Mentora">Test</button><button type="button" onclick="auditProjectQuality()" title="Audit qualité du projet actif">Qualité</button>
      <button type="button" id="workFixBtn" onclick="fixWorkError()" style="display:none">Corriger avec Mentora</button>
      <button type="button" onclick="copyWorkCode()">⧉ Copier</button>
      <button type="button" onclick="downloadWorkCode()">⬇ Fichier</button>
@@ -992,7 +1011,7 @@ button{transition:transform .15s,filter .15s}button:active{transform:scale(.97)}
     <div class="card" style="margin-top:18px">
      <h3>MENTORA EX IA — modes selon ta formule</h3>
      <div id="exAccountBox"></div>
-     <h4 style="margin:18px 0 6px">Historique des achats et transactions</h4>
+     <div class="server-usage" id="serverUsage"><h4 style="margin:0 0 8px">Quota serveur Supabase</h4><p style="margin:0;color:var(--mut)">Connecte-toi pour lire ton quota serveur.</p></div><h4 style="margin:18px 0 6px">Historique des achats et transactions</h4>
      <div id="txHistory"></div>
     </div>
     <div class="card" id="paymentBox" style="display:none;margin-top:18px">
@@ -1375,7 +1394,7 @@ async function sbPullAll(){
     const remote={id:row.id,cloudId:row.id,title,code:row.content||"",kind:slot,
       versions:versions.filter(v=>v&&typeof v.code==="string"),updatedAt:remoteUpdated,
       createdAt:Date.parse(row.created_at)||remoteUpdated,pinned:!!meta.pinned,archived:!!meta.archived,
-      folder:String(meta.folder||""),memory:String(meta.memory||""),history:Array.isArray(meta.history)?meta.history.slice(-30):[],chatId:meta.chatId||null};
+      folder:String(meta.folder||""),memory:String(meta.memory||""),history:Array.isArray(meta.history)?meta.history.slice(-30):[],notes:Array.isArray(meta.notes)?meta.notes.slice(-50):[],chatId:meta.chatId||null};
     if(idx<0)store.items.push(remote);
     else if(remoteUpdated>(store.items[idx].updatedAt||0))store.items[idx]=Object.assign({},store.items[idx],remote);
   });
@@ -1426,7 +1445,7 @@ async function sbPushAll(){
     if(!isUuid(pr.id)){pr.id=pr.cloudId;storeChanged=true}
     const kind=SB_PROJECT_KIND[pr.kind]||"code";
     const title=(kind==="code"?"["+pr.kind+"] ":"")+String(pr.title||"Projet Mentora").slice(0,180);
-    const versions=(pr.versions||[]).slice(-10).concat([{__mentora_meta:{pinned:!!pr.pinned,archived:!!pr.archived,folder:String(pr.folder||"").slice(0,60),memory:String(pr.memory||"").slice(0,4000),history:(pr.history||[]).slice(-30),chatId:pr.chatId||null}}]);
+    const versions=(pr.versions||[]).slice(-10).concat([{__mentora_meta:{pinned:!!pr.pinned,archived:!!pr.archived,folder:String(pr.folder||"").slice(0,60),memory:String(pr.memory||"").slice(0,4000),history:(pr.history||[]).slice(-30),notes:(pr.notes||[]).slice(-50),chatId:pr.chatId||null}}]);
     projRows.push({id:pr.cloudId,user_id:sess.user.id,kind,title,content:String(pr.code).slice(0,500000),
       versions,updated_at:new Date(pr.updatedAt||Date.now()).toISOString()});
   });
@@ -1595,7 +1614,7 @@ function toggleDrawer(open){$("drawer").classList.toggle("open",open);$("scrim")
 function toggleChatMenu(force){const m=$("chatMenu"),b=$("chatMenuBtn");if(!m)return;const open=typeof force==="boolean"?force:!m.classList.contains("open");m.classList.toggle("open",open);if(b)b.setAttribute("aria-expanded",open?"true":"false")}
 document.addEventListener("click",e=>{const m=$("chatMenu");if(m&&m.classList.contains("open")&&!m.contains(e.target)&&e.target.id!=="chatMenuBtn")toggleChatMenu(false)});
 function goSection(id){showView(id==="offres"?"offres":"features")}
-function openPanelById(id){if(!currentUser())return showView("login");showView("app");document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");document.querySelectorAll(".side button").forEach(b=>b.classList.toggle("on",b.dataset.panel===id));toggleDrawer(false);syncLiaMode()}
+function openPanelById(id){if(!currentUser())return showView("login");showView("app");document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");document.querySelectorAll(".side button").forEach(b=>b.classList.toggle("on",b.dataset.panel===id));toggleDrawer(false);syncLiaMode();if(id==="panel-plan"&&typeof refreshServerUsage==="function")refreshServerUsage()}
 function syncLiaMode(){document.body.classList.toggle("lia-mode",$("view-app").classList.contains("active")&&$("panel-chat").classList.contains("on"))}
 function exitLia(){toggleHistory(false);showView("offres")}
 function openChat(){openPanelById("panel-chat");renderHistory();renderProjectLibrary();const rb=$("workReopen");if(rb)rb.style.display=loadProject().code?"":"none";}
@@ -3127,8 +3146,8 @@ function projectsKey(){return "mentora_projects_v2_"+(sessionEmail()||"guest")}
 const PROJECT_LABELS={site:"Site Internet",roblox:"Jeu Roblox",discord:"Plan serveur Discord",bot:"Bot Discord (code)",javascript:"Code JavaScript",python:"Code Python",code:"Projet code"};
 function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||""))}
 function newProjectId(){return (typeof sbUuid==="function")?sbUuid():"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
-function emptyProject(kind){return{id:newProjectId(),title:"",code:"",kind:kind||"site",versions:[],updatedAt:0,createdAt:Date.now(),cloudId:null,pinned:false,archived:false,folder:"",memory:"",history:[],chatId:typeof currentChatId!=="undefined"?currentChatId:null}}
-function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{id:typeof o.id==="string"&&o.id?o.id:(typeof o.cloudId==="string"?o.cloudId:newProjectId()),title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0,createdAt:Number(o.createdAt)||Number(o.updatedAt)||Date.now(),cloudId:typeof o.cloudId==="string"?o.cloudId:null,pinned:!!o.pinned,archived:!!o.archived,folder:String(o.folder||"").slice(0,60),memory:String(o.memory||"").slice(0,4000),history:(Array.isArray(o.history)?o.history:[]).filter(x=>x&&typeof x.text==="string").slice(-30),chatId:o.chatId||null}}
+function emptyProject(kind){return{id:newProjectId(),title:"",code:"",kind:kind||"site",versions:[],updatedAt:0,createdAt:Date.now(),cloudId:null,pinned:false,archived:false,folder:"",memory:"",history:[],notes:[],chatId:typeof currentChatId!=="undefined"?currentChatId:null}}
+function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{id:typeof o.id==="string"&&o.id?o.id:(typeof o.cloudId==="string"?o.cloudId:newProjectId()),title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0,createdAt:Number(o.createdAt)||Number(o.updatedAt)||Date.now(),cloudId:typeof o.cloudId==="string"?o.cloudId:null,pinned:!!o.pinned,archived:!!o.archived,folder:String(o.folder||"").slice(0,60),memory:String(o.memory||"").slice(0,4000),history:(Array.isArray(o.history)?o.history:[]).filter(x=>x&&typeof x.text==="string").slice(-30),notes:(Array.isArray(o.notes)?o.notes:[]).filter(x=>x&&typeof x.text==="string").map(x=>({at:Number(x.at)||Date.now(),author:String(x.author||"Moi").slice(0,40),text:String(x.text).slice(0,600)})).slice(-50),chatId:o.chatId||null}}
 function loadProjects(){
   let raw=safeParseStored(projectsKey(),null);let store={items:[],activeId:null,activeKind:"site"};
   if(raw&&Array.isArray(raw.items)){store.items=raw.items.map(x=>normalizeProject(x,x&&x.kind));store.activeId=raw.activeId||null;store.activeKind=raw.activeKind||"site"}
@@ -3180,7 +3199,7 @@ function saveProject(pr,opts){
   let idx=opts.forceNew?-1:store.items.findIndex(x=>x.id===clean.id||(clean.cloudId&&x.cloudId===clean.cloudId));
   if(idx<0&&!opts.forceNew&&workState.projectId&&kind===workState.kind){
     idx=store.items.findIndex(x=>x.id===workState.projectId);
-    if(idx>=0){clean.id=store.items[idx].id;clean.cloudId=clean.cloudId||store.items[idx].cloudId;clean.pinned=store.items[idx].pinned;clean.archived=store.items[idx].archived;clean.folder=clean.folder||store.items[idx].folder;clean.memory=clean.memory||store.items[idx].memory;clean.history=clean.history.length?clean.history:store.items[idx].history;clean.createdAt=store.items[idx].createdAt}
+    if(idx>=0){clean.id=store.items[idx].id;clean.cloudId=clean.cloudId||store.items[idx].cloudId;clean.pinned=store.items[idx].pinned;clean.archived=store.items[idx].archived;clean.folder=clean.folder||store.items[idx].folder;clean.memory=clean.memory||store.items[idx].memory;clean.history=clean.history.length?clean.history:store.items[idx].history;clean.notes=clean.notes.length?clean.notes:(store.items[idx].notes||[]);clean.createdAt=store.items[idx].createdAt}
   }
   if(idx<0||opts.forceNew){clean.id=opts.forceNew?newProjectId():clean.id;clean.cloudId=opts.forceNew?null:clean.cloudId;clean.createdAt=Date.now()}
   clean.updatedAt=Date.now();clean.chatId=clean.chatId||(typeof currentChatId!=="undefined"?currentChatId:null);
@@ -3206,11 +3225,30 @@ function saveProjectMeta(m){}
 function setProjectFilter(f,btn){projectFilter=f;document.querySelectorAll("#projectFilters button").forEach(b=>b.classList.toggle("on",b===btn));renderProjectLibrary()}
 function toggleProjectMeta(id,key){const store=loadProjects();const pr=store.items.find(x=>x.id===id);if(!pr)return;pr[key]=!pr[key];pr.updatedAt=Date.now();saveProjects(store);renderProjectLibrary();mentoraToast(pr[key]?(key==="pinned"?"Projet épinglé.":"Projet archivé."):(key==="pinned"?"Épingle retirée.":"Projet désarchivé."))}
 function setProjectFolder(id){const pr=loadProject(id);const name=prompt("Dossier du projet (vide = aucun dossier)",pr.folder||"");if(name==null)return;pr.folder=name.trim().slice(0,60);pr.history=(pr.history||[]).concat([{at:Date.now(),text:pr.folder?("Rangé dans le dossier "+pr.folder):"Retiré de son dossier"}]);saveProject(pr);mentoraToast(pr.folder?"Projet rangé dans "+pr.folder+".":"Projet sans dossier.")}
-function exportProject(id){const pr=loadProject(id);const payload={exportedAt:new Date().toISOString(),project:{title:pr.title,kind:pr.kind,folder:pr.folder||"",code:pr.code,versions:pr.versions||[],memory:pr.memory||"",history:pr.history||[],createdAt:pr.createdAt,updatedAt:pr.updatedAt}};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(pr.title||"projet-mentora").replace(/[^a-z0-9\u00e0-\u00ff _-]/gi,"").trim().replace(/\s+/g,"-").toLowerCase()+".mentora.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);mentoraToast("Projet exporté complètement.")}
-function shareProject(id){const pr=loadProject(id);const payload={title:pr.title,kind:pr.kind,folder:pr.folder||"",code:pr.code,memory:pr.memory||""};const enc=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");if(enc.length>7000){mentoraToast("Projet trop gros pour un lien : utilise Exporter pour le partager en fichier.");return}const url=location.origin+location.pathname+"#share="+enc;const done=()=>mentoraToast("Lien de partage copié. Qui l'ouvre peut importer ce projet.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>prompt("Copie ton lien de partage",url));else prompt("Copie ton lien de partage",url)}
-function importSharedProject(){try{const m=location.hash.match(/#share=([A-Za-z0-9_-]+)/);if(!m)return;const json=decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/"))));const d=JSON.parse(json);history.replaceState(null,"",location.pathname+location.search);if(!d||!d.code||!d.kind)return;if(!confirm("Importer le projet partagé « "+(d.title||"Projet Mentora")+" » dans ton espace ?"))return;saveProject({title:String(d.title||"Projet partagé").slice(0,80),kind:d.kind,folder:String(d.folder||"").slice(0,60),code:String(d.code),memory:String(d.memory||""),versions:[],history:[{at:Date.now(),text:"Importé depuis un lien de partage"}]},{forceNew:true});mentoraToast("Projet partagé importé dans ton espace.")}catch(e){}}
+function exportProject(id){const pr=loadProject(id);const payload={exportedAt:new Date().toISOString(),project:{title:pr.title,kind:pr.kind,folder:pr.folder||"",code:pr.code,versions:pr.versions||[],memory:pr.memory||"",history:pr.history||[],notes:pr.notes||[],createdAt:pr.createdAt,updatedAt:pr.updatedAt}};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(pr.title||"projet-mentora").replace(/[^a-z0-9\u00e0-\u00ff _-]/gi,"").trim().replace(/\s+/g,"-").toLowerCase()+".mentora.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);mentoraToast("Projet exporté complètement.")}
+function shareProject(id){const pr=loadProject(id);const payload={title:pr.title,kind:pr.kind,folder:pr.folder||"",code:pr.code,memory:pr.memory||"",notes:pr.notes||[]};const enc=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");if(enc.length>7000){mentoraToast("Projet trop gros pour un lien : utilise Exporter pour le partager en fichier.");return}const url=location.origin+location.pathname+"#share="+enc;const done=()=>mentoraToast("Lien de partage copié. Qui l'ouvre peut importer ce projet.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>prompt("Copie ton lien de partage",url));else prompt("Copie ton lien de partage",url)}
+function importSharedProject(){try{const m=location.hash.match(/#share=([A-Za-z0-9_-]+)/);if(!m)return;const json=decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/"))));const d=JSON.parse(json);history.replaceState(null,"",location.pathname+location.search);if(!d||!d.code||!d.kind)return;if(!confirm("Importer le projet partagé « "+(d.title||"Projet Mentora")+" » dans ton espace ?"))return;saveProject({title:String(d.title||"Projet partagé").slice(0,80),kind:d.kind,folder:String(d.folder||"").slice(0,60),code:String(d.code),memory:String(d.memory||""),notes:Array.isArray(d.notes)?d.notes:[],versions:[],history:[{at:Date.now(),text:"Importé depuis un lien de partage"}]},{forceNew:true});mentoraToast("Projet partagé importé dans ton espace.")}catch(e){}}
 setTimeout(importSharedProject,800);
-function renderWorkHistory(){const box=$("workHistory");if(!box)return;const pr=loadProject(workState.projectId||workState.kind);if(!pr.code){box.innerHTML="";return}const vers=(pr.versions||[]).slice().reverse();const hist=(pr.history||[]).slice().reverse();box.innerHTML="<h4>Historique du projet"+(pr.folder?" · Dossier "+escapeHtml(pr.folder):"")+"</h4>"+(vers.length?"<b>Versions — retour possible</b><ul>"+vers.map((v,i)=>"<li>"+escapeHtml(v.label||"Version")+" · "+new Date(v.at||Date.now()).toLocaleString("fr-FR")+'<button type="button" data-version="'+(vers.length-1-i)+'">Restaurer</button></li>').join("")+"</ul>":"<p>Aucune ancienne version.</p>")+(hist.length?"<b style=\"display:block;margin-top:10px\">Modifications</b><ul>"+hist.map(h=>"<li>"+new Date(h.at||Date.now()).toLocaleString("fr-FR")+" — "+escapeHtml(h.text)+"</li>").join("")+"</ul>":"");box.querySelectorAll("[data-version]").forEach(b=>b.onclick=()=>restoreWorkVersion(b.dataset.version))}
+function renderWorkHistory(){const box=$("workHistory");if(!box)return;const pr=loadProject(workState.projectId||workState.kind);if(!pr.code){box.innerHTML="";return}const vers=(pr.versions||[]).slice().reverse();const hist=(pr.history||[]).slice().reverse();box.innerHTML="<h4>Historique du projet"+(pr.folder?" · Dossier "+escapeHtml(pr.folder):"")+"</h4>"+(vers.length?"<b>Versions — retour possible</b><ul>"+vers.map((v,i)=>"<li>"+escapeHtml(v.label||"Version")+" · "+new Date(v.at||Date.now()).toLocaleString("fr-FR")+'<button type="button" data-version="'+(vers.length-1-i)+'">Restaurer</button></li>').join("")+"</ul>":"<p>Aucune ancienne version.</p>")+(hist.length?"<b style=\"display:block;margin-top:10px\">Modifications</b><ul>"+hist.map(h=>"<li>"+new Date(h.at||Date.now()).toLocaleString("fr-FR")+" — "+escapeHtml(h.text)+"</li>").join("")+"</ul>":"");box.innerHTML+='<div class="project-notes"><b>Notes de collaboration du projet</b>'+(((pr.notes||[]).length)?'<ul>'+pr.notes.slice().reverse().map(n=>'<li>'+new Date(n.at||Date.now()).toLocaleString("fr-FR")+' — <b>'+escapeHtml(n.author||"Moi")+'</b> : '+escapeHtml(n.text)+'</li>').join("")+'</ul>':'<p>Aucune note. Ajoute une idée, une correction ou une consigne pour ce projet.</p>')+'<textarea id="projectNoteInput" maxlength="600" placeholder="Écrire une note pour ce projet…"></textarea><button type="button" onclick="addProjectNote()">Ajouter la note</button></div>';box.querySelectorAll("[data-version]").forEach(b=>b.onclick=()=>restoreWorkVersion(b.dataset.version))}
+
+function addProjectNote(){const ta=$("projectNoteInput");if(!ta||!ta.value.trim())return;const pr=loadProject(workState.projectId||workState.kind);const u=currentUser();pr.notes=(pr.notes||[]).concat([{at:Date.now(),author:(u&&u.pseudo)||"Moi",text:ta.value.trim().slice(0,600)}]).slice(-50);pr.history=(pr.history||[]).concat([{at:Date.now(),text:"Note de collaboration ajoutée"}]);saveProject(pr);renderWorkHistory();mentoraToast("Note ajoutée au projet et synchronisée.")}
+function auditProjectQuality(){const box=$("workQuality");const pr=loadProject(workState.projectId||workState.kind);const code=String(($("workCode")&&$("workCode").value)||pr.code||"");if(!box)return;if(!code.trim()){box.innerHTML="<b>Audit qualité</b><p>Aucun code à analyser pour le moment.</p>";return}
+ const issues=[];let score=100;const low=code.toLowerCase();
+ if(/todo|à compléter|a completer|lorem ipsum|placeholder/.test(low)){score-=18;issues.push("Contenu provisoire ou TODO détecté")}
+ if(pr.kind==="site"&&!/viewport/.test(low)){score-=14;issues.push("Balise viewport absente : affichage téléphone à vérifier")}
+ if(pr.kind==="site"&&/<img(?![^>]*\balt=)/i.test(code)){score-=10;issues.push("Image sans texte alternatif")}
+ if(/console\.log\(/.test(code)){score-=6;issues.push("console.log laissé dans le code")}
+ if(code.length<600){score-=12;issues.push("Projet très court : résultat peut-être incomplet")}
+ if(!/(try\s*\{|catch\s*\(|onerror|addEventListener\(['"]error)/.test(code)&&(pr.kind==="site"||pr.kind==="code"||pr.kind==="bot")){score-=8;issues.push("Gestion d’erreurs faible ou absente")}
+ const opens=(code.match(/\{/g)||[]).length,closes=(code.match(/\}/g)||[]).length;if(Math.abs(opens-closes)>2){score-=20;issues.push("Accolades déséquilibrées : "+opens+" ouvrantes / "+closes+" fermantes")}
+ if(!(pr.versions||[]).length){score-=5;issues.push("Aucune version de secours enregistrée")}
+ score=Math.max(0,Math.min(100,score));
+ box.innerHTML='<b>Audit qualité du projet</b><div class="quality-score">'+score+' / 100</div>'+(issues.length?'<ul>'+issues.map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p>Demande à Mentora : « Corrige les points de l’audit qualité ».</p>':'<p>Aucun problème évident détecté par l’audit automatique.</p>');
+ return {score,issues};}
+async function refreshServerUsage(){const box=$("serverUsage");if(!box)return;const sess=sbSession();if(!sess){box.innerHTML='<h4 style="margin:0 0 8px">Quota serveur Supabase</h4><p style="margin:0;color:var(--mut)">Aucune session serveur active sur cet appareil.</p>';return}
+ try{const rows=await sbFetch("/rest/v1/usage?user_id=eq."+encodeURIComponent(sess.user.id)+"&select=percent_used,reset_at,intensive,updated_at");const r=Array.isArray(rows)?rows[0]:null;
+  box.innerHTML='<h4 style="margin:0 0 8px">Quota serveur Supabase</h4>'+(r?'<p style="margin:0">Consommation serveur : <b>'+escapeHtml(String(r.percent_used))+' %</b> · réinitialisation le '+escapeHtml(new Date(r.reset_at).toLocaleDateString("fr-FR"))+(r.intensive?' · usage intensif':'')+'</p><p style="color:var(--mut)">Lecture réelle depuis Supabase. L’incrément automatique par le Worker Cloudflare reste à déployer.</p>':'<p style="margin:0;color:var(--mut)">Aucune ligne de quota serveur pour ce compte.</p>');
+ }catch(e){box.innerHTML='<h4 style="margin:0 0 8px">Quota serveur Supabase</h4><p style="margin:0;color:var(--mut)">Quota serveur illisible pour le moment. Copie locale conservée.</p>'}}
 function renameProject(id){const pr=loadProject(id);const name=prompt("Nom du projet",pr.title||PROJECT_LABELS[pr.kind]||"Projet Mentora");if(name==null)return;pr.title=name.trim().slice(0,80)||pr.title;saveProject(pr);mentoraToast("Projet renommé.")}
 function duplicateProject(id){const pr=loadProject(id);if(!pr.code)return;const copy=Object.assign({},pr,{title:(pr.title||PROJECT_LABELS[pr.kind]||"Projet")+" — copie",versions:(pr.versions||[]).slice(-9),history:(pr.history||[]).concat([{at:Date.now(),text:"Dupliqué comme projet indépendant"}])});saveProject(copy,{forceNew:true});mentoraToast("Copie créée comme projet indépendant.")}
 function deleteProject(id){const store=loadProjects();const pr=store.items.find(x=>x.id===id);if(!pr)return;if(!confirm("Supprimer définitivement « "+(pr.title||"ce projet")+" » ?"))return;
@@ -3222,7 +3260,7 @@ window.addEventListener("online",updateSyncStatus);window.addEventListener("offl
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();toggleHistory(true);setTimeout(()=>{const i=$("projectSearch")||$("histSearch");if(i)i.focus()},60)}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();try{newChat()}catch(err){}}});
 function renderProjectLibrary(){
   const box=$("projectLibrary");if(!box)return;updateSyncStatus();
-  const store=loadProjects(),q=($("projectSearch")?$("projectSearch").value:"").trim().toLowerCase();
+  const store=loadProjects();const statsBox=$("workspaceStats");if(statsBox){const all=store.items.filter(x=>x.code);statsBox.innerHTML="<span><b>"+all.length+"</b>projets</span><span><b>"+all.filter(x=>x.cloudId).length+"</b>synchronisés</span><span><b>"+[...new Set(all.map(x=>x.folder).filter(Boolean))].length+"</b>dossiers</span>"}const q=($("projectSearch")?$("projectSearch").value:"").trim().toLowerCase();
   const folderSel=$("projectFolderFilter");const folders=[...new Set(store.items.map(x=>x.folder).filter(Boolean))].sort();if(folderSel){const cur=folderSel.value;folderSel.innerHTML='<option value="">Tous les dossiers</option>'+folders.map(f=>'<option value="'+escapeHtml(f)+'">📁 '+escapeHtml(f)+'</option>').join("");folderSel.value=folders.includes(cur)?cur:""}const folderFilter=folderSel?folderSel.value:"";
   const active=store.items.find(x=>x.id===store.activeId);
   const ap=$("activeProject");if(ap)ap.textContent=active?("Projet actif : "+(active.title||PROJECT_LABELS[active.kind]||active.kind)+" · mémoire séparée"):"Aucun projet actif";
@@ -3230,7 +3268,7 @@ function renderProjectLibrary(){
   items=items.filter(pr=>{if(projectFilter==="pinned"&&!pr.pinned)return false;if(projectFilter==="archived"&&!pr.archived)return false;if(projectFilter!=="archived"&&pr.archived)return false;if(["site","roblox"].includes(projectFilter)&&pr.kind!==projectFilter)return false;return (!folderFilter||pr.folder===folderFilter)&&(!q||String(pr.folder||"").toLowerCase().includes(q)||(PROJECT_LABELS[pr.kind]||pr.kind).toLowerCase().includes(q)||String(pr.title||"").toLowerCase().includes(q)||String(pr.code||"").toLowerCase().includes(q)||String(pr.memory||"").toLowerCase().includes(q))});
   if(!items.length){box.innerHTML='<p class="empty">Aucun projet ici. Crée un projet indépendant ci-dessus ou demande un site, un serveur Discord ou un jeu Roblox.</p>';return}
   box.innerHTML="";
-  items.sort((a,b)=>String(a.folder||"~").localeCompare(String(b.folder||"~"))||(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0));let lastFolder=null;items.forEach(pr=>{
+  const sortMode=($("projectSort")?$("projectSort").value:"recent");items.sort((a,b)=>{if(sortMode==="name")return String(a.title||"").localeCompare(String(b.title||""));if(sortMode==="size")return String(b.code||"").length-String(a.code||"").length;if(sortMode==="versions")return (b.versions||[]).length-(a.versions||[]).length;return String(a.folder||"~").localeCompare(String(b.folder||"~"))||(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0)});let lastFolder=null;items.forEach(pr=>{
     const folderName=pr.folder||"Sans dossier";if(folderName!==lastFolder){lastFolder=folderName;const h=document.createElement("div");h.className="folder-head";h.textContent="📁 "+folderName;box.appendChild(h)}
     const card=document.createElement("article");card.className="project-card"+(pr.archived?" archived":"")+(pr.id===store.activeId?" active":"");
     const when=pr.updatedAt?new Date(pr.updatedAt).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
@@ -3316,7 +3354,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=109";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=110";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
