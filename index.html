@@ -3550,6 +3550,7 @@ function isProjectEdit(text){
 const MENTORA_BOT_INVITE="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912";
 function isDiscordServerRequest(text){
   const low=" "+normFr(text)+" ";
+  if(/\/setup-mentora\b/.test(low))return true;
   if(/(code|script|programme|coder).{0,30}bot|bot.{0,30}(code|script|python|javascript)/.test(low)&&!/(serveur|ajoute|installe|donne)/.test(low))return false;
   if(/(donne|donner|ajoute|ajouter|installe|installer|mets|mettre|veux|voudrais|besoin de).{0,30}\bmentora\b/.test(low))return true;
   if(/\bmentora\b.{0,30}(mon serveur|serveur discord|sur discord)/.test(low))return true;
@@ -3580,19 +3581,12 @@ function discordServerReply(text){
   if(/role/.test(low))feats.push("rôles automatiques à configurer dans Discord");
   const plan={theme:th.id,name:name?name.trim():"",features:feats,at:Date.now()};
   try{localStorage.setItem("mentora_discord_plan_"+(sessionEmail()||"guest"),JSON.stringify(plan))}catch(e){}
-  return "Bien sûr ! Je vais préparer ton serveur Discord"+(name?" « "+name.trim()+" »":"")+" en mode **"+th.label+"**.\n\n"
-  +"**Ce que Mentora créera sur ton serveur :**\n"
-  +"• Rôles : 👑 Fondateur, 🛡️ Admin, 🔨 Modérateur, ⭐ VIP, 👤 Membre\n"
-  +"• 📌 Accueil : 👋・bienvenue, 📜・règles, 📢・annonces (lecture seule pour les membres)\n"
-  +"• 💬 Communauté : 💬・général, 🖼️・média, 💡・idées\n"
-  +"• Thème "+th.label+" : "+th.extra+"\n"
-  +"• 🎟️・tickets, 🔊 vocaux, et 🔒 espace Staff privé avec 📋・logs\n"
-  +(feats.length?"• Tes options : "+feats.join(", ")+"\n":"")
-  +"\n**Pour le lancer, 3 étapes :**\n"
-  +"1. Pas encore de serveur ? Dans Discord : bouton **+** à gauche → **Créer le mien** → donne-lui un nom, puis reviens ici.\n"
-  +"2. Touche le bouton **+ Ajouter Mentora à mon serveur** juste en dessous : Discord s'ouvre, choisis ton serveur, puis **Autoriser**.\n"
-  +"3. Sur ton serveur, Mentora poste un message de bienvenue : touche le bouton **"+th.label+"** (ou tape `/setup-mentora`). Elle crée alors les rôles, catégories, salons et permissions, et confirme dans le salon quand c'est réellement terminé.\n\n"
-  +"Dis-moi le nom du serveur, son thème exact, les salons, rôles, permissions et fonctionnalités que tu veux changer, et j'adapte la préparation. Je ne dirai jamais que c'est installé avant que Mentora l'ait confirmé sur ton serveur.";
+  return "Tiens, voici le bouton 👇\n\n"
+  +"**Ce que tu dois faire :**\n"
+  +"1. Touche le bouton **+ Ajouter Mentora à mon serveur** juste en dessous.\n"
+  +"2. Choisis ton serveur, puis **Autoriser**.\n"
+  +"3. Sur ton serveur, touche le bouton **"+th.label+"** : Mentora crée les rôles, catégories et salons.\n\n"
+  +"Pas encore de serveur ? Dans Discord : **+** à gauche → **Créer le mien** → donne-lui un nom, puis reviens toucher le bouton.";
 }
 function isDiscordBotRequest(text){
   const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -3635,7 +3629,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=125";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=126";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
