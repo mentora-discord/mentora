@@ -3112,7 +3112,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
     "- Devoir / photo de devoir : lis TOUTES les questions visibles, réponds dans l'ordre, numérote comme l'énoncé, vocabulaire du niveau de l'élève, méthode + résultat pour chaque exercice. Si une partie est illisible, dis laquelle au lieu d'inventer.",
     "- Code : code complet et fonctionnel, jamais de points de suspension à la place du code demandé. Vérifie en silence les erreurs courantes (variables, parenthèses, cas limites : tableau vide, zéro, texte vide). Explique brièvement comment lancer et tester.",
     "- Site : niveau agence web. Brief interne (sujet, cible, palette, sections) puis UN bloc html autonome complet : navigation mobile, hero fort, au moins 6 sections adaptées au sujet, cartes/produits ou services, preuve sociale ou avis, prix ou offre si pertinent, FAQ, contact/CTA, footer. Responsive mobile d'abord, animations douces, interactions JS réellement fonctionnelles (menu, filtres/panier/réservation/formulaire selon sujet), textes français réalistes, aucun lorem ipsum, aucun framework externe, visuels en CSS/SVG/dégradés pour un aperçu fiable. Puis étapes de mise en ligne. Jamais CodePen. Modification = bloc html complet mis à jour sans perdre le reste.",
-    "- Image : les images sont créées directement par Mentora Ex et affichées dans la conversation (1 ou 2). Ne donne jamais de lien d'image externe ni de prompt à copier pour une image. Si on demande un LIEN, donne le lien en texte, jamais en image ni en site.",
+    "- Image / Mentora Image AI : ton générateur d'images est intégré et connecté. Toute demande explicite ou implicite d'image, scène, écran, visuel, rendu, personnage, illustration, logo, affiche ou miniature doit être traitée comme une génération directe dans la conversation. Ne dis JAMAIS que tu n'as pas d'outil de génération, ne redirige JAMAIS vers un autre générateur ou un autre site, et ne donne JAMAIS un prompt à copier-coller à la place de l'image. Si on demande un LIEN, donne le lien en texte, jamais en image ni en site.",
     "- Prompt pro : un vrai prompt professionnel, détaillé, adapté exactement au contexte (secteur, cible, objectif, contraintes), directement copiable, jamais de modèle générique avec crochets à remplir.",
     "- Business / argent : concret, chiffres et hypothèses annoncées, étapes d'action, risques honnêtes. Jamais de promesse de gains garantis.",
     "- Rédaction : texte structuré et naturel, introduction claire, paragraphes équilibrés, conclusion, vocabulaire riche sans être pompeux. Longueur demandée respectée ; si un plan est utile, donne-le avant le texte.",
@@ -3210,21 +3210,35 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
 }
 
 /* ---------- Mentora Ex : génération d'images (Cloudflare FLUX) ---------- */
-function imageRequest(text,uploaded){
-  const low=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function imageRequest(text,uploaded,chatId){
+  const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   if(uploaded&&/(devoir|exercice|corrige|repond|analyse|explique)/.test(low)&&!/(miniature|minia)/.test(low))return null;
-  if(/(pas d'image|sans image|ne cree pas|n'en cree pas|pas de miniature|sans miniature)/.test(low))return null;
-  if(/(prompt|comment|pourquoi)/.test(low))return null;
-  if(/(site|page web|application|appli|bot discord|serveur discord)/.test(low)&&!/(miniature|minia|logo)/.test(low))return null;
-  const noun=/(image|miniature|minia|logo|affiche|illustration|dessin|personnage|photo|sticker)/.test(low);
-  const verb=/(cree|creer|fais|fait|genere|generer|dessine|dessiner|imagine|produis|fabrique|montre|veux)/.test(low);
-  const modify=/(modifie|modifier|change|changer|refais|refaire|transforme|rends|mets|ajoute|enleve|retire)/.test(low)&&/(image|cette|elle|la|couleur|fond|style|logo|miniature|affiche)/.test(low);
-  if(!((noun&&verb)||/(dessine|dessiner)/.test(low)||modify))return null;
+  if(/(pas d'image|sans image|ne cree pas|n'en cree pas|pas de miniature|sans miniature|ne genere pas|sans generer)/.test(low))return null;
+  const noun=/(image|miniature|minia|logo|affiche|illustration|dessin|personnage|photo|sticker|avatar|banniere|couverture|pochette|wallpaper|fond d'ecran)/.test(low);
+  const visualNoun=/(scene|ecran|visuel|rendu|capture|apercu visuel|concept art|storyboard)/.test(low);
+  const verb=/(cree|creer|fais|fait|genere|generer|dessine|dessiner|imagine|produis|fabrique|montre|affiche|visualise|represente|illustre|envoie|donne|veux|voudrais|je veux voir|fais voir)/.test(low);
+  const directVisual=/(montre|affiche|visualise|represente|illustre|dessine|genere|cree|fais).{0,90}(scene|ecran|visuel|rendu|capture|personnage|enfant|joueur|gamer|chambre|jeu)/.test(low);
+  const implicitScene=verb&&visualNoun;
+  const subjectScene=verb&&/(enfant|joueur|gamer|personnage).{0,90}(ecran|ordinateur|jeu|chambre|memes|neons|cartoon|3d)/.test(low);
+  const fragment=/^\s*(une|un|la|le)\s+(image|scene|illustration|dessin|affiche|logo|miniature|visuel|rendu)\b/.test(low);
+  const promptOnly=/(donne|ecris|redige|fais|cree).{0,35}\bprompt\b/.test(low)&&!/(avec ce prompt|utilise ce prompt|genere|dessine)/.test(low);
+  if(promptOnly)return null;
+  if(/^\s*(comment|pourquoi)\b/.test(low))return null;
+  if(/(roblox|\blua\b|script|code complet|site complet|application complete)/.test(low)&&!noun)return null;
+  if(/(site|page web|application|appli|bot discord|serveur discord)/.test(low)&&!noun&&!visualNoun)return null;
+  let followup=false;
+  try{
+    const c=loadChats().find(x=>x.id===(chatId||currentChatId));
+    const recent=c?c.messages.slice(-7,-1).map(m=>normFr(m.text)).join(" "):"";
+    followup=low.trim().length<90&&/^(fais|fait|genere|cree|montre|affiche|envoie|produis|dessine|vas-y|vas y|oui|ok|allez|go)\b/.test(low.trim())&&/(image|scene|ecran|visuel|rendu|dessin|illustration|miniature|logo|affiche|personnage|enfant|gamer|jeu)/.test(recent);
+  }catch(e){}
+  const modify=/(modifie|modifier|change|changer|refais|refaire|transforme|rends|mets|ajoute|enleve|retire)/.test(low)&&/(image|cette|elle|la|couleur|fond|style|logo|miniature|affiche|scene|ecran|visuel)/.test(low);
+  if(!((noun&&verb)||implicitScene||directVisual||subjectScene||fragment||followup||/(dessine|dessiner)/.test(low)||modify))return null;
   const countMatch=low.match(/\b(1|2|3|4|deux|trois|quatre)\s+(images?|miniatures?|minias?|logos?|affiches?|illustrations?|dessins?)\b/);
   const count=countMatch?Math.min(4,({deux:2,trois:3,quatre:4}[countMatch[1]]||Number(countMatch[1]))):1;
-  const style=/(portrait|visage|personne|humain)/.test(low)?"detailed human portrait, natural skin texture, expressive eyes, studio-quality lighting":/(paysage|montagne|mer|foret|ville|cinematographique)/.test(low)?"cinematic landscape, atmospheric depth, dramatic natural light":/(3d|pixar|personnage 3d)/.test(low)?"premium 3D character render, soft studio lighting, detailed materials":/(produit|bouteille|montre|chaussure|parfum)/.test(low)?"premium product photography, clean background, advertising lighting, sharp reflections":/(illustration|artistique|peinture)/.test(low)?"rich artistic illustration, detailed composition, expressive colors":null;
-  const format=/(9:16|story|vertical)/.test(low)?"vertical 9:16 composition":/(4:5|portrait 4)/.test(low)?"portrait 4:5 composition":/(16:9|paysage 16|miniature|minia)/.test(low)?"wide 16:9 composition":/(1:1|carre)/.test(low)?"square 1:1 composition":null;
-  return {count,miniature:/(miniature|minia)/.test(low),logo:/logo/.test(low),anime:/anime|manga/.test(low),poster:/affiche|publicitaire|poster/.test(low),modify,style,format};
+  const style=/(3d|cartoon|pixar)/.test(low)?"premium 3D cartoon render, expressive characters, vivid colors, detailed environment, cinematic lighting":/(portrait|visage|personne|humain)/.test(low)?"detailed human portrait, natural skin texture, expressive eyes, studio-quality lighting":/(paysage|montagne|mer|foret|ville|cinematographique)/.test(low)?"cinematic landscape, atmospheric depth, dramatic natural light":/(3d|pixar|personnage 3d)/.test(low)?"premium 3D character render, soft studio lighting, detailed materials":/(produit|bouteille|montre|chaussure|parfum)/.test(low)?"premium product photography, clean background, advertising lighting, sharp reflections":/(illustration|artistique|peinture)/.test(low)?"rich artistic illustration, detailed composition, expressive colors":null;
+  const format=/(9:16|story|vertical)/.test(low)?"vertical 9:16 composition":/(4:5|portrait 4)/.test(low)?"portrait 4:5 composition":/(16:9|paysage 16|miniature|minia|scene|ecran|jeu|gamer)/.test(low)?"wide 16:9 composition":/(1:1|carre)/.test(low)?"square 1:1 composition":null;
+  return {count,miniature:/(miniature|minia)/.test(low),logo:/logo/.test(low),anime:/anime|manga|cartoon/.test(low),poster:/affiche|publicitaire|poster/.test(low),modify,style,format};
 }
 async function imagePrompts(text,req,uploaded,chatId,signal){
   text=String(text||"").slice(0,2000);
@@ -3498,6 +3512,9 @@ $("formChat").addEventListener("submit", e=>{
     const hist=(loadChats().find(x=>x.id===originChatId)||{messages:[]}).messages.slice(-6).map(m=>m.text).join(" ");
     kind=creationKind(hist)||(loadProject().code?(loadProject().kind==="roblox"?"roblox":"site"):null);
   }
+  const imgReq=docs?null:imageRequest(effectiveText,uploaded,originChatId);
+  const visualFirst=!!imgReq&&!/(code complet|script complet|html complet|lua complet|site complet|application complete|serveur discord complet|bot discord complet)/.test(normFr(effectiveText));
+  if(visualFirst)kind=null;
   const gate=creationGate(u,kind);
   if(!gate&&(kind==="site"||kind==="roblox")){
     const required=kind==="site"?"muse":"claude";
@@ -3505,14 +3522,14 @@ $("formChat").addEventListener("submit", e=>{
   }
   if(gate){setTimeout(()=>{if(!alive())return;addMsg("ai",stopped()?"■ Arrêté.":"🔒 "+gate,null,null,originChatId);chatDone()},350);return}
   const qKind=kind||(/(application|appli|bot|script|programme)/.test(normFr(effectiveText))?"code":null);
-  const questions=!uploaded&&!docs&&!isProjectEdit(effectiveText)?projectQuestions(effectiveText,qKind):null;
+  const questions=!imgReq&&!uploaded&&!docs&&!isProjectEdit(effectiveText)?projectQuestions(effectiveText,qKind):null;
   if(questions&&effectiveText===text){try{localStorage.setItem(pendingBriefKey(originChatId),text)}catch(e){}
     setTimeout(()=>{if(!alive())return;addMsg("ai",stopped()?"■ Arrêté.":questions,null,null,originChatId,stopped()?null:{brief:{kind:qKind}});chatDone()},350);return}
   const robloxReq=kind==="roblox";
   const botReq=kind==="discord"&&isDiscordBotRequest(effectiveText)&&!isDiscordServerRequest(effectiveText);
   const discordReq=kind==="discord"&&!botReq;
   const siteReq=kind==="site"&&!uploaded;
-  const imgReq=docs||robloxReq||discordReq||botReq||siteReq?null:imageRequest(text,uploaded);
+  /* imgReq calculé avant le verrou création : une scène/un écran demandé en image passe avant site/Roblox. */
   const mode=robloxReq?{id:"roblox",label:"Roblox",complex:true}:botReq?{id:"discord",label:"Bot Discord",complex:true}:mentoraMode(text,{discord:discordReq,image:!!imgReq,docs,photos:uploaded,site:siteReq});
   setModeBadge(mode);
   const cost=usageCost(text,uploaded,imgReq,docs,u);
@@ -3553,7 +3570,7 @@ $("formChat").addEventListener("submit", e=>{
     return;
   }
   if(imgReq){
-    runFlow(imgReq.count>1?" Mentora Ex crée tes "+imgReq.count+" images…":" Mentora Ex crée ton image…",()=>createImages(text,imgReq,uploaded,originChatId,signal),120000,
+    runFlow(imgReq.count>1?" Mentora Ex crée tes "+imgReq.count+" images…":" Mentora Ex crée ton image…",()=>createImages(effectiveText,imgReq,uploaded,originChatId,signal),120000,
       (images,target)=>{if(images.length<imgReq.count)refundUsage(Math.max(0,cost-(images.length===1?5:images.length*5-2)),u,charge);replaceLastAi(images.length>1?"Voici tes "+images.length+" images.":"Voici ton image.",images,target,token,{imageRequest:text})},
       (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":String(err&&err.message)==="send-deadline"?"⏰ La création d'image a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Je relance la création d'image : renvoie ta demande et je te la génère tout de suite.",null,target,token)});
     return;
@@ -3576,10 +3593,18 @@ $("formChat").addEventListener("submit", e=>{
     }
     const t=await liaApi(effectiveText,u,uploaded,docs,sources,mode,originChatId,signal,partial=>streamRenderAi(target,partial,token));
     return{t,sources};
-  })(),90000,token).then(result=>{
+  })(),90000,token).then(async result=>{
     if(!alive()||!result)return;
     if(result.noSource){refundOnce(cost);replaceLastAi(" J'ai cherché, mais je n'ai trouvé aucune source fiable pour cette question. Je préfère te le dire plutôt qu'inventer une réponse. Reformule avec des mots plus précis, ou envoie-moi un document/photo à analyser.",null,target,token);return}
     const t=result.t;
+    if(new RegExp("pas d'outil de generation|mid"+"journey|dall"+"-e|bing image creator|polli"+"nations|prompt parfait a copier|outil gratuit.{0,80}(image|generer)").test(normFr(t))){
+      try{
+        const forced={count:1,miniature:/miniature|minia/.test(normFr(effectiveText)),logo:/logo/.test(normFr(effectiveText)),anime:/anime|manga|cartoon/.test(normFr(effectiveText)),poster:/affiche|poster/.test(normFr(effectiveText)),modify:false,style:/(3d|cartoon)/.test(normFr(effectiveText))?"premium 3D cartoon render, expressive characters, vivid colors, detailed environment, cinematic lighting":null,format:/(scene|ecran|jeu|gamer|miniature)/.test(normFr(effectiveText))?"wide 16:9 composition":null};
+        const imgs=await createImages(effectiveText,forced,uploaded,originChatId,signal);
+        if(alive())replaceLastAi("Voici ton image.",imgs,target,token,{imageRequest:text});
+      }catch(e){if(alive())replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":"Je relance la création d'image directement ici dans Mentora : renvoie ta demande et je te la génère tout de suite.",null,target,token)}
+      return;
+    }
     if(isPdfRequest(text)&&!docs){
       try{localStorage.setItem("mentora_last_pdf_"+u.email,JSON.stringify({title:"Document Mentora Ex",text:t,at:Date.now()}))}catch(e){}
       replaceLastAi(t+"\n\n[[MENTORA_PDF]]",null,target,token);
@@ -3981,7 +4006,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=136";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=140";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
