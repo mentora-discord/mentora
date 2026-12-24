@@ -827,6 +827,23 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .back-btn{background:none;border:none;color:#b7a8ff;font-weight:800;cursor:pointer;padding:8px 0;font-size:1rem}
 .patron-page{text-align:center;max-width:480px;margin:28px auto}
 .patron-page img{width:128px;height:128px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,209,102,.7)}
+
+/* v120 interface modele photos + nouveau logo */
+.logo-badge{object-fit:cover;padding:0}
+.empty-home .logo-img{width:92px;height:92px;margin:0 auto 18px;border-radius:50%;object-fit:cover;display:block;border:2px solid rgba(169,156,255,.45)}
+.upgrade-pill{border:1px solid rgba(169,156,255,.4);background:rgba(124,108,255,.14);color:#c9bcff;font-weight:800;font-size:1rem;border-radius:999px;padding:11px 20px;cursor:pointer;margin-right:auto;margin-left:10px}
+.upgrade-pill:hover{background:rgba(124,108,255,.28)}
+.gpt-top{border-bottom:none!important;background:transparent!important}
+.gpt-ico{border-radius:50%!important}
+.home-suggest{display:none;flex-direction:column;gap:4px;width:calc(100% - 24px);max-width:900px;margin:0 auto 10px}
+.gpt.is-empty .home-suggest{display:flex}
+.home-suggest button{background:none;border:none;color:#cfc9ee;text-align:left;font-size:1.02rem;padding:12px 8px;cursor:pointer;display:flex;gap:16px;align-items:center}
+.home-suggest button span{width:26px;text-align:center;opacity:.85}
+.home-suggest button:hover{color:#fff}
+.gpt-mic{background:none;border:none;font-size:1.15rem;cursor:pointer;padding:8px;border-radius:50%;flex:0 0 auto}
+.gpt-note{background:none!important;font-size:.78rem!important;opacity:.75;padding:0 16px 10px!important}
+.gpt-note[hidden]{display:none!important}
+@media(max-width:640px){.upgrade-pill{font-size:.95rem;padding:10px 14px}.empty-home .logo-img{width:80px;height:80px}}
 /* v119 historique simple + parametres separes */
 .chat-drawer{display:flex!important;flex-direction:column}
 .chat-drawer .hist-new{width:100%;margin-bottom:6px}
@@ -845,7 +862,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 <div class="glow"></div>
 <header>
  <div class="wrap nav">
-  <a class="logo" href="#" onclick="startNow();return false" aria-label="MENTORA"><span class="logo-badge">M</span><span>MENTORA</span></a>
+  <a class="logo" href="#" onclick="startNow();return false" aria-label="MENTORA"><img class="logo-badge" src="logo-mentora.jpg" alt="Logo Mentora"><span>MENTORA</span></a>
   <div class="top-right">
    <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Langue">
     <option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option><option value="ar">عربي</option>
@@ -1018,7 +1035,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
     <div class="gpt">
      <div class="gpt-top">
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
-      <span class="gpt-title">Mentora</span><span class="mode-badge" id="modeBadge" title="Mentora choisit seule la meilleure méthode">Mode : Discussion</span>
+      <button type="button" class="upgrade-pill" onclick="showView('offres')">✦ Mettre à niveau</button><span class="mode-badge" id="modeBadge" style="display:none">Mode : Discussion</span>
       <span class="gpt-right">
 <select id="exModeSelect" style="display:none" onchange="setExMode(this.value)" aria-label="Mode MENTORA EX IA">
 <option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · ???</option><option value="claude">EX · Claude</option>
@@ -1028,6 +1045,11 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
      </div>
      <div class="chat-log" id="chatLog"></div>
      <div id="docPreview" hidden></div>
+     <div class="home-suggest" id="homeSuggest">
+      <button type="button" onclick="startVoice()"><span>𝄜</span> Démarrer un chat vocal</button>
+      <button type="button" onclick="const c=document.getElementById('chatInput');c.value='Crée-moi une image : ';c.focus();c.dispatchEvent(new Event('input'))"><span>🖼</span> Créer une image ou un sticker</button>
+      <button type="button" onclick="document.getElementById('chatInput').focus()"><span>✎</span> Écrire ou modifier</button>
+     </div>
      <div class="suggest-row" id="suggestRow">
       <button type="button" onclick="quickAsk('Explique plus simplement, étape par étape')">Plus simplement</button>
       <button type="button" onclick="quickAsk('Donne-moi un exemple concret')">Un exemple</button>
@@ -1046,10 +1068,10 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
       <input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="photoChoisie(this)">
       <input id="docInput" type="file" accept=".txt,.md,.csv,.json,.html,.js,.py,.pdf,text/plain,text/markdown,text/csv,application/json,text/html,text/javascript,text/x-python,application/pdf" multiple style="display:none" onchange="docChoisie(this)">
       <div id="photoPreview" hidden></div>
-      <textarea id="chatInput" rows="1" maxlength="8000" placeholder="Écris à Mentora…" autocomplete="off" aria-label="Ton message à Mentora Ex"></textarea>
-      <button class="gpt-send" type="submit" id="sendBtn" aria-label="Envoyer">↑</button>
+      <textarea id="chatInput" rows="1" maxlength="8000" placeholder="Demander à Mentora" autocomplete="off" aria-label="Ton message à Mentora Ex"></textarea>
+      <button class="gpt-mic" type="button" onclick="startVoice()" aria-label="Parler à Mentora" title="Parler">🎤</button><button class="gpt-send" type="submit" id="sendBtn" aria-label="Envoyer">↑</button>
      </form>
-     <p class="command-hint">Ctrl/⌘ K : rechercher · Ctrl/⌘ N : nouvelle conversation</p><p class="gpt-note"><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
+     <p class="command-hint">Ctrl/⌘ K : rechercher · Ctrl/⌘ N : nouvelle conversation</p><p class="gpt-note" id="gptNote" hidden><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
    </div>
 
@@ -2158,7 +2180,7 @@ function speakMsg(text,btn){
 }
 function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
   const sr=$("suggestRow");if(sr){const cc=loadChats().find(x=>x.id===currentChatId);const last=cc&&cc.messages[cc.messages.length-1];sr.style.display=(cc&&cc.messages.length>1&&last&&last.who==="ai"&&!/Mentora (Ex )?(écrit|cherche|lit|réfléchit|crée|modifie|prépare)/.test(last.text))?"":"none"}
-  const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";if(c&&!c.messages.some(m=>m.who==="me")){log.innerHTML='<div class="empty-home"><div class="logo">M</div><h1>Bonjour, que pouvons-nous créer aujourd’hui ?</h1></div>';const gp=document.querySelector('.gpt');if(gp)gp.classList.add('is-empty');return}
+  const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";if(c&&!c.messages.some(m=>m.who==="me")){log.innerHTML='<div class="empty-home"><img class="logo-img" src="logo-mentora.jpg" alt="Logo Mentora"><h1>Bonjour, que pouvons-nous créer aujourd’hui ?</h1></div>';const gp=document.querySelector('.gpt');if(gp)gp.classList.add('is-empty');return}
   const gp2=document.querySelector('.gpt');if(gp2)gp2.classList.remove('is-empty');
   if(c)c.messages.forEach((m,mi)=>{
     const d=document.createElement("div");d.className="msg "+m.who;if(m.mid)d.dataset.mid=m.mid;
@@ -2347,7 +2369,7 @@ function renderPhotoPreview(){
     thumb.appendChild(x);p.appendChild(thumb);
   });
 }
-function clearPhoto(){photoList=[];renderPhotoPreview();const inp=document.getElementById("photoInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Écris à Mentora…"}
+function clearPhoto(){photoList=[];renderPhotoPreview();const inp=document.getElementById("photoInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Demander à Mentora"}
 function compressPhoto(file){
   return new Promise(resolve=>{
     const r=new FileReader();
@@ -2439,7 +2461,7 @@ function renderDocPreview(){
     chip.appendChild(x);box.appendChild(chip);
   });
 }
-function clearDocs(){docList=[];renderDocPreview();const inp=$("docInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Écris à Mentora…"}
+function clearDocs(){docList=[];renderDocPreview();const inp=$("docInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Demander à Mentora"}
 let pdfJsPromise=null;
 /* v102 : pdf.js épinglé par SRI sha512 (hashes officiels cdnjs vérifiés).
    Le script principal porte integrity+crossorigin ; le worker, chargé par
@@ -3086,7 +3108,7 @@ $("formChat").addEventListener("submit", e=>{
   const nowMs=Date.now(); if(!isRegen&&window._lastSendText===text&&nowMs-(window._lastSendAt||0)<1500){chatDone();return} window._lastSendText=text; window._lastSendAt=nowMs;
   const uploaded=photoList.length?photoList.slice():(regenImages&&regenImages.length?regenImages:null); clearPhoto();
   const docs=docList.length?docList.slice():null; clearDocs();
-  $("chatInput").value=""; autoGrowChat();
+  $("chatInput").value=""; autoGrowChat(); const _note=document.getElementById("gptNote"); if(_note)_note.hidden=true;
   if(!isRegen)addMsg("me",text,uploaded,docs);
   let effectiveText=text;
   if(!isRegen)try{const bk=pendingBriefKey(originChatId);const pending=localStorage.getItem(bk);
@@ -4953,7 +4975,7 @@ function renderFeatures(){const el=$("featureRows");if(!el)return;const labels=[
 
 try{renderPlans()}catch(e){}
 refreshNav();
-(function(){const ci=$("chatInput");if(ci){ci.addEventListener("input",autoGrowChat);
+(function(){const ci=$("chatInput");if(ci){ci.addEventListener("input",()=>{autoGrowChat();const n=document.getElementById("gptNote");if(n)n.hidden=!ci.value.trim()});
 ci.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(typeof chatBusy!=="undefined"&&chatBusy){mentoraToast("⏳ Mentora répond déjà. Appuie sur ■ pour arrêter.");return}$("formChat").requestSubmit()}});}})();
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){toggleDrawer(false);toggleHistory(false);toggleWorkPanel(false);toggleChatMenu(false);}
