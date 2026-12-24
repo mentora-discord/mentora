@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Mentora IA — La nouvelle IA française | Chat, images et devoirs</title>
 <meta name="description" content="Mentora IA, la nouvelle IA française : discute en chat, crée des images, envoie tes devoirs en photo et crée des sites. Formules dès 0 €.">
 <meta name="keywords" content="Mentora IA, Mentora, Mentora Ex, Mentora Ex IA, IA française, chat IA, intelligence artificielle, images IA, devoirs en photo, création de sites">
@@ -32,8 +32,8 @@
 </script>
 <style>
 :root{--bg:#070812;--bg2:#0d0e22;--card:#12132b;--card2:#171838;--txt:#f2f3ff;--mut:#a7a9c9;--acc:#7c6cff;--acc2:#00d4ff;--pink:#ff5ca8;--ok:#2ee6a8;--warn:#ffb84d;--bad:#ff6b7a;--line:rgba(255,255,255,.09);--r:18px}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
+html{scroll-behavior:smooth;touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer}
@@ -1344,6 +1344,8 @@ body.settings-mode header .lang-select{display:none!important}
 
 <script>
 "use strict";
+document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 const $ = id =>document.getElementById(id);
 const PLAN_NAMES = {gratuit:"Gratuit", plus:"Premium 9,99 €", pro:"Premium 29,99 €", unlimited:"Premium 49,99 € "};
 const PATRON_EMAIL="isaac.201294dz@gmail.com";
@@ -3821,7 +3823,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=135";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=136";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
