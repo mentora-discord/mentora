@@ -219,3 +219,5 @@ revoke all on function public.patron_users(text) from public;
 revoke all on function public.patron_user_conversations(text) from public;
 grant execute on function public.patron_users(text) to authenticated;
 grant execute on function public.patron_user_conversations(text) to authenticated;
+revoke all on function public.patron_users(text) from anon;
+revoke all on function public.patron_user_conversations(text) from anon;
