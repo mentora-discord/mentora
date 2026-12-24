@@ -754,7 +754,7 @@ body{scrollbar-color:#5b4bd6 #0b0b1a}
 </style>
 <style>
 html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pre{max-width:100%}pre{overflow-x:auto}
-/* v113 refonte simple type ChatGPT, noir violet fin */
+/* v113-v114 Mentora star, simple, noir violet fin */
 .side{display:none!important}.dash{grid-template-columns:1fr!important;max-width:none!important;padding:0!important}
 .gpt{max-width:820px;margin:0 auto;width:100%;padding:0 16px}
 .gpt-top{border:0!important;background:transparent!important;padding:10px 0!important}
@@ -778,6 +778,16 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .empty-home h1{font-size:clamp(1.55rem,6vw,2.2rem);font-weight:650;margin:0 0 10px;letter-spacing:-.02em}
 .empty-home p{color:var(--mut);margin:0;font-size:1rem}
 .site-preview{width:100%;height:min(62vh,560px);border:1px solid #332a4d;border-radius:16px;background:#fff}
+
+@media(min-width:1200px){.chat-drawer{transform:translateX(-105%)!important;visibility:hidden!important}.chat-drawer.open{transform:none!important;visibility:visible!important}body.lia-mode .gpt{margin-left:0!important;width:100vw!important}}
+.gpt.is-empty{justify-content:center}
+.gpt.is-empty .chat-log{flex:0 0 auto!important;overflow:visible!important;padding-bottom:18px!important}
+.gpt.is-empty .gpt-top{position:absolute;top:0;left:16px;right:16px}
+.gpt{position:relative}
+.empty-home{padding:0 12px 8px}
+.gpt-note{margin:8px 0 4px;text-align:center}
+#liaCounter{display:none!important}
+@media(max-width:640px){.gpt.is-empty .gpt-top{left:10px;right:10px}.empty-home h1{font-size:1.65rem}}
 @media(max-width:640px){.gpt{padding:0 10px}.msg.me{max-width:88%}.empty-home{padding-top:9vh}.gpt-top .gpt-ico{width:40px;height:40px}}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
@@ -981,7 +991,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
     <div class="gpt">
      <div class="gpt-top">
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
-      <span class="gpt-title">Mentora Ex</span><span class="mode-badge" id="modeBadge" title="Mentora choisit seule la meilleure méthode">Mode : Discussion</span>
+      <span class="gpt-title">Mentora</span><span class="mode-badge" id="modeBadge" title="Mentora choisit seule la meilleure méthode">Mode : Discussion</span>
       <span class="gpt-right">
 <select id="exModeSelect" style="display:none" onchange="setExMode(this.value)" aria-label="Mode MENTORA EX IA">
 <option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · ???</option><option value="claude">EX · Claude</option>
@@ -2090,7 +2100,8 @@ function speakMsg(text,btn){
 }
 function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
   const sr=$("suggestRow");if(sr){const cc=loadChats().find(x=>x.id===currentChatId);const last=cc&&cc.messages[cc.messages.length-1];sr.style.display=(cc&&cc.messages.length>1&&last&&last.who==="ai"&&!/Mentora (Ex )?(écrit|cherche|lit|réfléchit|crée|modifie|prépare)/.test(last.text))?"":"none"}
-  const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";if(c&&!c.messages.some(m=>m.who==="me")){log.innerHTML='<div class="empty-home"><div class="logo">M</div><h1>Bonjour, je suis Mentora</h1><p>Pose une question, ou demande-moi de créer quelque chose.</p></div>';return}
+  const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";if(c&&!c.messages.some(m=>m.who==="me")){log.innerHTML='<div class="empty-home"><div class="logo">M</div><h1>Bonjour, que pouvons-nous créer aujourd’hui ?</h1></div>';const gp=document.querySelector('.gpt');if(gp)gp.classList.add('is-empty');return}
+  const gp2=document.querySelector('.gpt');if(gp2)gp2.classList.remove('is-empty');
   if(c)c.messages.forEach((m,mi)=>{
     const d=document.createElement("div");d.className="msg "+m.who;if(m.mid)d.dataset.mid=m.mid;
     if(m.who==="ai"){
@@ -3456,7 +3467,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=113";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=114";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
