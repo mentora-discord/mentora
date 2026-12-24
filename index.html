@@ -870,6 +870,12 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .mb-frame{flex:1;width:100%;border:0;background:#fff;min-height:0}
 .mb-note{padding:8px 14px;background:#1b183e;color:#bdb4ff;font-size:.78rem;text-align:center}
 @media(max-width:640px){.mentora-browser{padding:0}.mb-window{height:100dvh;border-radius:0;border:0}}
+/* v124 : barre du haut simple comme le modèle */
+.gpt-top{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;padding:10px 12px!important;overflow:visible!important}
+.gpt-top .gpt-ico{width:40px!important;height:40px!important;flex:0 0 40px!important;font-size:1rem!important}
+.gpt-top .upgrade-pill{white-space:nowrap!important;font-size:.9rem!important;font-weight:700!important;padding:9px 14px!important;margin:0 auto 0 0!important;flex:0 1 auto!important;line-height:1.2!important}
+.gpt-top .gpt-right{display:flex!important;gap:0!important;margin-left:auto!important;flex:0 0 auto!important}
+#exModeSelect,#workReopen{display:none!important}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -1054,7 +1060,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 <option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · ???</option><option value="claude">EX · Claude</option>
 </select>
 <button class="gpt-ico" id="workReopen" onclick="toggleWorkPanel(true)" aria-label="Fenêtre de travail" title="Fenêtre de travail" style="display:none">⚙</button>
-<button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">✎</button></span>
+<button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 1 1-2.6-6"/><path d="M21 3v6h-6"/></svg></button></span>
      </div>
      <div class="chat-log" id="chatLog"></div>
      <div id="docPreview" hidden></div>
