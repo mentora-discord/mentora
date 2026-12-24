@@ -805,6 +805,18 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .work-head b{font-size:1rem}
 .gpt-note{opacity:.5}
 @media(max-width:640px){.chat-drawer{width:min(86vw,320px)!important}.empty-home h1{font-size:1.55rem;line-height:1.25}}
+/* v117 parametres en haut de l'historique */
+.drawer-settings-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:12px 14px;margin-bottom:10px;border:1px solid rgba(169,156,255,.35);border-radius:14px;background:rgba(124,108,255,.16);color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+.drawer-settings-btn:hover{background:rgba(124,108,255,.28)}
+.drawer-settings-btn .chev{transition:.2s;opacity:.8}
+.drawer-settings-btn[aria-expanded="true"] .chev{transform:rotate(90deg)}
+#drawerSettings{margin:0 0 14px;padding:6px;border:1px solid rgba(169,156,255,.22);border-radius:16px;background:rgba(0,0,0,.18)}
+#drawerSettings button,#drawerSettings a{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;background:none;border:none;color:#f2f0ff;padding:11px 12px;border-radius:11px;font-weight:700;text-decoration:none;box-sizing:border-box;cursor:pointer}
+#drawerSettings button:hover,#drawerSettings a:hover{background:rgba(169,156,255,.18)}
+#drawerSettings .patron-who{display:flex;align-items:center;gap:12px;padding:10px 12px}
+#drawerSettings .patron-who img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+#drawerSettings .patron-who b{display:block;line-height:1.2}
+#drawerSettings .patron-who small{color:#ffd166;font-weight:700}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -963,15 +975,21 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
    <div class="panel on" id="panel-chat">
     <div class="chat-scrim" id="chatScrim" onclick="toggleHistory(false)"></div>
     <aside class="chat-drawer" id="chatDrawer">
+     <button type="button" class="drawer-settings-btn" id="drawerSettingsBtn" aria-expanded="false" aria-controls="drawerSettings" onclick="toggleDrawerSettings()">⚙️ Paramètres <span class="chev">›</span></button>
+     <div id="drawerSettings" hidden>
+      <button type="button" onclick="toggleHistory(false);openPanelById('panel-plan')">🎟️ Mon abonnement</button>
+      <button type="button" onclick="toggleHistory(false);showView('offres')">💜 Les offres</button>
+      <div class="patron-who" aria-label="Le Patron : sniko">
+       <img src="owner.jpg" alt="Photo du Patron sniko">
+       <span><b>👑 Le Patron : sniko</b><small>Owner de Mentora</small></span>
+      </div>
+      <button type="button" onclick="toggleHistory(false);openPanelById('panel-profile')">👤 Mon profil</button>
+      <a href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:cover"> Rejoindre Discord</a>
+      <button type="button" onclick="toggleHistory(false);logout()">Se déconnecter</button>
+     </div>
      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
      <h3 data-i18n="history">Historique</h3>
      <input id="histSearch" class="hist-search" maxlength="80" placeholder="🔎 Rechercher une conversation" oninput="renderHistory()" autocomplete="off"><div id="chatHistory"></div>
-     <div class="drawer-quick">
-      <button type="button" onclick="toggleHistory(false);openPanelById('panel-plan')">🎟️ Mon abonnement</button>
-      <a href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener">Rejoindre Discord</a>
-      <button type="button" onclick="toggleHistory(false);openPanelById('panel-profile')">⚙️ Paramètres</button>
-      <button type="button" onclick="toggleHistory(false);logout()">Se déconnecter</button>
-     </div>
      <details class="drawer-more">
       <summary>Mes projets et plus</summary>
      <h3>👑 Owner</h3>
@@ -2069,6 +2087,12 @@ function renderHistory(){
 function toggleHistory(open){
   $("chatDrawer").classList.toggle("open",open);
   $("chatScrim").classList.toggle("open",open);
+}
+function toggleDrawerSettings(){
+  const box=$("drawerSettings"),btn=$("drawerSettingsBtn");
+  const open=box.hidden;
+  box.hidden=!open;
+  btn.setAttribute("aria-expanded",open?"true":"false");
 }
 let codeBlocks=[];
 function copyCodeBlock(i,btn){if(navigator.clipboard&&codeBlocks[i]!=null)navigator.clipboard.writeText(codeBlocks[i]);if(btn){btn.textContent=" Copié";setTimeout(()=>btn.textContent="⧉ Copier le code",1200)}}
@@ -3490,7 +3514,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=116";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=117";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
