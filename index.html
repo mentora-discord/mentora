@@ -880,6 +880,9 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .gpt-top .upgrade-pill{white-space:nowrap!important;font-size:.9rem!important;font-weight:700!important;padding:9px 14px!important;margin:0 auto 0 0!important;flex:0 1 auto!important;line-height:1.2!important}
 .gpt-top .gpt-right{display:flex!important;gap:0!important;margin-left:auto!important;flex:0 0 auto!important}
 #exModeSelect,#workReopen{display:none!important}
+/* v130 Paramètres : pas de bouton 3 barres en haut à droite */
+body.settings-mode header .burger{display:none!important}
+body.settings-mode header .lang-select{display:none!important}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -1166,6 +1169,8 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
      <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico">👤</span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
      <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" onclick="openMentoraBrowser(this.href,'Ajouter Mentora à mon serveur');return false"><span class="ico"><img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
      <a class="settings-item" href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
+     <button type="button" class="settings-item" onclick="openExPage()"><span class="ico">🔥</span><span><b>Mentora Ex IA</b><small>Ajouter et choisir tes modes EX</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" id="settingsPatronBtn" style="display:none" onclick="showView('admin')"><span class="ico">👑</span><span><b>Patron</b><small>Visible seulement par toi</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="logout()"><span class="ico">👋</span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
     </div>
    </div>
@@ -1798,13 +1803,13 @@ function toggleChatMenu(force){const m=$("chatMenu"),b=$("chatMenuBtn");if(!m)re
 document.addEventListener("click",e=>{const m=$("chatMenu");if(m&&m.classList.contains("open")&&!m.contains(e.target)&&e.target.id!=="chatMenuBtn")toggleChatMenu(false)});
 function goSection(id){showView(id==="offres"?"offres":"features")}
 function openPanelById(id){if(!currentUser())return showView("login");showView("app");document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");document.querySelectorAll(".side button").forEach(b=>b.classList.toggle("on",b.dataset.panel===id));toggleDrawer(false);syncLiaMode();if(id==="panel-plan"&&typeof refreshServerUsage==="function")refreshServerUsage()}
-function syncLiaMode(){document.body.classList.toggle("lia-mode",$("view-app").classList.contains("active")&&$("panel-chat").classList.contains("on"))}
+function syncLiaMode(){document.body.classList.toggle("lia-mode",$("view-app").classList.contains("active")&&$("panel-chat").classList.contains("on"));document.body.classList.toggle("settings-mode",$("view-app").classList.contains("active")&&!$("panel-chat").classList.contains("on"))}
 function exitLia(){toggleHistory(false);showView("offres")}
 function openChat(){openPanelById("panel-chat");renderHistory();renderProjectLibrary();const rb=$("workReopen");if(rb)rb.style.display=loadProject().code?"":"none";}
 function startNow(){if(currentUser())openChat();else{wantChat=true;showView("login")}}
 function refreshNav(){
   const u=currentUser();
-  $("adminLink").style.display=isPatron()?"":"none";
+  $("adminLink").style.display=isPatron()?"":"none";const spb=$("settingsPatronBtn");if(spb)spb.style.display=isPatron()?"":"none";
   $("drawerUser").textContent=u?(" "+u.pseudo+" · "+(planLabel(u))):"";
   $("drawerAccount").innerHTML=u
    ? '<button onclick="openPanelById(\'panel-profile\')" data-i18n="profile">👤 Mon profil</button><button onclick="openPanelById(\'panel-plan\')" data-i18n="subscription">🎟️ Mon abonnement</button><button onclick="logout()" data-i18n="logout">Se déconnecter</button>'
@@ -3633,7 +3638,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=129";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=130";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
