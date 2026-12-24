@@ -1005,12 +1005,12 @@ body.lia-mode .gpt{height:var(--vvh)}
  <button style="text-align:right;font-size:1.3rem" aria-label="Fermer le menu" onclick="toggleDrawer(false)">✕</button>
  <div id="drawerUser" style="color:var(--mut);padding:8px 12px"></div>
  <h3 data-i18n="navigation">Navigation</h3>
- <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">📌 Fonctionnalités</a>
+ <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">Fonctionnalités</a>
  <a href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord">Discord — 1 semaine gratuite</a>
- <a href="#offres" onclick="showView('offres');toggleDrawer(false);return false" data-i18n="offers">🎟️ Offres</a>
+ <a href="#offres" onclick="showView('offres');toggleDrawer(false);return false" data-i18n="offers">Offres</a>
  <a href="#" onclick="openChat();return false" data-i18n="chat"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12Z"/></svg> Mentora Ex</a>
- <a href="#" onclick="openExPage();return false">🔥 MENTORA EX IA</a>
- <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">👑 Patron</a>
+ <a href="#" onclick="openExPage();return false">MENTORA EX IA</a>
+ <a href="#" id="adminLink" style="display:none" onclick="showView('admin');toggleDrawer(false);return false">Patron</a>
  <h3 data-i18n="account">Compte</h3>
  <div id="drawerAccount"></div>
 </aside>
@@ -1079,7 +1079,7 @@ body.lia-mode .gpt{height:var(--vvh)}
 <div class="view" id="view-login">
  <div class="auth-box">
   <h2>Se connecter</h2>
-  <p class="mut">Content de te revoir 👋 <span class="badge">compte synchronisé</span></p>
+  <p class="mut">Content de te revoir <span class="badge">compte synchronisé</span></p>
   <div class="login-benefits">
    <b>Mentora Ex, la nouvelle IA française</b>
    <ul>
@@ -1372,11 +1372,11 @@ body.lia-mode .gpt{height:var(--vvh)}
     <p>Réflexion, rédaction, analyse, génération de contenus et de projets. Images créées directement dans la conversation, téléchargeables.</p><span class="ex-mode-state" id="exModeState-chatgpt">Choisir</span>
    </button>
    <button type="button" class="card ex-mode" id="exModeCard-muse" onclick="chooseExMode('muse')">
-    <div class="ico">🛠️</div><h3>Mode ???</h3>
+    <div class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg></div><h3>Mode ???</h3>
     <p>Sites Internet complets dans Mentora : aperçu en direct dans la conversation, test des erreurs, correction et étapes d'hébergement.</p><span class="ex-mode-state" id="exModeState-muse">Choisir</span>
    </button>
    <button type="button" class="card ex-mode" id="exModeCard-claude" onclick="chooseExMode('claude')">
-    <div class="ico">🎮</div><h3>Mode Claude</h3>
+    <div class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.3-3.4 2.7L16 15H8l-2.6.9C3.6 16.5 2 15.2 2 13.2A4 4 0 0 1 6 9Z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16.5" cy="12" r=".6" fill="currentColor"/><circle cx="18.5" cy="14" r=".6" fill="currentColor"/></svg></div><h3>Mode Claude</h3>
     <p>Jeux Roblox complets : scripts Lua, magasin, monnaie, personnages, systèmes de jeu, fichiers du projet téléchargeables et PDF guide d'installation dans Roblox Studio.</p><span class="ex-mode-state" id="exModeState-claude">Choisir</span>
    </button>
   </div>
@@ -1400,7 +1400,7 @@ body.lia-mode .gpt{height:var(--vvh)}
 <div class="view" id="view-admin">
  <section>
   <h2 style="text-align:left">Panneau administrateur <span class="badge b-ok">PATRON SERVEUR SUPABASE</span></h2>
-  <p class="sub" style="text-align:left;margin:0 0 24px"><b>Patron :</b>le compte du propriétaire — lui seul voit ce panneau. Les mots de passe sont hachés, personne ne peut les voir, même le Patron. À la place : un bouton de réinitialisation.</p><div id="adminLocked" class="demo-note" style="display:none">Seul le Patron voit ce panneau.</div>
+  <p class="sub" style="text-align:left;margin:0 0 24px"><b>Patron :</b> le compte du propriétaire — lui seul voit ce panneau. Les mots de passe sont hachés, personne ne peut les voir, même le Patron. À la place : un bouton de réinitialisation.</p><div id="adminLocked" class="demo-note" style="display:none">Seul le Patron voit ce panneau.</div>
   <div class="admin-server"><h3 style="margin:0">👑 Patron — serveur Supabase</h3><p style="color:var(--mut)">Statistiques réelles et don de formule côté serveur. Réservé à l’e-mail Patron par la base de données, même si quelqu’un modifie cette page.</p><div class="stats" id="adminServerStats"><p>Chargement des statistiques serveur…</p></div>
    <form onsubmit="return patronServerSetPlan(event)"><input id="patronTargetEmail" type="email" required placeholder="E-mail de l’utilisateur" aria-label="E-mail de l’utilisateur"><select id="patronTargetPlan" aria-label="Formule à donner"><option value="gratuit">Gratuit 0 €</option><option value="p999">Premium 9,99 €</option><option value="p2999">Premium 29,99 €</option><option value="p4999">Premium 49,99 €</option></select><select id="patronTargetDur" aria-label="Durée"><option value="semaine">1 semaine</option><option value="mois">1 mois</option><option value="an">1 an</option><option value="vie">À vie</option></select><button class="btn btn-primary" type="submit">Donner côté serveur</button></form><p id="patronServerMsg" style="color:var(--mut);margin-top:10px"></p></div>
   <div class="admin-server"><h3 style="margin:0;display:flex;align-items:center;gap:10px"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.8a3.2 3.2 0 0 1 0 5.9M17.5 14.2a5.5 5.5 0 0 1 3 4.8"/></svg> Inscrits sur Mentora</h3><p style="color:var(--mut)">Pseudo et e-mail de chaque inscription. Cherche un pseudo ou un e-mail, puis touche la personne pour voir toutes ses conversations.</p>
@@ -1420,7 +1420,7 @@ body.lia-mode .gpt{height:var(--vvh)}
    <thead><tr><th>Pseudo</th><th>E-mail</th><th>Formule</th><th>Inscrit le</th><th>Demandes IA</th><th>Mot de passe</th><th>Changer la formule + durée</th></tr></thead>
    <tbody id="adminUsers"></tbody>
   </table></div>
-  <div class="demo-note"><b>Notifications Discord (en attente) :</b>chaque événement important (nouvelle fonctionnalité, abonnement, erreur…) enverra un embed dans un salon privé du serveur personnel du propriétaire, via webhook sécurisé. Aucun mot de passe, token ou clé API ne sera jamais exposé.</div>
+  <div class="demo-note"><b>Notifications Discord (en attente) :</b> chaque événement important (nouvelle fonctionnalité, abonnement, erreur…) enverra un embed dans un salon privé du serveur personnel du propriétaire, via webhook sécurisé. Aucun mot de passe, token ou clé API ne sera jamais exposé.</div>
   <div class="grid">
    <div class="card"><div class="ico"></div><h3>Statistiques</h3><p>Revenus, serveurs connectés, activité clients. <span class="badge b-demo">BACKEND REQUIS</span></p></div>
    <div class="card"><div class="ico"></div><h3>Contrôle des bots</h3><p>Activer / désactiver un bot, ajouter ou retirer des fonctionnalités à distance. <span class="badge b-demo">BACKEND REQUIS</span></p></div>
@@ -1432,8 +1432,8 @@ body.lia-mode .gpt{height:var(--vvh)}
 
 <footer>
  <div class="wrap foot">
-  <span><b>MENTORA IA</b>— Mentora Ex, la nouvelle IA française.</span>
-  <span>Mentora Ex branchée à Gemini · Paiements en attente du prestataire</span>
+  <span><b>MENTORA IA</b> — Mentora Ex, la nouvelle IA française.</span>
+  <span>Mentora Ex, vraie IA connectée · Paiements en attente du prestataire</span>
  </div>
 </footer>
 
