@@ -904,6 +904,12 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
      <h3 style="margin-top:24px">Ce que Mentora retient de toi</h3>
      <p id="profMemory" style="color:var(--mut);font-size:.92rem;white-space:pre-line"></p>
      <button class="btn" type="button" onclick="eraseMemory()">Effacer ma mémoire Mentora</button>
+     <h3 style="margin-top:24px">Mes données</h3>
+     <p style="color:var(--mut);font-size:.92rem">Conversations, projets et mémoire sont gardés sur cet appareil. Exporte une sauvegarde pour les retrouver sur un autre téléphone ou ordinateur. La synchronisation automatique arrive avec le backend partagé.</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" type="button" onclick="exportMentoraBackup()">⬇ Exporter ma sauvegarde</button>
+      <label class="btn" style="cursor:pointer">Importer une sauvegarde<input type="file" accept="application/json,.json" hidden onchange="importMentoraBackup(this)"></label>
+     </div>
     </div>
    </div>
   </div>
@@ -1700,6 +1706,32 @@ function exportChat(){
   a.download="mentora-conversation.pdf";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   mentoraToast("⬇ Conversation téléchargée en PDF.");
+}
+
+function mentoraBackupKeys(email){return ["mentora_chats_"+email,"mentora_projects_v2_"+email,"mentora_project_v1_"+email,"lia_memoire_"+email,"lia_corrections_"+email]}
+function exportMentoraBackup(){
+  const email=sessionEmail();if(!email){mentoraToast("Connecte-toi pour exporter ta sauvegarde.");return}
+  const data={app:"mentora-ex",version:1,email,exportedAt:new Date().toISOString(),store:{}};
+  mentoraBackupKeys(email).forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data.store[k]=v});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+  a.download="mentora-sauvegarde.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  mentoraToast("⬇ Sauvegarde téléchargée : conversations, projets et mémoire.");
+}
+async function importMentoraBackup(input){
+  const email=sessionEmail();const file=input&&input.files&&input.files[0];if(input)input.value="";
+  if(!email||!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!data||data.app!=="mentora-ex"||!data.store)throw new Error("format");
+    let n=0;
+    mentoraBackupKeys(email).forEach(k=>{
+      const srcKey=k.replace(email,data.email||email);
+      if(typeof data.store[srcKey]==="string"){localStorage.setItem(k,data.store[srcKey]);n++}
+    });
+    if(!n)throw new Error("vide");
+    renderHistory();renderChatLog();renderApp();
+    mentoraToast("✅ Sauvegarde importée : "+n+" élément(s) restauré(s).");
+  }catch(e){mentoraToast("Ce fichier n'est pas une sauvegarde Mentora valide.")}
 }
 function openConversation(id){currentChatId=id;renderHistory();renderChatLog();toggleHistory(false)}
 function newChat(){
