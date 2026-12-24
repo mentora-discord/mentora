@@ -232,6 +232,7 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 .gen-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.gen-actions a,.gen-actions button{border:1px solid rgba(167,139,250,.45);background:rgba(124,58,237,.14);color:inherit;border-radius:999px;padding:8px 13px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 .gen-loading{width:min(520px,100%);aspect-ratio:1;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(110deg,rgba(124,58,237,.16) 8%,rgba(167,139,250,.38) 18%,rgba(124,58,237,.16) 33%);background-size:200% 100%;animation:genShimmer 1.5s linear infinite;display:flex;align-items:flex-end;padding:18px;box-sizing:border-box}
 .gen-loading span{font-weight:750;text-shadow:0 1px 8px rgba(0,0,0,.45)}@keyframes genShimmer{to{background-position-x:-200%}}@media(prefers-reduced-motion:reduce){.gen-loading{animation:none}}
+.image-ai-card{max-width:760px;border:1px solid rgba(167,139,250,.35);border-radius:22px;padding:20px;background:linear-gradient(145deg,rgba(124,58,237,.16),rgba(255,255,255,.03));box-sizing:border-box}.image-ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}.image-ai-card label{display:block;font-weight:750;margin:10px 0 6px}.image-ai-card textarea,.image-ai-card select{width:100%;box-sizing:border-box;border:1px solid rgba(167,139,250,.4);border-radius:14px;padding:13px;background:rgba(0,0,0,.22);color:inherit;font:inherit}.image-ai-card select option{color:#111}.image-history{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}.image-history figure{margin:0}.image-history img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}.image-history figcaption{font-size:.82rem;opacity:.8;margin:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gpt details.site-code{margin-top:12px;border:1px solid #e5e5e5;border-radius:14px;padding:10px 14px;background:#fafafa}
 .gpt details.site-code summary{cursor:pointer;font-weight:700}
 .gpt details.site-code pre{background:#0d1117;color:#e6edf3;padding:14px;border-radius:12px;overflow:auto;font-size:.82rem;white-space:pre}
@@ -1211,11 +1212,42 @@ body.settings-mode header .lang-select{display:none!important}
      <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
      <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" onclick="openMentoraBrowser(this.href,'Ajouter Mentora à mon serveur');return false"><span class="ico"><img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
      <a class="settings-item" href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
+     <button type="button" class="settings-item" onclick="openImageAiPanel()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><b>Mentora Image AI</b><small>Créer, modifier et retrouver tes images</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openExPage()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4 0 6.5-2.6 6.5-6.2 0-4.8-4.3-6.8-5.2-10.3-2.5 1.8-3.4 4-3.4 6.3-1-.7-1.7-1.8-2-3.2C6.4 9 5.5 11.3 5.5 14.8 5.5 18.4 8 21 12 21Z"/></svg></span><span><b>Mentora Ex IA</b><small>Ajouter et choisir tes modes EX</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" id="settingsPatronBtn" style="display:none" onclick="showView('admin')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17-1-9 5.5 4L12 5l3.5 7L21 8l-1 9Z"/><path d="M5 20h14"/></svg></span><span><b>Patron</b><small>Visible seulement par toi</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openArchivedPanel()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4" rx="1"/><path d="M5.5 9v9.5h13V9M10 13h4"/></svg></span><span><b>Contenu archivé</b><small>Conversations archivées</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="logout()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M18 12H9"/></svg></span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
     </div>
+   </div>
+   <div class="panel" id="panel-image-ai">
+    <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
+    <h2 style="text-align:left">Mentora Image AI</h2>
+    <p style="color:var(--mut)">Décris ton image. Mentora la crée directement dans la conversation, sans ouvrir un autre site.</p>
+    <div class="image-ai-card">
+     <label for="imageAiPrompt">Description</label>
+     <textarea id="imageAiPrompt" rows="4" maxlength="1200" placeholder="Une Lamborghini violette dans une ville futuriste, pluie et néons…"></textarea>
+     <div class="image-ai-grid">
+      <div><label for="imageAiStyle">Style</label><select id="imageAiStyle">
+       <option value="ultra réaliste">Ultra réaliste</option><option value="portrait humain très détaillé">Portrait</option>
+       <option value="paysage cinématographique">Paysage cinéma</option><option value="personnage 3D">Personnage 3D</option>
+       <option value="anime">Anime</option><option value="logo professionnel">Logo</option>
+       <option value="affiche publicitaire">Affiche</option><option value="miniature YouTube">Miniature YouTube</option>
+       <option value="photo de produit premium">Produit</option><option value="illustration artistique">Illustration</option>
+      </select></div>
+      <div><label for="imageAiFormat">Format</label><select id="imageAiFormat">
+       <option value="carré 1:1">Carré 1:1</option><option value="portrait 4:5">Portrait 4:5</option>
+       <option value="vertical 9:16">Story 9:16</option><option value="paysage 16:9">Paysage 16:9</option>
+      </select></div>
+      <div><label for="imageAiCount">Nombre</label><select id="imageAiCount">
+       <option value="1">1 image</option><option value="2">2 images</option><option value="4">4 images</option>
+      </select></div>
+     </div>
+     <button type="button" class="btn btn-primary" onclick="submitImageAi()">Créer dans Mentora</button>
+     <p id="imageAiError" style="color:#fca5a5"></p>
+    </div>
+    <h3>Historique de tes créations</h3>
+    <p style="color:var(--mut)">Télécharge en haute qualité ou demande une modification depuis la conversation.</p>
+    <div class="image-history" id="imageAiHistory"></div>
    </div>
    <div class="panel" id="panel-archived">
     <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
@@ -2170,7 +2202,7 @@ function refundUsage(cost,u,charge){
 function usageCost(text,uploaded,imgReq,docs,u){
   if(typeof isRobloxRequest==="function"&&isRobloxRequest(text)&&u&&exSelectedModes(u).length&&exModeOf(u)==="claude")return 10;
   const photos=Array.isArray(uploaded)?uploaded.length:0;
-  if(imgReq)return imgReq.count===2?9:5;
+  if(imgReq)return imgReq.count===1?5:imgReq.count===2?9:imgReq.count*5-2;
   if(isDiscordServerRequest(text)||/(bot discord|bot pour discord)/.test(" "+normFr(text)+" "))return 10;
   if(Array.isArray(docs)&&docs.length)return 3+2*(docs.length-1)+(docs.some(d=>(d.text||"").length>12000)?2:0);
   if(needsSearch(text)&&!(typeof isSiteRequest==="function"&&isSiteRequest(text,currentUser())))return 3;
@@ -2281,6 +2313,27 @@ function toggleArchiveConversation(id){
   if(c.archived&&currentChatId===id){const next=chats.find(x=>!x.archived);if(next)currentChatId=next.id;else newChat()}
   renderHistory();renderArchived();renderChatLog();
   mentoraToast(c.archived?"Conversation archivée.":"Conversation désarchivée.");
+}
+function openImageAiPanel(){renderImageAiHistory();openPanelById('panel-image-ai')}
+function renderImageAiHistory(){
+ const box=$("imageAiHistory");if(!box)return;box.innerHTML="";
+ const items=[];
+ loadChats().forEach(c=>(c.messages||[]).forEach(m=>{if(Array.isArray(m.images))m.images.forEach(src=>items.push({src,request:m.imageRequest||c.title||"Image Mentora"}))}));
+ if(!items.length){box.innerHTML='<p style="color:var(--mut)">Aucune image créée pour le moment.</p>';return}
+ items.slice(-40).reverse().forEach((it,i)=>{
+  const fig=document.createElement("figure"),im=document.createElement("img"),cap=document.createElement("figcaption"),a=document.createElement("a");
+  im.src=it.src;im.alt="Création Mentora Image AI";cap.textContent=it.request;a.href=it.src;a.download="mentora-image-"+(i+1)+".jpg";a.textContent="Télécharger";a.className="gen-dl";
+  fig.append(im,cap,a);box.appendChild(fig);
+ });
+}
+function submitImageAi(){
+ const prompt=String(($("imageAiPrompt")||{}).value||"").trim(),err=$("imageAiError");
+ if(!prompt){if(err)err.textContent="Écris d'abord la description de ton image.";return}
+ if(err)err.textContent="";
+ const style=$("imageAiStyle").value,format=$("imageAiFormat").value,count=$("imageAiCount").value;
+ openPanelById('panel-chat');
+ const ci=$("chatInput");ci.value="Crée "+count+" image"+(count==="1"?"":"s")+" style "+style+", format "+format+" : "+prompt;
+ autoGrowChat();$("formChat").requestSubmit();
 }
 function openArchivedPanel(){renderArchived();openPanelById('panel-archived')}
 function renderArchived(){
@@ -2561,7 +2614,7 @@ function compressPhoto(file){
   return new Promise(resolve=>{
     const r=new FileReader();
     r.onload=()=>{const im=new Image();
-      im.onload=()=>{try{const c=document.createElement("canvas");const sc=Math.min(1,1024/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.82))}catch(e){resolve(r.result)}};
+      im.onload=()=>{try{const c=document.createElement("canvas");const sc=Math.min(1,1536/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.82))}catch(e){resolve(r.result)}};
       im.onerror=()=>resolve(null);
       im.src=r.result;};
     r.onerror=()=>resolve(null);
@@ -3086,7 +3139,11 @@ function imageRequest(text,uploaded){
   const verb=/(cree|creer|fais|fait|genere|generer|dessine|dessiner|imagine|produis|fabrique|montre|veux)/.test(low);
   const modify=/(modifie|modifier|change|changer|refais|refaire|transforme|rends|mets|ajoute|enleve|retire)/.test(low)&&/(image|cette|elle|la|couleur|fond|style|logo|miniature|affiche)/.test(low);
   if(!((noun&&verb)||/(dessine|dessiner)/.test(low)||modify))return null;
-  return {count:/\b(2|deux)\s+(images?|miniatures?|minias?|logos?|affiches?|illustrations?|dessins?)\b/.test(low)?2:1,miniature:/(miniature|minia)/.test(low),logo:/logo/.test(low),anime:/anime|manga/.test(low),poster:/affiche|publicitaire|poster/.test(low),modify};
+  const countMatch=low.match(/\b(1|2|3|4|deux|trois|quatre)\s+(images?|miniatures?|minias?|logos?|affiches?|illustrations?|dessins?)\b/);
+  const count=countMatch?Math.min(4,({deux:2,trois:3,quatre:4}[countMatch[1]]||Number(countMatch[1]))):1;
+  const style=/(portrait|visage|personne|humain)/.test(low)?"detailed human portrait, natural skin texture, expressive eyes, studio-quality lighting":/(paysage|montagne|mer|foret|ville|cinematographique)/.test(low)?"cinematic landscape, atmospheric depth, dramatic natural light":/(3d|pixar|personnage 3d)/.test(low)?"premium 3D character render, soft studio lighting, detailed materials":/(produit|bouteille|montre|chaussure|parfum)/.test(low)?"premium product photography, clean background, advertising lighting, sharp reflections":/(illustration|artistique|peinture)/.test(low)?"rich artistic illustration, detailed composition, expressive colors":null;
+  const format=/(9:16|story|vertical)/.test(low)?"vertical 9:16 composition":/(4:5|portrait 4)/.test(low)?"portrait 4:5 composition":/(16:9|paysage 16|miniature|minia)/.test(low)?"wide 16:9 composition":/(1:1|carre)/.test(low)?"square 1:1 composition":null;
+  return {count,miniature:/(miniature|minia)/.test(low),logo:/logo/.test(low),anime:/anime|manga/.test(low),poster:/affiche|publicitaire|poster/.test(low),modify,style,format};
 }
 async function imagePrompts(text,req,uploaded,chatId,signal){
   text=String(text||"").slice(0,2000);
@@ -3113,15 +3170,22 @@ async function imagePrompts(text,req,uploaded,chatId,signal){
 function imageBlobToDataUrl(blob){
   return new Promise(resolve=>{
     const url=URL.createObjectURL(blob),im=new Image();
-    im.onload=()=>{try{const c=document.createElement("canvas");const sc=Math.min(1,1024/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.85))}catch(e){URL.revokeObjectURL(url);const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(blob)}};
+    im.onload=()=>{try{const c=document.createElement("canvas");const sc=Math.min(1,1536/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.92))}catch(e){URL.revokeObjectURL(url);const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(blob)}};
     im.onerror=()=>{URL.revokeObjectURL(url);const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(blob)};
     im.src=url;
   });
 }
-async function generateOneImage(prompt,signal){
-  let r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
-  if(r.status===401)r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(true),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
-  if(r.status===429&&isPatron()&&await ensurePatronUnlimited())r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
+async function generateOneImage(prompt,signal,req){
+  let r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000),format:req&&req.format||undefined,style:req&&req.style||undefined}),signal});
+  if(r.status===401)r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(true),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000),format:req&&req.format||undefined,style:req&&req.style||undefined}),signal});
+  if(r.status===429&&isPatron()&&await ensurePatronUnlimited())r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000),format:req&&req.format||undefined,style:req&&req.style||undefined}),signal});
+  if(!r.ok){
+    const errText=await r.text().catch(()=>"");
+    if(/NSFW|8007/i.test(errText)){
+      const safe="Safe family-friendly image, fully clothed, no text, no watermark. "+String(prompt||"").replace(/young woman|woman|girl|sexy|nude|body/gi,"person").slice(0,1200);
+      r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:safe,format:req&&req.format||undefined,style:req&&req.style||undefined}),signal});
+    }
+  }
   if(!r.ok)throw new Error(r.status);
   const blob=await r.blob();
   if(!blob.type.startsWith("image/"))throw new Error("not-image");
@@ -3130,7 +3194,7 @@ async function generateOneImage(prompt,signal){
 async function createImages(text,req,uploaded,chatId,signal){
   const prompts=await imagePrompts(text,req,uploaded,chatId,signal);
   if(signal&&signal.aborted)throw new Error("stopped");
-  const results=await Promise.allSettled(prompts.map(pr=>generateOneImage(pr,signal)));
+  const results=await Promise.allSettled(prompts.map(pr=>generateOneImage(pr,signal,req)));
   if(signal&&signal.aborted)throw new Error("stopped");
   const images=results.filter(x=>x.status==="fulfilled").map(x=>x.value);
   if(!images.length)throw new Error("image-failed");
@@ -3408,8 +3472,8 @@ $("formChat").addEventListener("submit", e=>{
     return;
   }
   if(imgReq){
-    runFlow(imgReq.count===2?" Mentora Ex crée tes 2 images…":" Mentora Ex crée ton image…",()=>createImages(text,imgReq,uploaded,originChatId,signal),90000,
-      (images,target)=>{if(images.length<imgReq.count)refundUsage(4,u,charge);replaceLastAi(images.length===2?"Voici tes 2 images.":"Voici ton image.",images,target,token,{imageRequest:text})},
+    runFlow(imgReq.count>1?" Mentora Ex crée tes "+imgReq.count+" images…":" Mentora Ex crée ton image…",()=>createImages(text,imgReq,uploaded,originChatId,signal),120000,
+      (images,target)=>{if(images.length<imgReq.count)refundUsage(Math.max(0,cost-(images.length===1?5:images.length*5-2)),u,charge);replaceLastAi(images.length>1?"Voici tes "+images.length+" images.":"Voici ton image.",images,target,token,{imageRequest:text})},
       (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":String(err&&err.message)==="send-deadline"?"⏰ La création d'image a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Je relance la création d'image : renvoie ta demande et je te la génère tout de suite.",null,target,token)});
     return;
   }
