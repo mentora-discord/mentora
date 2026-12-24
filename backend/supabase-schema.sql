@@ -118,3 +118,67 @@ revoke all on function public.patron_set_plan(text,text,timestamptz) from public
 grant execute on function public.patron_stats() to authenticated;
 grant execute on function public.patron_set_plan(text,text,timestamptz) to authenticated;
 -- Projets independants v106 : une ligne projects par projet, meta pinned/archived/memory/history dans versions.__mentora_meta.
+
+-- v111 collaboration projets : invitation par e-mail, acces RPC uniquement.
+create table if not exists public.project_collaborators (
+  project_id uuid not null references public.projects(id) on delete cascade,
+  email text not null,
+  role text not null default 'editor' check (role in ('editor','viewer')),
+  invited_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  primary key (project_id, email)
+);
+alter table public.project_collaborators enable row level security;
+-- Aucune policy directe : tout passe par les RPC security definer ci-dessous.
+
+create or replace function public.invite_to_project(p_project uuid, p_email text)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+  if auth.uid() is null then raise exception 'auth required'; end if;
+  if not exists (select 1 from projects where id=p_project and user_id=auth.uid()) then
+    raise exception 'owner only';
+  end if;
+  insert into project_collaborators(project_id,email,invited_by)
+  values (p_project, lower(trim(p_email)), auth.uid())
+  on conflict (project_id,email) do nothing;
+end $$;
+
+create or replace function public.list_shared_projects()
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare r jsonb;
+begin
+  if auth.uid() is null then raise exception 'auth required'; end if;
+  select coalesce(jsonb_agg(to_jsonb(x) order by x.updated_at desc),'[]'::jsonb) into r from (
+    select p.id,p.kind,p.title,p.content,p.versions,p.created_at,p.updated_at,pr.email as owner_email
+    from projects p
+    join project_collaborators c on c.project_id=p.id
+    left join profiles pr on pr.id=p.user_id
+    where c.email=lower(coalesce(auth.jwt()->>'email','')) and p.user_id<>auth.uid()
+    order by p.updated_at desc limit 100
+  ) x;
+  return r;
+end $$;
+
+create or replace function public.update_shared_project(p_project uuid, p_title text, p_content text, p_versions jsonb)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+  if auth.uid() is null then raise exception 'auth required'; end if;
+  if not exists (
+    select 1 from projects p where p.id=p_project and (
+      p.user_id=auth.uid() or exists (
+        select 1 from project_collaborators c
+        where c.project_id=p.id and c.email=lower(coalesce(auth.jwt()->>'email','')) and c.role='editor'
+      )
+    )
+  ) then raise exception 'not allowed'; end if;
+  update projects set title=left(p_title,200), content=left(p_content,500000),
+    versions=coalesce(p_versions,'[]'::jsonb), updated_at=now()
+  where id=p_project;
+end $$;
+
+revoke all on function public.invite_to_project(uuid,text) from public;
+revoke all on function public.list_shared_projects() from public;
+revoke all on function public.update_shared_project(uuid,text,text,jsonb) from public;
+grant execute on function public.invite_to_project(uuid,text) to authenticated;
+grant execute on function public.list_shared_projects() to authenticated;
+grant execute on function public.update_shared_project(uuid,text,text,jsonb) to authenticated;

@@ -738,6 +738,10 @@ body{scrollbar-color:#5b4bd6 #0b0b1a}
 .server-usage{border:1px solid rgba(124,92,255,.4);border-radius:20px;padding:18px;margin:18px 0;background:linear-gradient(145deg,rgba(124,92,255,.14),transparent)}
 @media(max-width:560px){.quality-box{margin-inline:10px}.workspace-stats{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){.gpt .chat-log{scroll-behavior:auto}}
+/* v111 collaboration temps réel */
+.collab-badge{background:rgba(46,204,113,.18)!important;border-color:rgba(46,204,113,.45)!important}
+.project-card{transition:transform .2s,border-color .2s,box-shadow .2s}.project-card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(124,92,255,.22)}
+@media(max-width:560px){.project-actions button{min-height:44px}}
 </style>
 </head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
@@ -1359,10 +1363,11 @@ async function sbPullAll(){
   const sess=await sbRefreshIfNeeded(false);if(!sess)return false;
   const email=String(sess.user.email||"").toLowerCase();
   const deleted=new Set(cloudDeleted(email));
-  const [profile,convs,projs]=await Promise.all([
+  const [profile,convs,projs,sharedProjs]=await Promise.all([
     sbFetchProfile(sess.user),
     sbFetch("/rest/v1/conversations?user_id=eq."+sess.user.id+"&select=*&order=updated_at.desc&limit=60"),
-    sbFetch("/rest/v1/projects?user_id=eq."+sess.user.id+"&select=*&order=updated_at.desc&limit=200")
+    sbFetch("/rest/v1/projects?user_id=eq."+sess.user.id+"&select=*&order=updated_at.desc&limit=200"),
+    sbFetch("/rest/v1/rpc/list_shared_projects",{method:"POST",body:{}}).catch(()=>[])
   ]);
   await sbEnsureLocalUser(sess.user,profile);
   /* Conversations : fusion par cloudId, la plus récente gagne */
@@ -1392,6 +1397,22 @@ async function sbPullAll(){
     const remoteUpdated=Date.parse(row.updated_at)||0;
     const idx=store.items.findIndex(x=>x.cloudId===row.id||x.id===row.id);
     const remote={id:row.id,cloudId:row.id,title,code:row.content||"",kind:slot,
+      versions:versions.filter(v=>v&&typeof v.code==="string"),updatedAt:remoteUpdated,
+      createdAt:Date.parse(row.created_at)||remoteUpdated,pinned:!!meta.pinned,archived:!!meta.archived,
+      folder:String(meta.folder||""),memory:String(meta.memory||""),history:Array.isArray(meta.history)?meta.history.slice(-30):[],notes:Array.isArray(meta.notes)?meta.notes.slice(-50):[],chatId:meta.chatId||null};
+    if(idx<0)store.items.push(remote);
+    else if(remoteUpdated>(store.items[idx].updatedAt||0))store.items[idx]=Object.assign({},store.items[idx],remote);
+  });
+  (Array.isArray(sharedProjs)?sharedProjs:[]).forEach(row=>{
+    if(deleted.has(row.id))return;
+    let slot=SB_SLOT_KIND[row.kind]||row.kind;let title=row.title||"Projet partagé";
+    const m=title.match(/^\[(javascript|python|code)\]\s*(.*)$/);
+    if(row.kind==="code"&&m){slot=m[1];title=m[2]}
+    const versions=Array.isArray(row.versions)?row.versions:[];
+    const meta=(versions.find(v=>v&&v.__mentora_meta)||{}).__mentora_meta||{};
+    const remoteUpdated=Date.parse(row.updated_at)||0;
+    const idx=store.items.findIndex(x=>x.cloudId===row.id||x.id===row.id);
+    const remote={id:row.id,cloudId:row.id,title,code:row.content||"",kind:slot,shared:true,ownerEmail:row.owner_email||"",
       versions:versions.filter(v=>v&&typeof v.code==="string"),updatedAt:remoteUpdated,
       createdAt:Date.parse(row.created_at)||remoteUpdated,pinned:!!meta.pinned,archived:!!meta.archived,
       folder:String(meta.folder||""),memory:String(meta.memory||""),history:Array.isArray(meta.history)?meta.history.slice(-30):[],notes:Array.isArray(meta.notes)?meta.notes.slice(-50):[],chatId:meta.chatId||null};
@@ -1439,8 +1460,16 @@ async function sbPushAll(){
   for(const id of projDeleted)await sbFetch("/rest/v1/projects?id=eq."+encodeURIComponent(id)+"&user_id=eq."+sess.user.id,{method:"DELETE"});
   if(projDeleted.length)try{localStorage.removeItem(projDeletedKey)}catch(e){}
   const store=loadProjects();let storeChanged=false;const projRows=[];
+  const sharedPushes=[];
   store.items.forEach(pr=>{
     if(!pr||!pr.code)return;
+    if(pr.shared&&pr.cloudId){
+      const kindS=SB_PROJECT_KIND[pr.kind]||"code";
+      const titleS=(kindS==="code"?"["+pr.kind+"] ":"")+String(pr.title||"Projet Mentora").slice(0,180);
+      const versionsS=(pr.versions||[]).slice(-10).concat([{__mentora_meta:{pinned:!!pr.pinned,archived:!!pr.archived,folder:String(pr.folder||"").slice(0,60),memory:String(pr.memory||"").slice(0,4000),history:(pr.history||[]).slice(-30),notes:(pr.notes||[]).slice(-50),chatId:pr.chatId||null}}]);
+      sharedPushes.push(sbFetch("/rest/v1/rpc/update_shared_project",{method:"POST",body:{p_project:pr.cloudId,p_title:titleS,p_content:String(pr.code).slice(0,500000),p_versions:versionsS}}).catch(()=>null));
+      return;
+    }
     if(!pr.cloudId){pr.cloudId=isUuid(pr.id)?pr.id:sbUuid();storeChanged=true}
     if(!isUuid(pr.id)){pr.id=pr.cloudId;storeChanged=true}
     const kind=SB_PROJECT_KIND[pr.kind]||"code";
@@ -1457,6 +1486,7 @@ async function sbPushAll(){
     content:memContent,versions:[],updated_at:new Date().toISOString()});
   await sbFetch("/rest/v1/projects?on_conflict=id",
     {method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:projRows});
+  if(sharedPushes.length)await Promise.all(sharedPushes);
   if(storeChanged)try{localStorage.setItem(projectsKey(),JSON.stringify(store))}catch(e){}
   /* Pseudo + modes choisis seulement : jamais le plan depuis le navigateur */
   const u=currentUser();
@@ -1483,7 +1513,7 @@ async function sbAfterAuth(authData,pseudo,password,trust){
   const u=await sbEnsureLocalUser(authUser,profile,pseudo,password);
   writeSession(u.email,trust!==false);
   try{await sbPullAll()}catch(e){/* hors ligne : on continue en local */}
-  scheduleCloudSync();
+  scheduleCloudSync();startCollabPolling();
   refreshNav();
   return u;
 }
@@ -3147,7 +3177,7 @@ const PROJECT_LABELS={site:"Site Internet",roblox:"Jeu Roblox",discord:"Plan ser
 function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||""))}
 function newProjectId(){return (typeof sbUuid==="function")?sbUuid():"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 function emptyProject(kind){return{id:newProjectId(),title:"",code:"",kind:kind||"site",versions:[],updatedAt:0,createdAt:Date.now(),cloudId:null,pinned:false,archived:false,folder:"",memory:"",history:[],notes:[],chatId:typeof currentChatId!=="undefined"?currentChatId:null}}
-function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{id:typeof o.id==="string"&&o.id?o.id:(typeof o.cloudId==="string"?o.cloudId:newProjectId()),title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0,createdAt:Number(o.createdAt)||Number(o.updatedAt)||Date.now(),cloudId:typeof o.cloudId==="string"?o.cloudId:null,pinned:!!o.pinned,archived:!!o.archived,folder:String(o.folder||"").slice(0,60),memory:String(o.memory||"").slice(0,4000),history:(Array.isArray(o.history)?o.history:[]).filter(x=>x&&typeof x.text==="string").slice(-30),notes:(Array.isArray(o.notes)?o.notes:[]).filter(x=>x&&typeof x.text==="string").map(x=>({at:Number(x.at)||Date.now(),author:String(x.author||"Moi").slice(0,40),text:String(x.text).slice(0,600)})).slice(-50),chatId:o.chatId||null}}
+function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{id:typeof o.id==="string"&&o.id?o.id:(typeof o.cloudId==="string"?o.cloudId:newProjectId()),title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0,createdAt:Number(o.createdAt)||Number(o.updatedAt)||Date.now(),cloudId:typeof o.cloudId==="string"?o.cloudId:null,pinned:!!o.pinned,archived:!!o.archived,folder:String(o.folder||"").slice(0,60),memory:String(o.memory||"").slice(0,4000),history:(Array.isArray(o.history)?o.history:[]).filter(x=>x&&typeof x.text==="string").slice(-30),notes:(Array.isArray(o.notes)?o.notes:[]).filter(x=>x&&typeof x.text==="string").map(x=>({at:Number(x.at)||Date.now(),author:String(x.author||"Moi").slice(0,40),text:String(x.text).slice(0,600)})).slice(-50),chatId:o.chatId||null,shared:!!o.shared,ownerEmail:String(o.ownerEmail||"").slice(0,120),collaborators:Array.isArray(o.collaborators)?o.collaborators.slice(0,20):[]}}
 function loadProjects(){
   let raw=safeParseStored(projectsKey(),null);let store={items:[],activeId:null,activeKind:"site"};
   if(raw&&Array.isArray(raw.items)){store.items=raw.items.map(x=>normalizeProject(x,x&&x.kind));store.activeId=raw.activeId||null;store.activeKind=raw.activeKind||"site"}
@@ -3227,6 +3257,32 @@ function toggleProjectMeta(id,key){const store=loadProjects();const pr=store.ite
 function setProjectFolder(id){const pr=loadProject(id);const name=prompt("Dossier du projet (vide = aucun dossier)",pr.folder||"");if(name==null)return;pr.folder=name.trim().slice(0,60);pr.history=(pr.history||[]).concat([{at:Date.now(),text:pr.folder?("Rangé dans le dossier "+pr.folder):"Retiré de son dossier"}]);saveProject(pr);mentoraToast(pr.folder?"Projet rangé dans "+pr.folder+".":"Projet sans dossier.")}
 function exportProject(id){const pr=loadProject(id);const payload={exportedAt:new Date().toISOString(),project:{title:pr.title,kind:pr.kind,folder:pr.folder||"",code:pr.code,versions:pr.versions||[],memory:pr.memory||"",history:pr.history||[],notes:pr.notes||[],createdAt:pr.createdAt,updatedAt:pr.updatedAt}};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(pr.title||"projet-mentora").replace(/[^a-z0-9\u00e0-\u00ff _-]/gi,"").trim().replace(/\s+/g,"-").toLowerCase()+".mentora.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);mentoraToast("Projet exporté complètement.")}
 function shareProject(id){const pr=loadProject(id);const payload={title:pr.title,kind:pr.kind,folder:pr.folder||"",code:pr.code,memory:pr.memory||"",notes:pr.notes||[]};const enc=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");if(enc.length>7000){mentoraToast("Projet trop gros pour un lien : utilise Exporter pour le partager en fichier.");return}const url=location.origin+location.pathname+"#share="+enc;const done=()=>mentoraToast("Lien de partage copié. Qui l'ouvre peut importer ce projet.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>prompt("Copie ton lien de partage",url));else prompt("Copie ton lien de partage",url)}
+async function inviteToProject(id){
+  const pr=loadProject(id);
+  if(!sbSession()){mentoraToast("Connecte-toi avec ton compte Mentora pour inviter quelqu'un.");return}
+  if(pr.shared){mentoraToast("Seul le propriétaire du projet peut inviter.");return}
+  const email=prompt("E-mail de la personne à inviter sur « "+(pr.title||"ce projet")+" » :\nElle doit avoir un compte Mentora avec cet e-mail.");
+  if(!email)return;
+  const clean=email.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)){mentoraToast("Adresse e-mail invalide.");return}
+  try{
+    await cloudSyncNow();
+    const fresh=loadProject(id);
+    if(!fresh.cloudId)throw new Error("projet non synchronisé");
+    await sbFetch("/rest/v1/rpc/invite_to_project",{method:"POST",body:{p_project:fresh.cloudId,p_email:clean}});
+    mentoraToast("Invitation envoyée à "+clean+". Le projet apparaîtra dans son espace, modifications synchronisées en temps réel.");
+  }catch(e){mentoraToast("Invitation impossible pour le moment. Vérifie ta connexion puis réessaie.")}
+}
+let _collabTimer=null;
+function startCollabPolling(){
+  if(_collabTimer)return;
+  _collabTimer=setInterval(async()=>{
+    if(!sbSession()||document.hidden||_cloudSyncing)return;
+    try{const before=localStorage.getItem(projectsKey());await sbPullAll();
+      if(localStorage.getItem(projectsKey())!==before){renderProjectLibrary();try{renderWorkHistory()}catch(e){}}
+    }catch(e){}
+  },8000);
+}
 function importSharedProject(){try{const m=location.hash.match(/#share=([A-Za-z0-9_-]+)/);if(!m)return;const json=decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/"))));const d=JSON.parse(json);history.replaceState(null,"",location.pathname+location.search);if(!d||!d.code||!d.kind)return;if(!confirm("Importer le projet partagé « "+(d.title||"Projet Mentora")+" » dans ton espace ?"))return;saveProject({title:String(d.title||"Projet partagé").slice(0,80),kind:d.kind,folder:String(d.folder||"").slice(0,60),code:String(d.code),memory:String(d.memory||""),notes:Array.isArray(d.notes)?d.notes:[],versions:[],history:[{at:Date.now(),text:"Importé depuis un lien de partage"}]},{forceNew:true});mentoraToast("Projet partagé importé dans ton espace.")}catch(e){}}
 setTimeout(importSharedProject,800);
 function renderWorkHistory(){const box=$("workHistory");if(!box)return;const pr=loadProject(workState.projectId||workState.kind);if(!pr.code){box.innerHTML="";return}const vers=(pr.versions||[]).slice().reverse();const hist=(pr.history||[]).slice().reverse();box.innerHTML="<h4>Historique du projet"+(pr.folder?" · Dossier "+escapeHtml(pr.folder):"")+"</h4>"+(vers.length?"<b>Versions — retour possible</b><ul>"+vers.map((v,i)=>"<li>"+escapeHtml(v.label||"Version")+" · "+new Date(v.at||Date.now()).toLocaleString("fr-FR")+'<button type="button" data-version="'+(vers.length-1-i)+'">Restaurer</button></li>').join("")+"</ul>":"<p>Aucune ancienne version.</p>")+(hist.length?"<b style=\"display:block;margin-top:10px\">Modifications</b><ul>"+hist.map(h=>"<li>"+new Date(h.at||Date.now()).toLocaleString("fr-FR")+" — "+escapeHtml(h.text)+"</li>").join("")+"</ul>":"");box.innerHTML+='<div class="project-notes"><b>Notes de collaboration du projet</b>'+(((pr.notes||[]).length)?'<ul>'+pr.notes.slice().reverse().map(n=>'<li>'+new Date(n.at||Date.now()).toLocaleString("fr-FR")+' — <b>'+escapeHtml(n.author||"Moi")+'</b> : '+escapeHtml(n.text)+'</li>').join("")+'</ul>':'<p>Aucune note. Ajoute une idée, une correction ou une consigne pour ce projet.</p>')+'<textarea id="projectNoteInput" maxlength="600" placeholder="Écrire une note pour ce projet…"></textarea><button type="button" onclick="addProjectNote()">Ajouter la note</button></div>';box.querySelectorAll("[data-version]").forEach(b=>b.onclick=()=>restoreWorkVersion(b.dataset.version))}
@@ -3273,7 +3329,7 @@ function renderProjectLibrary(){
     const card=document.createElement("article");card.className="project-card"+(pr.archived?" archived":"")+(pr.id===store.activeId?" active":"");
     const when=pr.updatedAt?new Date(pr.updatedAt).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
     const size=Math.max(1,Math.round(new Blob([pr.code]).size/1024));
-    card.innerHTML='<button type="button" class="project-open"><b>'+escapeHtml(pr.title||PROJECT_LABELS[pr.kind]||pr.kind)+'</b><small>'+escapeHtml(PROJECT_LABELS[pr.kind]||pr.kind)+(when?' · '+when:'')+'</small></button><div class="project-preview">'+escapeHtml(String(pr.code||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,180)||"Aperçu indisponible")+'</div><div class="project-meta"><span>'+size+' Ko</span><span>'+((pr.versions||[]).length)+' version(s)</span>'+(pr.id===store.activeId?'<span>Actif</span>':'')+(pr.folder?'<span>📁 '+escapeHtml(pr.folder)+'</span>':'')+(pr.pinned?'<span>Épinglé</span>':'')+(pr.cloudId?'<span>Synchronisé</span>':'<span>Local</span>')+'</div><div class="project-actions"><button type="button" data-a="pin">'+(pr.pinned?'Désépingler':'Épingler')+'</button><button type="button" data-a="rename">Renommer</button><button type="button" data-a="copy">Dupliquer</button><button type="button" data-a="archive">'+(pr.archived?'Restaurer':'Archiver')+'</button><button type="button" data-a="folder">Dossier</button><button type="button" data-a="history">Historique</button><button type="button" data-a="export">Exporter</button><button type="button" data-a="share">Partager</button><button type="button" data-a="delete">Supprimer</button></div>';
+    card.innerHTML='<button type="button" class="project-open"><b>'+escapeHtml(pr.title||PROJECT_LABELS[pr.kind]||pr.kind)+'</b><small>'+escapeHtml(PROJECT_LABELS[pr.kind]||pr.kind)+(when?' · '+when:'')+'</small></button><div class="project-preview">'+escapeHtml(String(pr.code||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,180)||"Aperçu indisponible")+'</div><div class="project-meta"><span>'+size+' Ko</span><span>'+((pr.versions||[]).length)+' version(s)</span>'+(pr.id===store.activeId?'<span>Actif</span>':'')+(pr.folder?'<span>📁 '+escapeHtml(pr.folder)+'</span>':'')+(pr.pinned?'<span>Épinglé</span>':'')+(pr.shared?'<span class="collab-badge">👥 Partagé'+(pr.ownerEmail?' par '+escapeHtml(pr.ownerEmail):'')+' · temps réel</span>':(pr.cloudId?'<span>Synchronisé</span>':'<span>Local</span>'))+'</div><div class="project-actions"><button type="button" data-a="pin">'+(pr.pinned?'Désépingler':'Épingler')+'</button><button type="button" data-a="rename">Renommer</button><button type="button" data-a="copy">Dupliquer</button><button type="button" data-a="archive">'+(pr.archived?'Restaurer':'Archiver')+'</button><button type="button" data-a="folder">Dossier</button><button type="button" data-a="history">Historique</button><button type="button" data-a="export">Exporter</button><button type="button" data-a="share">Partager</button><button type="button" data-a="invite">Inviter</button><button type="button" data-a="delete">Supprimer</button></div>';
     card.querySelector(".project-open").onclick=()=>openProjectSlot(pr.id);
     card.querySelector('[data-a="pin"]').onclick=()=>toggleProjectMeta(pr.id,"pinned");
     card.querySelector('[data-a="rename"]').onclick=()=>renameProject(pr.id);
@@ -3283,6 +3339,7 @@ function renderProjectLibrary(){
     card.querySelector('[data-a="history"]').onclick=()=>{openProjectSlot(pr.id);setTimeout(renderWorkHistory,80)};
     card.querySelector('[data-a="export"]').onclick=()=>exportProject(pr.id);
     card.querySelector('[data-a="share"]').onclick=()=>shareProject(pr.id);
+    card.querySelector('[data-a="invite"]').onclick=()=>inviteToProject(pr.id);
     card.querySelector('[data-a="delete"]').onclick=()=>deleteProject(pr.id);
     box.appendChild(card);
   });
@@ -3354,7 +3411,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=110";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=111";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
