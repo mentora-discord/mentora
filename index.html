@@ -920,7 +920,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
   <div class="ex-hero">
    <span class="tag">OFFRE EXCLUSIVE</span>
    <h3>MENTORA EX IA — modes selon ta formule</h3>
-   <p style="color:var(--mut)"><b>9,99 € : 1 mode au choix. 29,99 € : 2 modes au choix. 49,99 € : les 3 modes.</b> <b>Mode ChatGPT</b> (réflexion, contenu, images), <b>Mode ???</b> (sites complets dans la fenêtre de travail), <b>Mode Claude</b> (jeux Roblox, scripts Lua et fichiers du projet). La formule 49,99 € garde aussi la démonstration premium de <b>14 jours</b>, avec date d'expiration affichée.</p>
+   <p style="color:var(--mut)"><b>9,99 € : 1 mode au choix. 29,99 € : 2 modes au choix. 49,99 € : les 3 modes.</b> <b>Mode ChatGPT</b> (réflexion, contenu, images), <b>Mode ???</b> (sites complets avec aperçu dans Mentora), <b>Mode Claude</b> (jeux Roblox, scripts Lua et fichiers du projet). La formule 49,99 € garde aussi la démonstration premium de <b>14 jours</b>, avec date d'expiration affichée.</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
     <button class="btn btn-primary" onclick="openExPage()">Découvrir MENTORA EX IA</button>
     <button class="btn" onclick="choosePlan('unlimited')">Choisir Premium 49,99 €</button>
@@ -979,7 +979,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
    <ul>
     <li>Discute naturellement, elle retient ta conversation</li>
     <li>Envoie tes devoirs en photo, crée des images dans le chat</li>
-    <li>Premium : sites, serveur Discord et jeux Roblox dans la fenêtre de travail</li>
+    <li>Premium : sites, serveur Discord et jeux Roblox dans Mentora</li>
     <li>Modes MENTORA EX IA : ChatGPT, ??? et Claude selon ta formule</li>
    </ul>
    <div class="login-offers"><span>Gratuit 0 €</span><span>9,99 €</span><span>29,99 €</span><span>49,99 € illimité</span><button type="button" onclick="showView('offres')">Voir les offres</button></div>
@@ -1128,7 +1128,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 <div class="mentora-browser" id="mentoraBrowser" role="dialog" aria-modal="true" aria-label="Fenêtre navigateur Mentora">
  <div class="mb-window">
   <div class="mb-head"><span class="mb-dot"></span><span class="mb-dot"></span><span class="mb-dot"></span><span class="mb-url" id="mbUrl">Mentora</span><a id="mbExternal" href="#" target="_blank" rel="noopener" title="Ouvrir dehors seulement si tu veux" aria-label="Ouvrir dehors">↗</a><button type="button" onclick="closeMentoraBrowser()" aria-label="Fermer la fenêtre">✕</button></div>
-  <iframe class="mb-frame" id="mbFrame" title="Navigateur intégré Mentora" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+  <iframe class="mb-frame" id="mbFrame" title="Navigateur intégré Mentora" sandbox="allow-scripts allow-forms"></iframe>
   <div class="mb-note" id="mbNote">Fenêtre dans Mentora — tu restes ici.</div>
  </div>
 </div>
@@ -1164,7 +1164,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
      <button type="button" class="settings-item" onclick="showView('offres')"><span class="ico">💜</span><span><b>Les offres</b><small>0 € · 9,99 € · 29,99 € · 49,99 €</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-patron')"><span class="ico">👑</span><span><b>Le patron</b><small>Le propriétaire de Mentora</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico">👤</span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
-     <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" target="_blank" rel="noopener"><span class="ico"><img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
+     <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" onclick="openMentoraBrowser(this.href,'Ajouter Mentora à mon serveur');return false"><span class="ico"><img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
      <a class="settings-item" href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
      <button type="button" class="settings-item" onclick="logout()"><span class="ico">👋</span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
     </div>
@@ -1227,7 +1227,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
    </button>
    <button type="button" class="card ex-mode" id="exModeCard-muse" onclick="chooseExMode('muse')">
     <div class="ico">🛠️</div><h3>Mode ???</h3>
-    <p>Sites Internet complets dans la fenêtre de travail : code, design, aperçu en direct, test des erreurs, correction, fichiers téléchargeables et étapes d'hébergement.</p><span class="ex-mode-state" id="exModeState-muse">Choisir</span>
+    <p>Sites Internet complets dans Mentora : aperçu en direct dans la conversation, test des erreurs, correction et étapes d'hébergement.</p><span class="ex-mode-state" id="exModeState-muse">Choisir</span>
    </button>
    <button type="button" class="card ex-mode" id="exModeCard-claude" onclick="chooseExMode('claude')">
     <div class="ico">🎮</div><h3>Mode Claude</h3>
@@ -1505,6 +1505,8 @@ function cloudChatMessages(c){
     const imgs=(Array.isArray(m.images)?m.images:[]).filter(x=>typeof x==="string"&&(x.startsWith("https://")||x.length<200000));
     if(imgs.length)o.images=imgs;
     if(Array.isArray(m.docs))o.docs=m.docs.slice(0,3);
+    if(m.discordInvite===true)o.discordInvite=true;
+    if(m.brief&&typeof m.brief==="object"&&typeof m.brief.kind==="string")o.brief={kind:m.brief.kind.slice(0,30)};
     return o;
   });
 }
@@ -1964,7 +1966,7 @@ $("formProfile").addEventListener("submit", e=>{
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mentoraToast(" Entre une adresse e-mail valide.");
   if(email!==u.email && users.some(x=>x.email===email)) return mentoraToast("Cet e-mail est déjà utilisé.");
   if(email===PATRON_EMAIL && !isPatronUser(u)) return mentoraToast(" Cet e-mail est réservé au Patron.");
-  if(email!==u.email){const old=u.email;["mentora_usage_v1_","mentora_chats_","mentora_project_v1_","mentora_projects_v2_","lia_memoire_","lia_corrections_","lia_bouderie_","mentora_last_pdf_"].forEach(k=>{try{const v=localStorage.getItem(k+old);if(v!=null&&localStorage.getItem(k+email)==null)localStorage.setItem(k+email,v);localStorage.removeItem(k+old)}catch(e){}})}
+  if(email!==u.email&&!sbSession()){const old=u.email;["mentora_usage_v1_","mentora_chats_","mentora_project_v1_","mentora_projects_v2_","lia_memoire_","lia_corrections_","lia_bouderie_","mentora_last_pdf_"].forEach(k=>{try{const v=localStorage.getItem(k+old);if(v!=null&&localStorage.getItem(k+email)==null)localStorage.setItem(k+email,v);localStorage.removeItem(k+old)}catch(e){}})}
   const emailChanged=email!==u.email;
   u.pseudo=$("profPseudo").value.trim()||u.pseudo;
   if(!emailChanged||!sbSession()){u.email=email;updateSessionEmail(email)}
@@ -2125,7 +2127,7 @@ const PAID_FEATURES=[
 let currentChatId=null;
 function chatsKey(){return "mentora_chats_"+(sessionEmail()||"guest")}
 function safeImgSrc(x){return typeof x==="string"&&(/^(data:image\/(png|jpeg|jpg|webp|gif);base64,|https:\/\/)/i.test(x))?x:null}
-function loadChats(){try{const c=safeParseStored(chatsKey(),[]);if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map((x,i)=>({id:Number.isFinite(Number(x.id))?Number(x.id):Date.now()+i,cloudId:typeof x.cloudId==="string"?x.cloudId:null,updatedAt:Number(x.updatedAt)||0,title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string").map((m,j)=>{const o={mid:m.mid||("m"+x.id+"-"+j),who:m.who==="me"?"me":"ai",text:m.text};const imgs=(Array.isArray(m.images)?m.images:[m.image]).map(safeImgSrc).filter(Boolean);if(imgs.length)o.images=imgs;if(Array.isArray(m.docs))o.docs=m.docs.map(String).slice(0,3);return o})}))}catch(e){return[]}}
+function loadChats(){try{const c=safeParseStored(chatsKey(),[]);if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map((x,i)=>({id:Number.isFinite(Number(x.id))?Number(x.id):Date.now()+i,cloudId:typeof x.cloudId==="string"?x.cloudId:null,updatedAt:Number(x.updatedAt)||0,title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string").map((m,j)=>{const o={mid:m.mid||("m"+x.id+"-"+j),who:m.who==="me"?"me":"ai",text:m.text};const imgs=(Array.isArray(m.images)?m.images:[m.image]).map(safeImgSrc).filter(Boolean);if(imgs.length)o.images=imgs;if(Array.isArray(m.docs))o.docs=m.docs.map(String).slice(0,3);if(m.discordInvite===true)o.discordInvite=true;if(m.brief&&typeof m.brief==="object"&&typeof m.brief.kind==="string")o.brief={kind:m.brief.kind.slice(0,30)};return o})}))}catch(e){return[]}}
 let _msgSeq=0;
 function chatTarget(chatId,mid){return{chatId,mid,email:sessionEmail()}}
 function findChatTarget(target){
@@ -2252,7 +2254,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
         });
         d.appendChild(grid);
       }
-      if(m.discordInvite){const a=document.createElement("a");a.className="discord-add-btn";a.href=MENTORA_BOT_INVITE;a.target="_blank";a.rel="noopener";a.innerHTML='<img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover">+ Ajouter Mentora à mon serveur';d.appendChild(a);const n=document.createElement("p");n.className="discord-add-note";n.textContent="Autorisation officielle Discord : choisis ton serveur, puis Autoriser. Il te faut la permission « Gérer le serveur ».";d.appendChild(n)}
+      if(m.discordInvite){const a=document.createElement("a");a.className="discord-add-btn";a.href=MENTORA_BOT_INVITE;a.onclick=e=>{e.preventDefault();openMentoraBrowser(MENTORA_BOT_INVITE,"Ajouter Mentora à mon serveur")};a.innerHTML='<img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover">+ Ajouter Mentora à mon serveur';d.appendChild(a);const n=document.createElement("p");n.className="discord-add-note";n.textContent="Autorisation officielle Discord : choisis ton serveur, puis Autoriser. Il te faut la permission « Gérer le serveur ».";d.appendChild(n)}
       if(m.brief&&mi===c.messages.length-1)renderBriefChoices(d,m);
     }else{
       const userImgs=Array.isArray(m.images)&&m.images.length?m.images:(m.image?[m.image]:[]);
@@ -2701,7 +2703,7 @@ function liaFallback(text,u){
   if(/(saute|sauter|afk|clique|click|espace)/.test(low))
     return "Tiens, script AFK qui appuie sur ESPACE toutes les 5 secondes \n\n```python\nimport time\ntry:\n    import keyboard\nexcept ImportError:\n    raise SystemExit('Installe d abord : pip install keyboard')\n\nprint('AFK saut actif. F8 = pause/reprise, F9 = quitter.')\nactif=True\nwhile True:\n    if keyboard.is_pressed('f9'): break\n    if keyboard.is_pressed('f8'):\n        actif=not actif; print('Actif' if actif else 'Pause'); time.sleep(0.5)\n    if actif:\n        keyboard.press_and_release('space')\n        time.sleep(5)\n    else:\n        time.sleep(0.2)\n```\n\n1. Installe Python, puis dans un terminal : `pip install keyboard`\n2. Enregistre le code dans `afk_saut.py`\n3. Lance : `python afk_saut.py`, puis clique sur ton jeu\n4. F8 pause, F9 quitter\n\n À utiliser seulement là où c'est autorisé (ton propre jeu / AFK autorisé), pas pour tricher sur les jeux des autres.";
   if(/(site|page web|html)/.test(low))
-    return "La création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes, je le créerai en entier dans la fenêtre de travail.";
+    return "La création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes, je le créerai en entier ici dans Mentora.";
   if(/(bot|discord)/.test(low))
     return "Voici un bot Discord de base qui répond à !ping \n\n```python\nimport discord\nfrom discord.ext import commands\n\nbot=commands.Bot(command_prefix='!',intents=discord.Intents.all())\n\n@bot.event\nasync def on_ready():\n    print('Connecté :',bot.user)\n\n@bot.command()\nasync def ping(ctx):\n    await ctx.send('Pong ! ')\n\nbot.run('TON_TOKEN_ICI')\n```\n\n1. `pip install discord.py`\n2. Crée l'application sur discord.com/developers, copie le token\n3. Remplace TON_TOKEN_ICI, lance `python bot.py`\n4. Dis-moi les commandes que tu veux, je les ajoute.";
   
@@ -2815,7 +2817,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
     "- Mémoire utile : retiens décisions, préférences et corrections ; si une nouvelle info contredit l'ancienne, la nouvelle gagne. Si l'utilisateur dit d'oublier quelque chose, confirme et ne l'utilise plus dans la suite.",
     "- Modification : compare avant/après, change uniquement ce qui est demandé, garde le reste, puis résume précisément ce qui a changé et comment le tester.",
     "- Code / application / bot Discord : structure en fichiers quand c'est pertinent (arborescence, un bloc de code complet par fichier avec son chemin), explique où placer chaque fichier, les dépendances, le lancement et les tests. Pour corriger : identifie la cause, donne le code corrigé complet du fichier concerné, dis ce qui a changé. Garde les décisions des messages précédents sur les projets longs.",
-    "- Site : l'aperçu interactif reste intégré dans Mentora, dans la fenêtre de travail. N'annonce jamais l'ouverture automatique d'un nouvel onglet : l'utilisateur choisit lui-même entre aperçu intégré, plein écran, code, téléchargement et test. Les modifications se font en discutant, sans recommencer le site.",
+    "- Site : l'aperçu interactif reste intégré dans Mentora, dans Mentora. N'annonce jamais l'ouverture automatique d'un nouvel onglet : l'utilisateur choisit lui-même entre aperçu intégré, plein écran, code, téléchargement et test. Les modifications se font en discutant, sans recommencer le site.",
     "VERROU CRÉATION (prioritaire) : site/application complet seulement si le Mode ??? est choisi ; Roblox/Lua seulement si le Mode Claude est choisi ; serveur/bot Discord et projet complet seulement en Premium avec un mode choisi. Si ce n'est pas le cas, n'écris ni le code complet ni les fichiers : explique le mode/formule nécessaire et invite à le choisir dans MENTORA EX IA. Les explications générales et petits exemples pédagogiques restent permis.",
     "Offres MENTORA (seulement si on te demande les prix) : Gratuit 0 € (utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora : petite question environ 1 %, image environ 5 %, projet environ 10 %), Premium 9,99 €/mois (réserve x10, création de projets, 1 mode MENTORA EX IA au choix parmi ChatGPT, ??? et Claude), Premium 29,99 €/mois (réserve x40, 2 modes au choix), Premium 49,99 €/mois illimité avec les 3 modes. Gratuit : aucun mode EX."
   ].join("\n")
@@ -2823,7 +2825,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
     +(premium?"\nUtilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais.":"")
     +((u&&exSelectedModes(u).length)?"\nMENTORA EX IA ACTIF — mode actif : "+EX_MODES[exModeOf(u)].label+". C'est un mode de Mentora, tu n'es pas réellement "+EX_MODES[exModeOf(u)].label+" et tu n'es connectée à aucun compte externe. "+(isUnlimited(u)?"Aucune limite artificielle : travaille en plusieurs étapes jusqu'au résultat complet, sans abandonner le projet, et modifie les projets existants sans recommencer.":"Travaille en plusieurs étapes jusqu'au résultat complet, dans la réserve de ta formule, sans abandonner le projet, et modifie les projets existants sans recommencer.")
       +(exModeOf(u)==="chatgpt"?"\nMODE CHATGPT : polyvalence maximale. Raisonnement, explications au niveau de la personne, rédaction, traduction, analyse, conseils, créativité et aide quotidienne. Réponses naturelles et bien présentées (titres, listes, tableaux seulement quand ça aide), contexte des anciennes conversations utilisé. Pour une image, elle est créée directement dans la conversation et téléchargeable : ne donne ni lien externe ni prompt à copier."
-        :exModeOf(u)==="muse"?"\nMODE ??? : création visuelle et sites Internet complets. Réfléchis au projet (public, style, sections), puis UN bloc html autonome complet (design professionnel, responsive, boutons/menus/animations fonctionnels). L'aperçu interactif reste intégré dans la fenêtre de travail Mentora : pas de nouvel onglet automatique, l'utilisateur choisit aperçu, plein écran, code, téléchargement ou hébergement. Modification demandée = site mis à jour sans tout recommencer."
+        :exModeOf(u)==="muse"?"\nMODE ??? : création visuelle et sites Internet complets. Réfléchis au projet (public, style, sections), puis UN bloc html autonome complet (design professionnel, responsive, boutons/menus/animations fonctionnels). L'aperçu interactif reste intégré dans Mentora : pas de nouvel onglet automatique. Modification demandée = site mis à jour sans tout recommencer."
         :"\nMODE CLAUDE : programmation et projets complexes. Scripts complets, applications, bots Discord, jeux Roblox/Lua, correction d'erreurs avec cause, analyse de projets existants, modifications multi-fichiers cohérentes, rédaction professionnelle et analyse de documents. Pour Roblox : arborescence Explorer exacte, fichiers complets, systèmes demandés, étapes Studio. Jamais de code tronqué, jamais d'oubli des instructions précédentes."):"")
     +((()=>{const ap=loadProject();return ap&&ap.code?"\nPROJET ACTIF INDÉPENDANT : "+(ap.title||ap.kind)+". Mémoire de CE projet uniquement : "+(ap.memory||"aucune note")+". Historique récent : "+(ap.history||[]).slice(-5).map(h=>h.text).join(" | ")+". Ne mélange jamais avec un autre projet.":""})())
     +(editingProject?"\nMODIFICATION DE PROJET : voici le code actuel du projet de l'utilisateur. Applique uniquement la modification demandée, garde tout le reste, et renvoie une courte phrase puis le bloc de code html complet mis à jour.\n--- CODE ACTUEL ---\n"+((loadProject("site").code||loadProject().code)||"")+"\n--- FIN DU CODE ---":"")
@@ -2917,7 +2919,7 @@ async function imagePrompts(text,req,uploaded,chatId,signal){
     const timer=ctrl?setTimeout(()=>ctrl.abort(),12000):null;
     const onAbort=()=>{if(ctrl)ctrl.abort()};
     if(signal){if(signal.aborted)onAbort();else signal.addEventListener("abort",onAbort,{once:true})}
-    let r;try{r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:instruction,image:(uploaded&&uploaded[0])||undefined}),signal:ctrl?ctrl.signal:undefined});}
+    let r;try{r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},sbSession()?{"Authorization":"Bearer "+sbSession().access_token}:{}),body:JSON.stringify({prompt:instruction,image:(uploaded&&uploaded[0])||undefined}),signal:ctrl?ctrl.signal:undefined});}
     finally{if(timer)clearTimeout(timer);if(signal)signal.removeEventListener("abort",onAbort)}
     if(!r.ok)throw new Error(r.status);
     const j=await r.json();
@@ -2936,7 +2938,7 @@ function imageBlobToDataUrl(blob){
   });
 }
 async function generateOneImage(prompt,signal){
-  const r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
+  const r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},sbSession()?{"Authorization":"Bearer "+sbSession().access_token}:{}),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
   if(!r.ok)throw new Error(r.status);
   const blob=await r.blob();
   if(!blob.type.startsWith("image/"))throw new Error("not-image");
@@ -3217,7 +3219,7 @@ $("formChat").addEventListener("submit", e=>{
     return;
   }
   if(siteReq){
-    runFlow(isProjectEdit(text)?" Mentora modifie ton site…":" Mentora crée ton site dans la fenêtre de travail…",()=>siteFlow(effectiveText,u,token),100000,
+    runFlow(isProjectEdit(text)?" Mentora modifie ton site…":" Mentora crée ton site…",()=>siteFlow(effectiveText,u,token),100000,
       (t,target)=>{if(stopped()||/^(⏳|✋|⏰)/.test(String(t)))refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":t,null,target,token)},
       (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":"Désolée, la création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes.",null,target,token)});
     return;
@@ -3492,7 +3494,7 @@ function deleteProject(id){const store=loadProjects();const pr=store.items.find(
   saveProjects(store);renderProjectLibrary();mentoraToast("Projet supprimé.")}
 function updateSyncStatus(){const box=$("syncStatus"),txt=$("syncStatusText");if(!box||!txt)return;const on=navigator.onLine!==false;box.classList.toggle("offline",!on);txt.textContent=on?"Synchronisation Supabase active":"Hors ligne — copie locale gardée, synchro au retour du réseau"}
 window.addEventListener("online",updateSyncStatus);window.addEventListener("offline",updateSyncStatus);
-document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();toggleHistory(true);setTimeout(()=>{const i=$("projectSearch")||$("histSearch");if(i)i.focus()},60)}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();try{newChat()}catch(err){}}});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();toggleHistory(true);setTimeout(()=>{const i=$("histSearch");if(i)i.focus()},60)}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();try{newChat()}catch(err){}}});
 function renderProjectLibrary(){
   const box=$("projectLibrary");if(!box)return;updateSyncStatus();
   const store=loadProjects();const statsBox=$("workspaceStats");if(statsBox){const all=store.items.filter(x=>x.code);statsBox.innerHTML="<span><b>"+all.length+"</b>projets</span><span><b>"+all.filter(x=>x.cloudId).length+"</b>synchronisés</span><span><b>"+[...new Set(all.map(x=>x.folder).filter(Boolean))].length+"</b>dossiers</span>"}const q=($("projectSearch")?$("projectSearch").value:"").trim().toLowerCase();
@@ -3631,7 +3633,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=126";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=129";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
@@ -3795,7 +3797,7 @@ function workPreviewDoc(code,kind,testId){
     return injectWorkHook('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;background:#fff;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}li{margin:4px 0}</style></head><body><h2>Code de ton bot Discord</h2><p><b>Fichiers :</b></p><ul>'+files.map(f=>"<li>"+escapeHtml(f.name)+"</li>").join("")+'</ul><p>Télécharge chaque fichier avec les boutons sous cette fenêtre. Ensuite : 1. Crée ton application sur le portail développeur Discord officiel et copie SON token (jamais dans le chat). 2. Mets le token dans la variable DISCORD_TOKEN. 3. Installe les dépendances du fichier requirements.txt. 4. Lance bot.py sur ton ordinateur ou un hébergeur.</p><p><b>Honnêtement :</b>Mentora écrit le code complet, mais le bot ne tourne pas tout seul depuis ce site : il lui faut ton token et un hébergement. Aucun bot en ligne n\'a été simulé.</p><pre>'+escapeHtml(code)+'</pre></body></html>',testId);
   }
   if(kind==="discord"){
-    return injectWorkHook('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;background:#fff;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}a.btn{display:inline-block;background:#5865F2;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;margin:6px 6px 6px 0}</style></head><body><h2>Plan de ton serveur Discord</h2><pre>'+escapeHtml(code)+'</pre><p><b>Connexion Discord et invitation de MENTORA :</b> utilise les liens officiels sous cette fenêtre de travail.</p><p><b>Étape restante honnête :</b>Mentora a préparé le plan complet. La création automatique des salons et rôles demande le bot MENTORA connecté à ton serveur + le backend Mentora. Invite MENTORA avec le bouton 2, crée ton serveur vide sur Discord, puis le plan ci-dessus sert à tout construire dans l\'ordre. Aucun serveur n\'a été simulé.</p></body></html>',testId);
+    return injectWorkHook('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:22px;background:#fff;color:#0d0d0d;line-height:1.55}pre{white-space:pre-wrap;font-family:inherit}a.btn{display:inline-block;background:#5865F2;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;margin:6px 6px 6px 0}</style></head><body><h2>Plan de ton serveur Discord</h2><pre>'+escapeHtml(code)+'</pre><p><b>Connexion Discord et invitation de MENTORA :</b> utilise le bouton Ajouter Mentora dans Mentora.</p><p><b>Étape restante honnête :</b>Mentora a préparé le plan complet. La création automatique des salons et rôles demande le bot MENTORA connecté à ton serveur + le backend Mentora. Invite MENTORA avec le bouton 2, crée ton serveur vide sur Discord, puis le plan ci-dessus sert à tout construire dans l\'ordre. Aucun serveur n\'a été simulé.</p></body></html>',testId);
   }
   if(/<html[\s>]/i.test(code)||/<!DOCTYPE/i.test(code)){
     return injectWorkHook(sanitizePreviewHtml(normalizeSiteNavigation(code)),testId);
@@ -3866,7 +3868,8 @@ function openMentoraBrowser(url,title,srcdoc){
   box.classList.add("open");return true;
 }
 function closeMentoraBrowser(){const box=$("mentoraBrowser"),frame=$("mbFrame");if(box)box.classList.remove("open");if(frame){frame.removeAttribute("src");frame.removeAttribute("srcdoc")}}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMentoraBrowser()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMentoraBrowser();const am=$("attachMenu");if(am)am.classList.remove("open")}});
+document.addEventListener("click",e=>{const am=$("attachMenu");if(am&&am.classList.contains("open")&&!am.contains(e.target)&&!e.target.closest(".gpt-plus"))am.classList.remove("open")});
 function openSiteCodeInNewTab(code,title){
   code=String(code||"").trim();
   if(!code||isWorkPlaceholder(code)||!/<html[\s>]/i.test(code)){
@@ -4057,18 +4060,18 @@ async function fixWorkError(){
       if(workState.fixCancelled||fixGen!==workState.fixGen){refundOnce();setWorkStatus(" Correction annulée, utilisation remboursée.");showWorkRunButtons(false,true);return;}
       if(result.ok){
         setWorkStatus(" Correction réussie et retestée : l'aperçu s'affiche sans erreur.\n"+explanations.join("\n"));
-        addMsg("ai"," Correction réussie et retestée dans la fenêtre de travail \n"+explanations.join("\n"),null,null,originChatId);
+        addMsg("ai"," Correction réussie et retestée dans Mentora \n"+explanations.join("\n"),null,null,originChatId);
         return;
       }
       explanations.push("Retest "+attempt+" : encore en échec — "+String(result.error||"").slice(0,160));
     }
     refundOnce();setWorkStep(2,"err");
     setWorkStatus(" Je n'ai pas réussi à corriger après 3 tentatives. Ton utilisation a été remboursée. Je préfère te le dire plutôt que d'afficher une fausse réussite.\n"+explanations.join("\n")+"\nErreur restante : "+workState.error);
-    addMsg("ai"," Correction non réussie après 3 tentatives, je ne vais pas faire semblant.\n"+explanations.join("\n")+"\nErreur restante affichée dans la fenêtre de travail. Tu peux réappuyer sur « Corriger avec Mentora » ou me décrire ce que tu vois.",null,null,originChatId);
+    addMsg("ai"," Correction non réussie après 3 tentatives, je ne vais pas faire semblant.\n"+explanations.join("\n")+"\nErreur restante affichée ici. Tu peux réappuyer sur « Corriger avec Mentora » ou me décrire ce que tu vois.",null,null,originChatId);
   }catch(e){
     refundOnce();setWorkStep(2,"err");
     setWorkStatus(" La correction automatique a été interrompue, ton utilisation a été remboursée. Le service IA a interrompu la correction. L'erreur reste affichée ci-dessous, le code n'a pas été perdu.");
-    addMsg("ai","Désolée, la correction automatique a été interrompue par le service IA. L'erreur reste affichée dans la fenêtre de travail.",null,null,originChatId);
+    addMsg("ai","Désolée, la correction automatique a été interrompue par le service IA. Dis-moi « corrige » et je réessaie.",null,null,originChatId);
   }finally{workState.fixing=false;showWorkRunButtons(false,!!workState.error);}
 }
 function extractWorkFromReply(t){
@@ -4348,7 +4351,7 @@ async function siteFlow(text,u,token){
       if(Date.now()-waitStart>100000)return "⏳ La création précédente a pris trop de temps, je libère la file. Réessaie ta demande, elle partira en mode rapide.";
       await sleep(400);
     }
-    if(siteFlowQueued&&siteFlowQueued.text!==text)return "⏳ Ta demande a été remplacée par la plus récente, qui est en cours dans la fenêtre de travail.";
+    if(siteFlowQueued&&siteFlowQueued.text!==text)return "⏳ Ta demande a été remplacée par la plus récente, qui est en cours.";
     siteFlowQueued=null;
   }
   siteFlowRunning=true;
@@ -4490,7 +4493,7 @@ async function siteFlowOnce(text,u,token){
     }else{
       setWorkStatus(" Le site est créé mais le test de l'aperçu a trouvé un problème : "+String((testResult&&testResult.error)||workState.error||"erreur inconnue")+" Appuie sur « Corriger avec Mentora » : correction et retest automatiques.");
     }
-    const intro=(usedFallback?"⚠️ Le service IA n\u2019a pas répondu pour le contenu personnalisé : je t\u2019ai fait un site de secours générique à personnaliser, pas un faux site sur mesure.\n":"")+((testResult&&testResult.ok&&check.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour dans la fenêtre de travail 🛠️":"✅ Ton site est prêt et testé en "+secs+" s dans la fenêtre de travail 🛠️ Aperçu en direct, "):(testResult&&testResult.ok?"⚠️ Ton site est créé et l'aperçu marche, mais le contrôle qualité est incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.":"⚠️ Ton site est créé dans la fenêtre de travail, mais le test a trouvé une erreur affichée là-bas. Appuie sur « Corriger avec Mentora »."));
+    const intro=(usedFallback?"⚠️ Le service IA n\u2019a pas répondu pour le contenu personnalisé : je t\u2019ai fait un site de secours générique à personnaliser, pas un faux site sur mesure.\n":"")+((testResult&&testResult.ok&&check.ok)?(editing?"✅ Modification appliquée et retestée en "+secs+" s, aperçu mis à jour ici":"✅ Ton site est prêt et testé en "+secs+" s. Aperçu en direct ci-dessus, "):(testResult&&testResult.ok?"⚠️ Ton site est créé et l'aperçu marche, mais le contrôle qualité est incomplet : "+check.issues.join(" · ")+". Dis-moi « corrige » et je le retravaille.":"⚠️ Ton site est créé, mais le test a trouvé une erreur. Dis-moi « corrige » et je le retravaille."));
     return intro+"\n\n```html\n"+html+"\n```\n\nPour le mettre en ligne : télécharge le fichier avec le bouton ⬇️, nomme-le index.html, puis dépose-le sur GitHub Pages ou Vercel. Dis-moi ce que tu veux changer (couleurs, sections, prix, textes), je modifie ce site sans tout recommencer.";
   })();
   try{
@@ -4500,16 +4503,16 @@ async function siteFlowOnce(text,u,token){
     if(run.timedOut||String(e&&e.message)==="deadline"){
       showWorkRunButtons(false,true);setWorkStep(2,"err");
       setWorkStatus("⏰ La création a dépassé "+Math.round(deadlineMs/1000)+" secondes, je l'ai arrêtée pour ne pas te laisser bloqué. Appuie sur « Réessayer en mode rapide » : ça repart immédiatement.");
-      return "⏰ Ça prenait trop longtemps, je l'ai arrêté au lieu de te laisser attendre. Appuie sur « Réessayer en mode rapide » dans la fenêtre de travail 🛠️, ou reformule ta demande plus simplement.";
+      return "⏰ Ça prenait trop longtemps, je l'ai arrêté au lieu de te laisser attendre. Appuie sur « Réessayer en mode rapide » ici, ou reformule ta demande plus simplement.";
     }
     if(run.cancelled||String(e&&e.message)==="cancelled"){
       showWorkRunButtons(false,true);
-      return "✋ Création annulée, rien n'est bloqué. Appuie sur « Réessayer en mode rapide » dans la fenêtre de travail, ou écris une nouvelle demande.";
+      return "✋ Création annulée, rien n'est bloqué. Appuie sur « Réessayer en mode rapide » ici, ou écris une nouvelle demande.";
     }
     if(String(e&&e.message)==="deadline"||String(e&&e.name)==="AbortError"){
       showWorkRunButtons(false,true);setWorkStep(2,"err");
       setWorkStatus("⏰ La création a dépassé "+Math.round(deadlineMs/1000)+" secondes, je l'ai arrêtée pour ne pas te laisser bloqué. Appuie sur « Réessayer en mode rapide » : ça repart immédiatement.");
-      return "⏰ Ça prenait trop longtemps, je l'ai arrêté au lieu de te laisser attendre. Appuie sur « Réessayer en mode rapide » dans la fenêtre de travail 🛠️, ou reformule ta demande plus simplement.";
+      return "⏰ Ça prenait trop longtemps, je l'ai arrêté au lieu de te laisser attendre. Appuie sur « Réessayer en mode rapide » ici, ou reformule ta demande plus simplement.";
     }
     throw e;
   }finally{clearInterval(run.timer);if(siteRun===run)siteRun=null;}
@@ -4530,10 +4533,10 @@ async function discordServerFlow(text,u,token,signal){
   let botNote="";
   if(parts.bot){
     saveProject({title:"Bot Discord",code:parts.bot,kind:"bot",versions:[{at:Date.now(),code:parts.bot,label:"Bot Discord"}]},{forceNew:true});
-    botNote="\n\nLe code du bot est enregistré séparément dans « Mes projets → Bot Discord (code) » et le bouton sous la fenêtre de travail l'ouvre sans écraser ce plan.";
+    botNote="\n\nLe code du bot est enregistré séparément dans Mentora sans écraser ce plan.";
   }
   openWorkPanel("Serveur Discord",parts.plan,"discord",true,{gen,editing:!!workState.projectId,projectId:workState.projectId});
-  return "Voici le plan complet de ton serveur Discord dans la fenêtre de travail 🛠️\n\n1. Clique « Connexion Discord officielle » (jamais ton mot de passe dans le chat).\n2. Crée ton serveur vide sur Discord, puis invite MENTORA avec le bouton d'invitation.\n3. Le plan affiche les catégories, salons, rôles et permissions dans l'ordre."+botNote+"\n\nHonnêtement : la création automatique complète demande le bot MENTORA sur ton serveur + le backend. Je ne simule pas un serveur créé. Dis-moi le thème exact (jeux, business, communauté…) et je refais le plan sur mesure.";
+  return "Voici le plan complet de ton serveur Discord\n\n1. Clique « Connexion Discord officielle » (jamais ton mot de passe dans le chat).\n2. Crée ton serveur vide sur Discord, puis invite MENTORA avec le bouton d'invitation.\n3. Le plan affiche les catégories, salons, rôles et permissions dans l'ordre."+botNote+"\n\nHonnêtement : la création automatique complète demande le bot MENTORA sur ton serveur + le backend. Je ne simule pas un serveur créé. Dis-moi le thème exact (jeux, business, communauté…) et je refais le plan sur mesure.";
 }
 async function discordBotFlow(text,u,token,signal){
   const gen=++workState.gen;
@@ -4549,7 +4552,7 @@ async function discordBotFlow(text,u,token,signal){
   const files=parseProjectFiles(t,"bot.py");
   if(!files.length||!files.some(f=>/\.py$/i.test(f.name)))throw new Error("bot-empty");
   openWorkPanel("Bot Discord",t.trim(),"bot",true,{gen,editing:!!workState.projectId,projectId:workState.projectId});
-  return "Ton bot Discord est codé dans la fenêtre de travail 🛠️\n\nFichiers créés :\n"+files.map(f=>"• "+f.name).join("\n")
+  return "Ton bot Discord est codé\n\nFichiers créés :\n"+files.map(f=>"• "+f.name).join("\n")
     +"\n\n1. Télécharge chaque fichier avec les boutons sous la fenêtre.\n2. Crée ton application sur le portail développeur Discord officiel et mets SON token dans DISCORD_TOKEN (jamais dans le chat).\n3. Installe requirements.txt puis lance bot.py, ou héberge-le pour le garder en ligne 24h/24.\n\nHonnêtement : le code est complet, mais le bot ne tourne pas tout seul depuis ce site. Dis-moi une commande à ajouter et je mets le code à jour sans recommencer.";
 }
 
@@ -4962,7 +4965,7 @@ async function robloxFlow(text,u,token,signal){
   const files=parseRobloxFiles(t);
   if(!files.length||!files.some(f=>/\.lua$/i.test(f.name)))throw new Error("roblox-empty");
   openWorkPanel("Projet Roblox",t.trim(),"roblox",true,{gen,editing:editing,projectId:editing?loadProject("roblox").id:null});
-  return "🎮 Ton jeu Roblox est prêt dans la fenêtre de travail !\n\n"
+  return "🎮 Ton jeu Roblox est prêt !\n\n"
     +"Fichiers créés :\n"+files.map(f=>"• "+f.name).join("\n")
     +"\n\n1. Télécharge chaque fichier avec les boutons sous la fenêtre.\n"
     +"2. Télécharge le 📄 PDF guide du projet.\n"
@@ -5012,9 +5015,9 @@ function renderAdmin(){
 }
 async function adminResetPass(i){
   if(!isPatron())return mentoraToast(" Réservé au Patron.");
-  const users=loadUsers(); const temp=Math.random().toString(36).slice(2,10);
+  const users=loadUsers(); const temp=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"[b%54]).join("");
   users[i].passHash=await sha256(temp); saveUsers(users);
-  mentoraToast("Nouveau mot de passe temporaire pour "+users[i].email+" : "+temp);
+  mentoraToast("Mot de passe temporaire LOCAL (ce navigateur) pour "+users[i].email+" : "+temp+" — pour le compte Supabase, utilise le lien e-mail sécurisé.");
 }
 function adminSetPlan(i){
   if(!isPatron())return mentoraToast(" Réservé au Patron.");
