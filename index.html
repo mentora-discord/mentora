@@ -50,6 +50,9 @@ header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rg
 .btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.25)}
 .btn-primary{background:linear-gradient(90deg,var(--acc),var(--acc2));border:none;color:#fff;box-shadow:0 8px 30px rgba(124,108,255,.45)}
 .btn-discord{background:#5865F2;border:none;color:#fff;width:100%}
+.discord-add-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:#5865F2;color:#fff!important;text-decoration:none;font-weight:800;font-size:1rem;border-radius:14px;padding:15px 18px;margin:14px 0 6px;min-height:52px;box-shadow:0 10px 28px rgba(88,101,242,.35)}
+.discord-add-btn:hover{background:#4752c4}
+.discord-add-note{font-size:.85rem;opacity:.75;margin:4px 0 0}
 .brand-logo{height:30px;width:auto;border-radius:8px;display:inline-block;vertical-align:middle;object-fit:cover;flex:none}
 .logo-discord{height:28px;width:40px;background:#000}
 .logo-paypal{height:32px;width:32px}
@@ -1340,7 +1343,7 @@ function creationKind(text){
   if(/(image|photo|dessin|illustration|logo|affiche|miniature)/.test(low)&&!/(site complet|code|html|script|lua)/.test(low))return null;
   if(/(jeu|game)/.test(low)&&/(html|javascript|navigateur|web)/.test(low))return "site";
   if(/(roblox|luau|\blua\b|robux|obby|tycoon|simulator|leaderstats|datastore)/.test(low))return "roblox";
-  if((/discord/.test(low)&&/(serveur|server|bot|salons?|roles?|tickets?|communaute)/.test(low))||/(serveur gaming|bot tickets|salons et roles|categories, salons, roles)/.test(low))return "discord";
+  if(isDiscordServerRequest(text)||(/discord/.test(low)&&/(serveur|server|bot|salons?|roles?|tickets?|communaute)/.test(low))||/(serveur gaming|bot tickets|salons et roles|categories, salons, roles)/.test(low))return "discord";
   if(/(site|s1te|website|page web|landing|portfolio|vitrine|boutique en ligne|e[- ]?commerce|application web|app web|page de vente|page d'accueil|site internet|web app|html complet|css complet|javascript du panier|vendre .* en ligne|page complete)/.test(low))return "site";
   if(/(application|appli|app mobile|logiciel|programme complet|projet complet)/.test(low))return "site";
   if(/(boutique|restaurant|cafe|pizzeria|salon de coiffure|agence|hotel|marque|entreprise)/.test(low)&&/(pour|de|du|des|avec|en ligne|internet|web|page|presentation|vendre|vente)/.test(low))return "site";
@@ -2247,6 +2250,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
         });
         d.appendChild(grid);
       }
+      if(m.discordInvite){const a=document.createElement("a");a.className="discord-add-btn";a.href=MENTORA_BOT_INVITE;a.target="_blank";a.rel="noopener";a.innerHTML='<img class="brand-logo logo-discord" src="logo-discord.jpg" alt="">+ Ajouter Mentora à mon serveur';d.appendChild(a);const n=document.createElement("p");n.className="discord-add-note";n.textContent="Autorisation officielle Discord : choisis ton serveur, puis Autoriser. Il te faut la permission « Gérer le serveur ».";d.appendChild(n)}
       if(m.brief&&mi===c.messages.length-1)renderBriefChoices(d,m);
     }else{
       const userImgs=Array.isArray(m.images)&&m.images.length?m.images:(m.image?[m.image]:[]);
@@ -2380,6 +2384,7 @@ function addMsg(who,text,images,docs,chatId,extra){
   const msg={mid:"m"+Date.now()+"-"+(++_msgSeq)+"-"+Math.random().toString(36).slice(2,8),who,text};if(Array.isArray(images)&&images.length)msg.images=images;else if(typeof images==="string"&&images)msg.image=images;
   if(Array.isArray(docs)&&docs.length)msg.docs=docs.map(d=>typeof d==="string"?d:d.name);
   if(extra&&extra.brief)msg.brief=extra.brief;
+  if(extra&&extra.discordInvite)msg.discordInvite=true;
   c.messages.push(msg);c.updatedAt=Date.now();
   if(who==="me"&&(!c.title||c.title==="Nouvelle conversation"))c.title=text?text.slice(0,42):(msg.docs?"Document : "+msg.docs[0]:"Photos envoyées");
   saveChats(chats);renderHistory();renderChatLog();
@@ -3150,6 +3155,12 @@ $("formChat").addEventListener("submit", e=>{
   if(!isRegen){u.requests.push({text:text.slice(0,500),at:new Date().toISOString()});if(u.requests.length>200)u.requests=u.requests.slice(-200)}
   saveUsers(users);
   if(reply!==null){ setTimeout(()=>{ if(!alive())return; if(stopped()){addMsg("ai","■ Arrêté. Ton utilisation n'a pas été comptée.",null,null,originChatId);chatDone();return} addMsg("ai",reply,null,null,originChatId); renderAppStats(u); chatDone(); },450); return; }
+  /* v125 : demande serveur Discord / « donne-moi Mentora » = préparation
+     immédiate + vrai bouton OAuth, sans verrou Premium ni coût. */
+  if(isDiscordServerRequest(effectiveText)&&!isDiscordBotRequest(effectiveText)){
+    setTimeout(()=>{if(!alive())return;addMsg("ai",stopped()?"■ Arrêté.":discordServerReply(effectiveText),null,null,originChatId,stopped()?null:{discordInvite:true,brief:{kind:"discord"}});renderAppStats(u);chatDone()},350);
+    return;
+  }
   let kind=creationKind(effectiveText);
   if(!kind&&/(continue|la suite|va plus loin|maintenant donne|donne le code|en entier|plus beau|refais tout|mets-le|ajoute des personnages)/.test(" "+normFr(text)+" ")){
     const hist=(loadChats().find(x=>x.id===originChatId)||{messages:[]}).messages.slice(-6).map(m=>m.text).join(" ");
@@ -3536,9 +3547,52 @@ function isProjectEdit(text){
   }
   return false;
 }
+const MENTORA_BOT_INVITE="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912";
 function isDiscordServerRequest(text){
-  const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  return /discord/.test(low)&&/(serveur|server)/.test(low)&&/(cree|creer|fais|fait|genere|monte|construis|veux)/.test(low);
+  const low=" "+normFr(text)+" ";
+  if(/(code|script|programme|coder).{0,30}bot|bot.{0,30}(code|script|python|javascript)/.test(low)&&!/(serveur|ajoute|installe|donne)/.test(low))return false;
+  if(/(donne|donner|ajoute|ajouter|installe|installer|mets|mettre|veux|voudrais|besoin de).{0,30}\bmentora\b/.test(low))return true;
+  if(/\bmentora\b.{0,30}(mon serveur|serveur discord|sur discord)/.test(low))return true;
+  const ask=/(cree|creer|fais|fait|genere|monte|construis|prepare|veux|voudrais|besoin|il me faut|donne|ajoute|installe|lance|demarre|ouvre)/.test(low);
+  if(/discord/.test(low)&&/(serveur|server|communaute)/.test(low)&&ask)return true;
+  if(ask&&/(serveur|server)\s+(discord|communautaire|gaming|professionnel|pro|marketing|boutique|formation|anime|pour)/.test(low))return true;
+  if(ask&&/serveur pour (ma|une|la) (communaute|boutique|formation|entreprise)/.test(low))return true;
+  return false;
+}
+function discordThemeOf(text){
+  const low=normFr(text);
+  if(/(gaming|jeu|jeux|gamer|esport)/.test(low))return{id:"gaming",label:"Gaming",extra:"🎮・gaming, 🏆・tournois et un vocal Squad"};
+  if(/(marketing|vente|prospect|business|faceless)/.test(low))return{id:"marketing",label:"Marketing",extra:"📈・stratégie et 🎯・prospects"};
+  if(/(boutique|shop|vente de produits|clients)/.test(low))return{id:"boutique",label:"Boutique",extra:"🛍️・produits et ⭐・avis"};
+  if(/(formation|cours|eleve|apprendre|coach)/.test(low))return{id:"formation",label:"Formation",extra:"📚・cours et ❓・questions"};
+  if(/(anime|manga)/.test(low))return{id:"anime",label:"Anime",extra:"🌸・anime et 🎨・fan-art"};
+  if(/(professionnel|entreprise|projet|equipe|travail)/.test(low))return{id:"professionnel",label:"Professionnel",extra:"💼・projets et 📅・rendez-vous"};
+  return{id:"communaute",label:"Communauté",extra:"🎉・événements et 🎁・giveaway"};
+}
+function discordServerReply(text){
+  const th=discordThemeOf(text),low=normFr(text);
+  const name=(String(text||"").match(/nom(?:me|mé)?\s*(?:du serveur)?\s*[:«"]\s*([^»"\n,.]{2,40})/i)||[])[1];
+  const feats=[];
+  if(/ticket/.test(low))feats.push("tickets de support");
+  if(/giveaway|concours/.test(low))feats.push("giveaway");
+  if(/vocal/.test(low))feats.push("salons vocaux");
+  if(/verif/.test(low))feats.push("vérification à l'arrivée");
+  if(/role/.test(low))feats.push("rôles automatiques à configurer dans Discord");
+  const plan={theme:th.id,name:name?name.trim():"",features:feats,at:Date.now()};
+  try{localStorage.setItem("mentora_discord_plan_"+(sessionEmail()||"guest"),JSON.stringify(plan))}catch(e){}
+  return "Bien sûr ! Je vais préparer ton serveur Discord"+(name?" « "+name.trim()+" »":"")+" en mode **"+th.label+"**.\n\n"
+  +"**Ce que Mentora créera sur ton serveur :**\n"
+  +"• Rôles : 👑 Fondateur, 🛡️ Admin, 🔨 Modérateur, ⭐ VIP, 👤 Membre\n"
+  +"• 📌 Accueil : 👋・bienvenue, 📜・règles, 📢・annonces (lecture seule pour les membres)\n"
+  +"• 💬 Communauté : 💬・général, 🖼️・média, 💡・idées\n"
+  +"• Thème "+th.label+" : "+th.extra+"\n"
+  +"• 🎟️・tickets, 🔊 vocaux, et 🔒 espace Staff privé avec 📋・logs\n"
+  +(feats.length?"• Tes options : "+feats.join(", ")+"\n":"")
+  +"\n**Pour le lancer, 3 étapes :**\n"
+  +"1. Pas encore de serveur ? Dans Discord : bouton **+** à gauche → **Créer le mien** → donne-lui un nom, puis reviens ici.\n"
+  +"2. Touche le bouton **+ Ajouter Mentora à mon serveur** juste en dessous : Discord s'ouvre, choisis ton serveur, puis **Autoriser**.\n"
+  +"3. Sur ton serveur, Mentora poste un message de bienvenue : touche le bouton **"+th.label+"** (ou tape `/setup-mentora`). Elle crée alors les rôles, catégories, salons et permissions, et confirme dans le salon quand c'est réellement terminé.\n\n"
+  +"Dis-moi le nom du serveur, son thème exact, les salons, rôles, permissions et fonctionnalités que tu veux changer, et j'adapte la préparation. Je ne dirai jamais que c'est installé avant que Mentora l'ait confirmé sur ton serveur.";
 }
 function isDiscordBotRequest(text){
   const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -3581,7 +3635,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=119";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=125";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
