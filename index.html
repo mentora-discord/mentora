@@ -752,7 +752,34 @@ body{scrollbar-color:#5b4bd6 #0b0b1a}
 .project-card{transition:transform .2s,border-color .2s,box-shadow .2s}.project-card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(124,92,255,.22)}
 @media(max-width:560px){.project-actions button{min-height:44px}}
 </style>
-</head>
+<style>
+html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pre{max-width:100%}pre{overflow-x:auto}
+/* v113 refonte simple type ChatGPT, noir violet fin */
+.side{display:none!important}.dash{grid-template-columns:1fr!important;max-width:none!important;padding:0!important}
+.gpt{max-width:820px;margin:0 auto;width:100%;padding:0 16px}
+.gpt-top{border:0!important;background:transparent!important;padding:10px 0!important}
+.mode-badge,.command-hint,.suggest-row{display:none!important}
+.gpt-title{font-size:1rem;font-weight:650}
+.gpt-note{font-size:.72rem;opacity:.65;margin:6px 0 10px}
+.usage-bar{display:none!important}
+.chat-log{padding:12px 2px 20px!important}
+.msg{font-size:1rem;line-height:1.65;max-width:100%}
+.msg.me{max-width:82%;border-radius:22px;padding:10px 16px}
+.gpt-actions{opacity:.55;gap:2px}.gpt-actions button{width:32px;height:32px}
+.gpt-form{border-radius:28px!important;padding:8px!important;gap:4px;align-items:flex-end;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#chatInput{font-size:16px!important;min-height:40px;padding:9px 6px}
+.gpt-plus,.gpt-send{width:40px;height:40px;flex:0 0 40px;border-radius:50%!important}
+.attach-menu{position:absolute;bottom:64px;left:8px;background:#171321;border:1px solid #332a4d;border-radius:16px;padding:6px;display:none;flex-direction:column;min-width:190px;z-index:30;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.attach-menu.open{display:flex}.attach-menu button{background:none;border:0;color:#fff;text-align:left;padding:11px 12px;border-radius:10px;font-size:.95rem}
+.attach-menu button:active{background:#2a2144}
+.gpt-form{position:relative}
+.empty-home{text-align:center;padding:12vh 12px 24px}
+.empty-home .logo{width:56px;height:56px;margin:0 auto 18px;border-radius:18px;background:linear-gradient(145deg,#7c5cff,#3b256e);display:grid;place-items:center;font-size:28px;font-weight:800;color:#fff}
+.empty-home h1{font-size:clamp(1.55rem,6vw,2.2rem);font-weight:650;margin:0 0 10px;letter-spacing:-.02em}
+.empty-home p{color:var(--mut);margin:0;font-size:1rem}
+.site-preview{width:100%;height:min(62vh,560px);border:1px solid #332a4d;border-radius:16px;background:#fff}
+@media(max-width:640px){.gpt{padding:0 10px}.msg.me{max-width:88%}.empty-home{padding-top:9vh}.gpt-top .gpt-ico{width:40px;height:40px}}
+</style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
 <header>
@@ -960,7 +987,7 @@ body{scrollbar-color:#5b4bd6 #0b0b1a}
 <option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · ???</option><option value="claude">EX · Claude</option>
 </select>
 <button class="gpt-ico" id="workReopen" onclick="toggleWorkPanel(true)" aria-label="Fenêtre de travail" title="Fenêtre de travail" style="display:none">⚙</button>
-<button class="gpt-ico" onclick="exportChat()" aria-label="Télécharger la conversation" title="Télécharger la conversation">⬇</button><button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">✎</button><button class="gpt-ico" id="chatMenuBtn" onclick="toggleChatMenu()" aria-label="Menu du compte" aria-haspopup="true" aria-expanded="false" title="Profil, abonnement, offres">⋮</button>
+<button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">✎</button><button class="gpt-ico" id="chatMenuBtn" onclick="toggleChatMenu()" aria-label="Menu du compte" aria-haspopup="true" aria-expanded="false" title="Profil, abonnement, offres">⋮</button>
       </span>
       <div class="gpt-menu" id="chatMenu" role="menu">
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);openPanelById('panel-profile')">👤 Mon profil</button>
@@ -979,12 +1006,19 @@ body{scrollbar-color:#5b4bd6 #0b0b1a}
       <button type="button" onclick="quickAsk('Continue, va plus loin')">Continue</button>
      </div>
      <form class="gpt-form" id="formChat">
-      <button class="gpt-plus" type="button" aria-label="Choisir des photos dans la galerie" title="Photos" onclick="document.getElementById('photoInput').click()">＋</button><input id="photoInput" type="file" accept="image/*" multiple style="display:none" onchange="photoChoisie(this)">
-      <button class="gpt-plus" type="button" aria-label="Prendre une photo avec la caméra" title="Caméra (photo directe)" onclick="document.getElementById('cameraInput').click()" style="font-size:.68rem;font-weight:800">Caméra</button><input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="photoChoisie(this)">
-      <button class="gpt-plus" type="button" aria-label="Joindre un document" title="Joindre un document (PDF, texte, CSV, code)" onclick="document.getElementById('docInput').click()" style="font-size:.68rem;font-weight:800">Doc</button><input id="docInput" type="file" accept=".txt,.md,.csv,.json,.html,.js,.py,.pdf,text/plain,text/markdown,text/csv,application/json,text/html,text/javascript,text/x-python,application/pdf" multiple style="display:none" onchange="docChoisie(this)">
+      <button class="gpt-plus" type="button" aria-label="Ajouter un fichier ou une image" title="Ajouter" onclick="document.getElementById('attachMenu').classList.toggle('open')">＋</button>
+      <div class="attach-menu" id="attachMenu">
+       <button type="button" onclick="document.getElementById('attachMenu').classList.remove('open');document.getElementById('photoInput').click()">🖼️ Photo ou image</button>
+       <button type="button" onclick="document.getElementById('attachMenu').classList.remove('open');document.getElementById('cameraInput').click()">📷 Caméra</button>
+       <button type="button" onclick="document.getElementById('attachMenu').classList.remove('open');document.getElementById('docInput').click()">📄 Document</button>
+       <button type="button" id="micMenuBtn" onclick="document.getElementById('attachMenu').classList.remove('open');startVoice()">🎤 Parler</button>
+      </div>
+      <input id="photoInput" type="file" accept="image/*" multiple style="display:none" onchange="photoChoisie(this)">
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="photoChoisie(this)">
+      <input id="docInput" type="file" accept=".txt,.md,.csv,.json,.html,.js,.py,.pdf,text/plain,text/markdown,text/csv,application/json,text/html,text/javascript,text/x-python,application/pdf" multiple style="display:none" onchange="docChoisie(this)">
       <div id="photoPreview" hidden></div>
-      <textarea id="chatInput" rows="1" maxlength="8000" placeholder="Demander à Mentora Ex" autocomplete="off" aria-label="Ton message à Mentora Ex"></textarea>
-      <button class="gpt-plus" type="button" id="micBtn" aria-label="Parler à Mentora" title="Parler à Mentora" onclick="startVoice()" style="display:none;font-size:.68rem;font-weight:800">Parler</button><button class="gpt-send" type="submit" id="sendBtn" aria-label="Envoyer">↑</button>
+      <textarea id="chatInput" rows="1" maxlength="8000" placeholder="Écris à Mentora…" autocomplete="off" aria-label="Ton message à Mentora Ex"></textarea>
+      <button class="gpt-send" type="submit" id="sendBtn" aria-label="Envoyer">↑</button>
      </form>
      <p class="command-hint">Ctrl/⌘ K : rechercher · Ctrl/⌘ N : nouvelle conversation</p><p class="gpt-note"><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
@@ -2056,7 +2090,7 @@ function speakMsg(text,btn){
 }
 function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
   const sr=$("suggestRow");if(sr){const cc=loadChats().find(x=>x.id===currentChatId);const last=cc&&cc.messages[cc.messages.length-1];sr.style.display=(cc&&cc.messages.length>1&&last&&last.who==="ai"&&!/Mentora (Ex )?(écrit|cherche|lit|réfléchit|crée|modifie|prépare)/.test(last.text))?"":"none"}
-  const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";
+  const c=loadChats().find(x=>x.id===currentChatId);const log=$("chatLog");log.innerHTML="";if(c&&!c.messages.some(m=>m.who==="me")){log.innerHTML='<div class="empty-home"><div class="logo">M</div><h1>Bonjour, je suis Mentora</h1><p>Pose une question, ou demande-moi de créer quelque chose.</p></div>';return}
   if(c)c.messages.forEach((m,mi)=>{
     const d=document.createElement("div");d.className="msg "+m.who;if(m.mid)d.dataset.mid=m.mid;
     if(m.who==="ai"){
@@ -2245,7 +2279,7 @@ function renderPhotoPreview(){
     thumb.appendChild(x);p.appendChild(thumb);
   });
 }
-function clearPhoto(){photoList=[];renderPhotoPreview();const inp=document.getElementById("photoInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Demander à Mentora Ex"}
+function clearPhoto(){photoList=[];renderPhotoPreview();const inp=document.getElementById("photoInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Écris à Mentora…"}
 function compressPhoto(file){
   return new Promise(resolve=>{
     const r=new FileReader();
@@ -2337,7 +2371,7 @@ function renderDocPreview(){
     chip.appendChild(x);box.appendChild(chip);
   });
 }
-function clearDocs(){docList=[];renderDocPreview();const inp=$("docInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Demander à Mentora Ex"}
+function clearDocs(){docList=[];renderDocPreview();const inp=$("docInput");if(inp)inp.value="";const ci=$("chatInput");if(ci)ci.placeholder="Écris à Mentora…"}
 let pdfJsPromise=null;
 /* v102 : pdf.js épinglé par SRI sha512 (hashes officiels cdnjs vérifiés).
    Le script principal porte integrity+crossorigin ; le worker, chargé par
@@ -3422,7 +3456,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=112";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=113";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
