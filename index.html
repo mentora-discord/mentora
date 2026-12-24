@@ -1512,14 +1512,23 @@ async function sbFetch(path,opts){
     return data;
   }finally{clearTimeout(timer)}
 }
+let _sbRefreshPromise=null;
 async function sbRefreshIfNeeded(force){
   const sess=sbSession();if(!sess)return null;
   if(!force&&sess.expires_at&&Date.now()/1000<sess.expires_at-60)return sess;
   if(!sess.refresh_token)return sess;
+  if(_sbRefreshPromise)return _sbRefreshPromise;
   const trust=!!localStorage.getItem(SB_SESSION_KEY);
-  const data=await sbFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",auth:false,body:{refresh_token:sess.refresh_token}});
-  if(data&&data.access_token&&!data.user)data.user=sess.user;
-  return sbStoreSession(data,trust);
+  _sbRefreshPromise=(async()=>{
+    const data=await sbFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",auth:false,body:{refresh_token:sess.refresh_token}});
+    if(data&&data.access_token&&!data.user)data.user=sess.user;
+    return sbStoreSession(data,trust);
+  })();
+  try{return await _sbRefreshPromise}finally{_sbRefreshPromise=null}
+}
+async function ensurePatronUnlimited(){
+  if(!isPatron()||!sbSession())return false;
+  try{await patronRpc("patron_set_plan",{target_email:PATRON_EMAIL,new_plan:"p4999",until_ts:null});return true}catch(e){return false}
 }
 /* v134 : le jeton Supabase expire apres 1 h. Toujours le renouveler avant
    un appel Worker, sinon le quota repond 401 a chaque message. */
@@ -2908,6 +2917,9 @@ async function geminiText(prompt,image,model,timeoutMs,extSignal,onChunk){
     if(r.status===401){ /* jeton expire : renouveler et reessayer une fois */
       try{r=await call(true)}catch(e){if(extSignal&&extSignal.aborted)throw e}
     }
+    if(r.status===429&&isPatron()){ /* Patron illimite : profil serveur parfois gratuit */
+      if(await ensurePatronUnlimited()){try{r=await call(false)}catch(e){if(extSignal&&extSignal.aborted)throw e}}
+    }
     if(!r.ok)throw new Error(r.status);
     const ctype=(r.headers&&r.headers.get("content-type"))||"";
     if(r.body&&/text\/event-stream|application\/x-ndjson/.test(ctype))return await readGeminiStream(r,onChunk);
@@ -3095,6 +3107,7 @@ function imageBlobToDataUrl(blob){
 async function generateOneImage(prompt,signal){
   let r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
   if(r.status===401)r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(true),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
+  if(r.status===429&&isPatron()&&await ensurePatronUnlimited())r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
   if(!r.ok)throw new Error(r.status);
   const blob=await r.blob();
   if(!blob.type.startsWith("image/"))throw new Error("not-image");
@@ -3808,7 +3821,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=134";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=135";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
