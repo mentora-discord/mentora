@@ -16,6 +16,11 @@
 <link rel="canonical" href="https://mentora-discord.github.io/mentora/">
 <link rel="icon" type="image/jpeg" href="owner.jpg">
 <link rel="apple-touch-icon" href="owner.jpg">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mentora">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mentora IA">
 <meta property="og:locale" content="fr_FR">
@@ -1164,7 +1169,7 @@ body.lia-mode .gpt{height:var(--vvh)}
     <div class="gpt">
      <div class="gpt-top">
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <button type="button" class="upgrade-pill" onclick="showView('offres')"><svg class="ico-svg ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7Z"/></svg> Mettre à niveau</button><span class="mode-badge" id="modeBadge" style="display:none">Mode : Discussion</span>
+      <button type="button" class="upgrade-pill" id="upgradePill" onclick="showView('offres')"><svg class="ico-svg ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7Z"/></svg> Mettre à niveau</button><span class="mode-badge" id="modeBadge" style="display:none">Mode : Discussion</span>
       <span class="gpt-right">
 <select id="exModeSelect" style="display:none" onchange="setExMode(this.value)" aria-label="Mode MENTORA EX IA">
 <option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · ???</option><option value="claude">EX · Claude</option>
@@ -1200,7 +1205,7 @@ body.lia-mode .gpt{height:var(--vvh)}
       <textarea id="chatInput" rows="1" maxlength="8000" placeholder="Demander à Mentora" autocomplete="off" aria-label="Ton message à Mentora Ex"></textarea>
       <button class="gpt-mic" type="button" onclick="startVoice()" aria-label="Parler à Mentora" title="Parler"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button class="gpt-send" type="submit" id="sendBtn" aria-label="Envoyer">↑</button>
      </form>
-     <p class="command-hint">Ctrl/⌘ K : rechercher · Ctrl/⌘ N : nouvelle conversation</p><p class="gpt-note" id="gptNote" hidden><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
+     <p class="command-hint">Ctrl/⌘ K : ouvrir Mentora · Entrée : envoyer · Maj+Entrée : nouvelle ligne</p><p class="gpt-note" id="gptNote" hidden><span class="usage-wrap"><span id="liaCounter"></span><span class="usage-bar" aria-hidden="true"><i id="usageFill"></i></span></span><br>Mentora Ex peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
    </div>
 
@@ -2274,7 +2279,7 @@ function usageCost(text,uploaded,imgReq,docs,u){
   if(k.complex)return 3;
   return 1;
 }
-function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();const fill=$("usageFill");const bar=fill?fill.parentElement:null;if(bar)bar.style.display=(!u||isPatron()||isUnlimited(u))?"none":"";
+function renderLiaCounter(){const el=$("liaCounter");if(!el)return;const u=currentUser();const up=$("upgradePill");if(up)up.style.display=(u&&isUnlimited(u))?"none":"";const fill=$("usageFill");const bar=fill?fill.parentElement:null;if(bar)bar.style.display=(!u||isPatron()||isUnlimited(u))?"none":"";
   if(!u){el.textContent="";if(fill)fill.style.width="0";return}
   if(isPatron()){el.textContent="👑 Patron · Utilisation : illimitée";if(fill)fill.style.width="0";return}
   if(exActive(u)&&effPlan(u)!=="unlimited"){el.textContent=" MENTORA EX IA · Utilisation : illimitée · expire le "+fmtResetDate(u.exExpiresAt);if(fill)fill.style.width="0";return}
@@ -4074,7 +4079,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=142";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=146";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
