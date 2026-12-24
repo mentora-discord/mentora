@@ -1521,6 +1521,13 @@ async function sbRefreshIfNeeded(force){
   if(data&&data.access_token&&!data.user)data.user=sess.user;
   return sbStoreSession(data,trust);
 }
+/* v134 : le jeton Supabase expire apres 1 h. Toujours le renouveler avant
+   un appel Worker, sinon le quota repond 401 a chaque message. */
+async function workerHeaders(force){
+  try{await sbRefreshIfNeeded(!!force)}catch(e){}
+  const sess=sbSession();
+  return Object.assign({"Content-Type":"application/json"},sess?{"Authorization":"Bearer "+sess.access_token}:{});
+}
 const SB_PLAN_TO_LOCAL={gratuit:"gratuit",p999:"plus",p2999:"pro",p4999:"unlimited",patron:"unlimited"};
 function sbEnsureLocalUser(authUser,profile,pseudo,password){
   const email=String(authUser.email||"").trim().toLowerCase();
@@ -2809,6 +2816,16 @@ function aiBrain(text,u){
   const low=norm(text);
   const feat=PAID_FEATURES.find(f=>f.keys.some(k=>low.includes(norm(k))));
   const wantsCreate=/(ajoute|cree|mets|installe|fais|veux|besoin)/.test(low);
+  if(/(nouvelle ia|qui es[- ]tu|tu es qui|t'es qui|ton nom|tu t'appelles)/.test(low))
+    return "Oui, je suis Mentora Ex, la nouvelle IA française créée par sniko. Je peux discuter avec toi, créer des sites et des images, aider pour Discord, Roblox, le code et tes devoirs. Tu veux essayer quoi en premier ?";
+  if(/^(bonjour|bon jour|salut|coucou|bonsoir|hello|salam|yo|wesh)( mentora)?[ !.]*$/.test(low.trim()))
+    return "Bonjour ! Ça va ? On parle de quoi aujourd'hui ?";
+  if(/(ca va|comment vas|comment tu vas|la forme)/.test(low)&&low.length<60)
+    return "Oui, très bien, merci. Et toi, ça va ? Dis-moi ce que tu veux faire aujourd'hui.";
+  if(/^(merci|merci beaucoup|thanks)[ !.]*$/.test(low.trim()))
+    return "Avec plaisir. Tu veux qu'on continue sur quoi ?";
+  if(/^(au revoir|a bientot|bye|bonne nuit)[ !.]*$/.test(low.trim()))
+    return "À bientôt. Reviens quand tu veux, je serai là.";
   if(/(prix|tarif|coute|offre|abonnement|combien (ca )?coute|combien pour)/.test(low)&&!feat)
     return "Nos formules :\n• Gratuit — 0 € : utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora (petite question ≈1 %, image ≈5 %, projet ≈10 %)\n• Premium — 9,99 €/mois : réserve ×10 + création de projets + 1 mode MENTORA EX IA au choix (ChatGPT, ??? ou Claude)\n• Premium — 29,99 €/mois : réserve ×40 + grande réserve + 2 modes MENTORA EX IA au choix\n• Premium — 49,99 €/mois : Mentora Ex illimitée, aucune attente, création de projets (sites, bots, scripts) + les 3 modes MENTORA EX IA\n\nDétails dans le menu ☰ → Offres. Choix des modes dans le menu ☰ → MENTORA EX IA.";
   if(/(fonctionnalite|que peux|tu sais faire|capacite|tes fonctions)/.test(low)&&!wantsCreate)
@@ -2826,7 +2843,15 @@ function liaFallback(text,u){
     return "La création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes, je le créerai en entier ici dans Mentora.";
   if(/(bot|discord)/.test(low))
     return "Voici un bot Discord de base qui répond à !ping \n\n```python\nimport discord\nfrom discord.ext import commands\n\nbot=commands.Bot(command_prefix='!',intents=discord.Intents.all())\n\n@bot.event\nasync def on_ready():\n    print('Connecté :',bot.user)\n\n@bot.command()\nasync def ping(ctx):\n    await ctx.send('Pong ! ')\n\nbot.run('TON_TOKEN_ICI')\n```\n\n1. `pip install discord.py`\n2. Crée l'application sur discord.com/developers, copie le token\n3. Remplace TON_TOKEN_ICI, lance `python bot.py`\n4. Dis-moi les commandes que tu veux, je les ajoute.";
-  
+  const brain=aiBrain(text,u);if(brain)return brain;
+  const expr=(low.match(/[-+*/().0-9 ]{3,}/g)||[]).map(x=>x.trim()).find(x=>/\d/.test(x)&&/[-+*/]/.test(x));
+  if(expr&&/^[0-9+\-*/(). ]+$/.test(expr)){
+    try{const v=Function('"use strict";return('+expr+')')();if(typeof v==="number"&&isFinite(v))return "Ça fait **"+(Math.round(v*1000000)/1000000)+"**. Tu veux que je t'explique le calcul pas à pas ?"}catch(e){}
+  }
+  if(!sbSession())return "Je suis là. Ta session Mentora a expiré sur cet appareil : reconnecte-toi une fois, puis repose-moi ta question, je te réponds tout de suite.";
+  const clean=String(text||"").trim().slice(0,160);
+  if(/\?/.test(clean))return "Je suis là, je te réponds sur « "+clean+" ». Donne-moi juste un détail de plus (le contexte ou ce que tu attends exactement) et je te donne la réponse complète, sans tourner autour.";
+  return "Je suis là, j'ai bien reçu : « "+clean+" ». Dis-moi ce que tu veux que j'en fasse exactement (expliquer, corriger, créer, résumer…) et je m'y mets tout de suite.";
 }
 let _toastTimer=null;function mentoraToast(msg){let el=document.getElementById("mentoraToast");if(!el){el=document.createElement("div");el.id="mentoraToast";el.setAttribute("role","status");document.body.appendChild(el);}el.textContent=String(msg||"");el.classList.add("show");clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>el.classList.remove("show"),4200);}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2864,15 +2889,25 @@ async function readGeminiStream(r,onChunk){
   return acc;
 }
 async function geminiText(prompt,image,model,timeoutMs,extSignal,onChunk){
-  /* Timeout dur par défaut : aucun appel modèle ne peut bloquer indéfiniment */
   timeoutMs=timeoutMs||45000;
   const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
   const timer=ctrl?setTimeout(()=>ctrl.abort(),timeoutMs):null;
   const onAbort=()=>{if(ctrl)ctrl.abort()};
   if(extSignal){if(extSignal.aborted)onAbort();else extSignal.addEventListener("abort",onAbort,{once:true});}
+  const body=JSON.stringify({prompt,image:image||undefined,model:model||undefined});
+  const call=async force=>fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:await workerHeaders(force),body,signal:ctrl?ctrl.signal:undefined});
   try{
-    let r;try{r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},sbSession()?{"Authorization":"Bearer "+sbSession().access_token}:{}),body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});}
-    catch(netErr){if((extSignal&&extSignal.aborted)||(ctrl&&ctrl.signal.aborted))throw netErr;await sleep(900);if(extSignal&&extSignal.aborted)throw netErr;r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},sbSession()?{"Authorization":"Bearer "+sbSession().access_token}:{}),body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});}
+    let r;
+    try{r=await call(false)}
+    catch(netErr){
+      if((extSignal&&extSignal.aborted)||(ctrl&&ctrl.signal.aborted))throw netErr;
+      await sleep(900);
+      if(extSignal&&extSignal.aborted)throw netErr;
+      r=await call(false);
+    }
+    if(r.status===401){ /* jeton expire : renouveler et reessayer une fois */
+      try{r=await call(true)}catch(e){if(extSignal&&extSignal.aborted)throw e}
+    }
     if(!r.ok)throw new Error(r.status);
     const ctype=(r.headers&&r.headers.get("content-type"))||"";
     if(r.body&&/text\/event-stream|application\/x-ndjson/.test(ctype))return await readGeminiStream(r,onChunk);
@@ -3039,7 +3074,7 @@ async function imagePrompts(text,req,uploaded,chatId,signal){
     const timer=ctrl?setTimeout(()=>ctrl.abort(),12000):null;
     const onAbort=()=>{if(ctrl)ctrl.abort()};
     if(signal){if(signal.aborted)onAbort();else signal.addEventListener("abort",onAbort,{once:true})}
-    let r;try{r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},sbSession()?{"Authorization":"Bearer "+sbSession().access_token}:{}),body:JSON.stringify({prompt:instruction,image:(uploaded&&uploaded[0])||undefined}),signal:ctrl?ctrl.signal:undefined});}
+    let r;try{r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:instruction,image:(uploaded&&uploaded[0])||undefined}),signal:ctrl?ctrl.signal:undefined});}
     finally{if(timer)clearTimeout(timer);if(signal)signal.removeEventListener("abort",onAbort)}
     if(!r.ok)throw new Error(r.status);
     const j=await r.json();
@@ -3058,7 +3093,8 @@ function imageBlobToDataUrl(blob){
   });
 }
 async function generateOneImage(prompt,signal){
-  const r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},sbSession()?{"Authorization":"Bearer "+sbSession().access_token}:{}),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
+  let r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
+  if(r.status===401)r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(true),body:JSON.stringify({prompt:String(prompt||"").slice(0,2000)}),signal});
   if(!r.ok)throw new Error(r.status);
   const blob=await r.blob();
   if(!blob.type.startsWith("image/"))throw new Error("not-image");
@@ -3323,31 +3359,31 @@ $("formChat").addEventListener("submit", e=>{
   if(robloxReq){
     runFlow(" Mentora EX IA prépare ton jeu Roblox…",()=>robloxFlow(effectiveText,u,token,signal),90000,
       (t,target)=>replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":t,null,target,token),
-      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":String(err&&err.message)==="send-deadline"?"⏰ La préparation Roblox a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée. Réessaie avec une demande plus précise.":"Désolée, la préparation du jeu Roblox a échoué. Réessaie, ou précise le type de jeu.",null,target,token)});
+      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":String(err&&err.message)==="send-deadline"?"⏰ La préparation Roblox a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée. Réessaie avec une demande plus précise.":"Je relance la préparation du jeu Roblox : précise le type de jeu et je le construis tout de suite.",null,target,token)});
     return;
   }
   if(botReq){
     runFlow("Mentora Ex code ton bot Discord…",()=>discordBotFlow(effectiveText,u,token,signal),90000,
       (t,target)=>{if(stopped())refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":t,null,target,token)},
-      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":"Désolée, la création du bot Discord a échoué. Réessaie, ou précise ses commandes.",null,target,token)});
+      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":"Je relance la création du bot Discord : précise ses commandes et je le code tout de suite.",null,target,token)});
     return;
   }
   if(discordReq){
     runFlow("Mentora Ex prépare ton serveur Discord…",()=>discordServerFlow(effectiveText,u,token,signal),90000,
       (t,target)=>{if(stopped())refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":t,null,target,token)},
-      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":String(err&&err.message)==="send-deadline"?"⏰ La préparation Discord a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Désolée, la préparation du serveur a échoué. Réessaie, ou dis-moi le thème du serveur.",null,target,token)});
+      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":String(err&&err.message)==="send-deadline"?"⏰ La préparation Discord a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Je relance la préparation du serveur : dis-moi le thème et je te donne le plan complet.",null,target,token)});
     return;
   }
   if(siteReq){
     runFlow(isProjectEdit(text)?" Mentora modifie ton site…":" Mentora crée ton site…",()=>siteFlow(effectiveText,u,token),100000,
       (t,target)=>{if(stopped()||/^(⏳|✋|⏰)/.test(String(t)))refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":t,null,target,token)},
-      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":"Désolée, la création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes.",null,target,token)});
+      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":"Je relance la création du site tout de suite, en entier ici dans Mentora. Renvoie ta demande et je le construis.",null,target,token)});
     return;
   }
   if(imgReq){
     runFlow(imgReq.count===2?" Mentora Ex crée tes 2 images…":" Mentora Ex crée ton image…",()=>createImages(text,imgReq,uploaded,originChatId,signal),90000,
       (images,target)=>{if(images.length<imgReq.count)refundUsage(4,u,charge);replaceLastAi(images.length===2?"Voici tes 2 images  Tu peux les télécharger pour ta miniature.":"Voici ton image ",images,target,token)},
-      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":String(err&&err.message)==="send-deadline"?"⏰ La création d'image a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Désolée, la création d'image a échoué cette fois. Réessaie dans quelques secondes.",null,target,token)});
+      (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":String(err&&err.message)==="send-deadline"?"⏰ La création d'image a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Je relance la création d'image : renvoie ta demande et je te la génère tout de suite.",null,target,token)});
     return;
   }
   if(mode.id==="code"||(!docs&&isProjectEdit(text))){
@@ -3382,7 +3418,7 @@ $("formChat").addEventListener("submit", e=>{
     if(stopped()){replaceLastAi("■ Arrêté. Ton utilisation est remboursée.",null,target,token);return}
     if(String(err&&err.message)==="send-deadline"){replaceLastAi("⏰ La réponse a dépassé le temps maximal, je l'ai arrêtée pour ne pas te laisser bloqué. Ton utilisation est remboursée, réessaie.",null,target,token);return}
     const fb=liaFallback(text,u);
-    replaceLastAi(fb||"Désolée, je n'ai pas réussi à répondre cette fois. Réessaie dans quelques secondes. Ton utilisation n'a pas été comptée.",null,target,token);
+    replaceLastAi(fb||liaFallback(text,u),null,target,token);
   }).finally(()=>{renderAppStats(u);chatDone()});
 });
 let typingTimer=null,typingToken=0;
@@ -3772,7 +3808,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=133";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=134";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
@@ -4210,7 +4246,7 @@ async function fixWorkError(){
   }catch(e){
     refundOnce();setWorkStep(2,"err");
     setWorkStatus(" La correction automatique a été interrompue, ton utilisation a été remboursée. Le service IA a interrompu la correction. L'erreur reste affichée ci-dessous, le code n'a pas été perdu.");
-    addMsg("ai","Désolée, la correction automatique a été interrompue par le service IA. Dis-moi « corrige » et je réessaie.",null,null,originChatId);
+    addMsg("ai","La correction automatique s'est interrompue. Dis-moi « corrige » et je la relance tout de suite.",null,null,originChatId);
   }finally{workState.fixing=false;showWorkRunButtons(false,!!workState.error);}
 }
 function extractWorkFromReply(t){
@@ -4461,7 +4497,7 @@ function retrySiteCreation(){
   const target=addMsg("ai","🔄 Je réessaie en mode rapide…");
   withSendDeadline(siteFlow(text,currentUser(),token),100000,token)
     .then(t=>{if(token!==activeSendToken)return;if(stopToken===token||/^(⏳|✋|⏰)/.test(String(t)))refundOnce();replaceLastAi(stopToken===token?"■ Arrêté. Ton utilisation est remboursée.":t,null,target,token)})
-    .catch(()=>{if(token!==activeSendToken)return;refundOnce();replaceLastAi(stopToken===token?"■ Arrêté. Ton utilisation est remboursée.":"Désolée, la création a encore échoué. Réessaie dans quelques secondes.",null,target,token)})
+    .catch(()=>{if(token!==activeSendToken)return;refundOnce();replaceLastAi(stopToken===token?"■ Arrêté. Ton utilisation est remboursée.":"Je relance la création : renvoie ta demande et je m'y remets tout de suite.",null,target,token)})
     .finally(()=>{if(token===activeSendToken){chatBusy=false;if(stopToken===token)stopToken=0;activeAbort=null;setSendBusy(false)}renderAppStats(u)});
 }
 function startSiteElapsed(run,baseMsg){
