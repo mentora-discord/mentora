@@ -698,6 +698,19 @@ body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 
 .active-project{display:flex;gap:8px;align-items:center;margin:8px 4px;padding:10px 12px;border-radius:14px;background:rgba(124,92,255,.16);border:1px solid rgba(169,156,255,.35);color:#efeaff;font-size:.83rem}
 .work-panel{backdrop-filter:blur(18px)} .gpt-form:focus-within{box-shadow:0 18px 50px rgba(124,92,255,.32)}
 @media(max-width:560px){.project-actions{flex-wrap:wrap}.project-actions button{flex:1 1 30%}}
+/* v107 refonte finale : agent autonome, dossiers, Patron serveur */
+.agent-timeline{margin:10px 18px 0;padding:12px 14px;border:1px solid rgba(169,156,255,.35);border-radius:16px;background:linear-gradient(145deg,rgba(124,92,255,.18),rgba(255,255,255,.04));color:#efeaff}
+.agent-timeline b{display:block;margin-bottom:8px}.agent-timeline ol{margin:0;padding-left:20px;display:grid;gap:5px;font-size:.86rem}
+.agent-timeline li{opacity:.55}.agent-timeline li.on{opacity:1;font-weight:800}.agent-timeline li.done{opacity:.9}.agent-timeline li.err{opacity:1;color:#fecaca}
+.work-history{margin:10px 18px;padding:12px 14px;border:1px solid rgba(169,156,255,.28);border-radius:16px;background:rgba(255,255,255,.05);color:#efeaff;font-size:.86rem}
+.work-history h4{margin:0 0 8px}.work-history ul{margin:0;padding-left:18px;display:grid;gap:4px}.work-history button{margin-left:8px;border:1px solid rgba(169,156,255,.45);background:rgba(124,92,255,.18);color:#fff;border-radius:9px;padding:4px 8px;font-weight:800}
+.folder-head{margin:14px 2px 6px;color:#c9c2ff;font-size:.78rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.workspace-folder{width:100%;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:11px 12px;color:#fff}
+.admin-server{border:1px solid rgba(124,92,255,.4);border-radius:20px;padding:18px;margin:18px 0;background:linear-gradient(145deg,rgba(124,92,255,.14),transparent)}
+.admin-server form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-server input,.admin-server select{padding:11px;border-radius:12px;border:1px solid #d8d2ff;min-height:44px}
+.gpt .msg{box-shadow:0 10px 34px rgba(0,0,0,.18)} .work-panel{background:linear-gradient(180deg,rgba(23,18,54,.98),rgba(10,9,28,.98));color:#f6f4ff}
+.work-head,.work-status,.work-error{color:#f6f4ff}.work-actions button,.work-actions select{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(169,156,255,.35)}
+@media(max-width:560px){.agent-timeline,.work-history{margin-inline:10px}.admin-server form>*{flex:1 1 100%}}
 </style>
 </head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
@@ -888,6 +901,7 @@ body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 
        <button type="button" data-filter="archived" onclick="setProjectFilter('archived',this)">Archivés</button>
       </div>
      </div>
+     <select id="projectFolderFilter" class="workspace-folder" onchange="renderProjectLibrary()" aria-label="Filtrer par dossier"><option value="">Tous les dossiers</option></select>
      <div class="active-project" id="activeProject">Aucun projet actif</div>
      <div class="project-new" aria-label="Créer un projet indépendant">
       <button type="button" onclick="createIndependentProject('site')">＋ Site</button>
@@ -941,14 +955,15 @@ body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 
    <aside class="work-panel" id="workPanel" aria-label="Fenêtre de travail Mentora">
     <div class="work-head"><b id="workTitle">Fenêtre de travail</b><button type="button" onclick="toggleWorkPanel(false)" aria-label="Fermer la fenêtre de travail">✕ Fermer</button></div>
     <div class="work-steps" id="workSteps"><span data-step="0">1 Idée</span><span data-step="1">2 Code</span><span data-step="2">3 Test</span><span data-step="3">4 Fini</span></div>
-    <div class="work-progress" aria-hidden="true"><i id="workProgressFill"></i></div><div class="work-inapp" id="workInApp"></div><div class="work-status" id="workStatus" aria-live="polite"></div>
+    <div class="work-progress" aria-hidden="true"><i id="workProgressFill"></i></div>
+    <div class="agent-timeline" id="agentTimeline" aria-live="polite"><b>Agent Mentora — travail en cours</b><ol id="agentSteps"><li>Comprendre la demande</li><li>Créer ou modifier les fichiers</li><li>Tester et corriger</li><li>Livrer le résultat</li></ol></div><div class="work-inapp" id="workInApp"></div><div class="work-status" id="workStatus" aria-live="polite"></div>
     <div class="work-error" id="workError"></div>
     <div class="work-tabs"><button type="button" id="workTabPreview" class="on" onclick="workTab('preview')">Aperçu</button><button type="button" id="workTabCode" onclick="workTab('code')">&lt;/&gt; Code</button><button type="button" id="workDeviceMobile" onclick="setWorkDevice('mobile')" aria-pressed="false" title="Aperçu au format téléphone (390 px)">Mobile</button><button type="button" id="workDeviceDesktop" class="on" onclick="setWorkDevice('desktop')" aria-pressed="true" title="Aperçu pleine largeur">Ordinateur</button><button type="button" id="workFullBtn" onclick="toggleWorkFullscreen()" aria-label="Aperçu en plein écran">Plein écran</button></div>
     <div class="work-body" id="workBody">
      <iframe id="workFrame" title="Aperçu du projet" sandbox="allow-scripts"></iframe>
      <textarea id="workCode" style="display:none" spellcheck="false" aria-label="Code du projet"></textarea>
     </div>
-    <div id="workFiles"></div>
+    <div id="workFiles"></div><div class="work-history" id="workHistory"></div>
     <div class="work-actions">
      <button type="button" id="workCancelBtn" onclick="cancelSiteCreation()" style="display:none;background:#fee2e2;border-color:#fecaca;color:#b91c1c" title="Arrêter la création ou la correction en cours">■ Arrêter</button>
      <button type="button" id="workRetryBtn" onclick="retrySiteCreation()" style="display:none;background:#dcfce7;border-color:#bbf7d0;color:#166534">Réessayer en mode rapide</button>
@@ -1053,8 +1068,10 @@ body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 
 <!-- ============ ADMIN ============ -->
 <div class="view" id="view-admin">
  <section>
-  <h2 style="text-align:left">Panneau administrateur <span class="badge b-demo">LOCAL À CE NAVIGATEUR</span></h2>
+  <h2 style="text-align:left">Panneau administrateur <span class="badge b-ok">PATRON SERVEUR SUPABASE</span></h2>
   <p class="sub" style="text-align:left;margin:0 0 24px"><b>Patron :</b>le compte du propriétaire — lui seul voit ce panneau. Les mots de passe sont hachés, personne ne peut les voir, même le Patron. À la place : un bouton de réinitialisation.</p><div id="adminLocked" class="demo-note" style="display:none">Seul le Patron voit ce panneau.</div>
+  <div class="admin-server"><h3 style="margin:0">👑 Patron — serveur Supabase</h3><p style="color:var(--mut)">Statistiques réelles et don de formule côté serveur. Réservé à l’e-mail Patron par la base de données, même si quelqu’un modifie cette page.</p><div class="stats" id="adminServerStats"><p>Chargement des statistiques serveur…</p></div>
+   <form onsubmit="return patronServerSetPlan(event)"><input id="patronTargetEmail" type="email" required placeholder="E-mail de l’utilisateur" aria-label="E-mail de l’utilisateur"><select id="patronTargetPlan" aria-label="Formule à donner"><option value="gratuit">Gratuit 0 €</option><option value="p999">Premium 9,99 €</option><option value="p2999">Premium 29,99 €</option><option value="p4999">Premium 49,99 €</option></select><select id="patronTargetDur" aria-label="Durée"><option value="semaine">1 semaine</option><option value="mois">1 mois</option><option value="an">1 an</option><option value="vie">À vie</option></select><button class="btn btn-primary" type="submit">Donner côté serveur</button></form><p id="patronServerMsg" style="color:var(--mut);margin-top:10px"></p></div>
   <div class="stats" id="adminStats"></div>
   <h3 style="margin:26px 0 12px">ARGENT <span class="badge b-demo">PRESTATAIRE EN ATTENTE</span></h3>
   <div class="stats" id="adminMoney"></div>
@@ -1347,7 +1364,7 @@ async function sbPullAll(){
     const remote={id:row.id,cloudId:row.id,title,code:row.content||"",kind:slot,
       versions:versions.filter(v=>v&&typeof v.code==="string"),updatedAt:remoteUpdated,
       createdAt:Date.parse(row.created_at)||remoteUpdated,pinned:!!meta.pinned,archived:!!meta.archived,
-      memory:String(meta.memory||""),history:Array.isArray(meta.history)?meta.history.slice(-30):[],chatId:meta.chatId||null};
+      folder:String(meta.folder||""),memory:String(meta.memory||""),history:Array.isArray(meta.history)?meta.history.slice(-30):[],chatId:meta.chatId||null};
     if(idx<0)store.items.push(remote);
     else if(remoteUpdated>(store.items[idx].updatedAt||0))store.items[idx]=Object.assign({},store.items[idx],remote);
   });
@@ -1398,7 +1415,7 @@ async function sbPushAll(){
     if(!isUuid(pr.id)){pr.id=pr.cloudId;storeChanged=true}
     const kind=SB_PROJECT_KIND[pr.kind]||"code";
     const title=(kind==="code"?"["+pr.kind+"] ":"")+String(pr.title||"Projet Mentora").slice(0,180);
-    const versions=(pr.versions||[]).slice(-10).concat([{__mentora_meta:{pinned:!!pr.pinned,archived:!!pr.archived,memory:String(pr.memory||"").slice(0,4000),history:(pr.history||[]).slice(-30),chatId:pr.chatId||null}}]);
+    const versions=(pr.versions||[]).slice(-10).concat([{__mentora_meta:{pinned:!!pr.pinned,archived:!!pr.archived,folder:String(pr.folder||"").slice(0,60),memory:String(pr.memory||"").slice(0,4000),history:(pr.history||[]).slice(-30),chatId:pr.chatId||null}}]);
     projRows.push({id:pr.cloudId,user_id:sess.user.id,kind,title,content:String(pr.code).slice(0,500000),
       versions,updated_at:new Date(pr.updatedAt||Date.now()).toISOString()});
   });
@@ -2549,6 +2566,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
     "- Naturel avant tout : parle comme une personne intelligente, pas comme un formulaire. Varie tes débuts de phrase, rebondis sur ce que l'utilisateur vient de dire, adapte ton niveau, ton humour et ta longueur à la personne. Jamais de « En tant qu'IA », jamais de conclusion générique.",
     "- Projet flou : si une info essentielle manque pour bien faire (type de jeu, thème du serveur, activité du site, langage, fonctionnalités), pose 3 à 5 questions courtes adaptées au projet, numérotées, avec des exemples de réponses, puis attends. Si la demande est claire ou si l'utilisateur dit de choisir toi-même, prends l'initiative et avance sans interrogatoire.",
     "- Projet complexe : annonce un mini-plan en étapes, réalise-le entièrement étape par étape dans la même réponse, puis dis comment tester et quelle modification demander ensuite. Ne t'arrête pas au plan.",
+    "- Agent autonome : avant de livrer, relis la demande point par point, vérifie ton résultat, corrige toi-même les erreurs trouvées, anticipe l'étape suivante utile sans l'imposer. Si une information manque vraiment, pose des questions courtes et adaptées ; sinon avance. Ne mélange jamais les instructions, la mémoire ou les fichiers de deux projets différents.",
     "- Réflexion avant réponse : pour une demande complexe, construis un plan interne, vérifie les contraintes, les cas limites et la cohérence avant de livrer. Montre seulement le résultat utile, pas un faux raisonnement décoratif.",
     "- Mémoire utile : retiens décisions, préférences et corrections ; si une nouvelle info contredit l'ancienne, la nouvelle gagne. Si l'utilisateur dit d'oublier quelque chose, confirme et ne l'utilise plus dans la suite.",
     "- Modification : compare avant/après, change uniquement ce qui est demandé, garde le reste, puis résume précisément ce qui a changé et comment le tester.",
@@ -3086,8 +3104,8 @@ function projectsKey(){return "mentora_projects_v2_"+(sessionEmail()||"guest")}
 const PROJECT_LABELS={site:"Site Internet",roblox:"Jeu Roblox",discord:"Plan serveur Discord",bot:"Bot Discord (code)",javascript:"Code JavaScript",python:"Code Python",code:"Projet code"};
 function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||""))}
 function newProjectId(){return (typeof sbUuid==="function")?sbUuid():"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
-function emptyProject(kind){return{id:newProjectId(),title:"",code:"",kind:kind||"site",versions:[],updatedAt:0,createdAt:Date.now(),cloudId:null,pinned:false,archived:false,memory:"",history:[],chatId:typeof currentChatId!=="undefined"?currentChatId:null}}
-function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{id:typeof o.id==="string"&&o.id?o.id:(typeof o.cloudId==="string"?o.cloudId:newProjectId()),title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0,createdAt:Number(o.createdAt)||Number(o.updatedAt)||Date.now(),cloudId:typeof o.cloudId==="string"?o.cloudId:null,pinned:!!o.pinned,archived:!!o.archived,memory:String(o.memory||"").slice(0,4000),history:(Array.isArray(o.history)?o.history:[]).filter(x=>x&&typeof x.text==="string").slice(-30),chatId:o.chatId||null}}
+function emptyProject(kind){return{id:newProjectId(),title:"",code:"",kind:kind||"site",versions:[],updatedAt:0,createdAt:Date.now(),cloudId:null,pinned:false,archived:false,folder:"",memory:"",history:[],chatId:typeof currentChatId!=="undefined"?currentChatId:null}}
+function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{id:typeof o.id==="string"&&o.id?o.id:(typeof o.cloudId==="string"?o.cloudId:newProjectId()),title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0,createdAt:Number(o.createdAt)||Number(o.updatedAt)||Date.now(),cloudId:typeof o.cloudId==="string"?o.cloudId:null,pinned:!!o.pinned,archived:!!o.archived,folder:String(o.folder||"").slice(0,60),memory:String(o.memory||"").slice(0,4000),history:(Array.isArray(o.history)?o.history:[]).filter(x=>x&&typeof x.text==="string").slice(-30),chatId:o.chatId||null}}
 function loadProjects(){
   let raw=safeParseStored(projectsKey(),null);let store={items:[],activeId:null,activeKind:"site"};
   if(raw&&Array.isArray(raw.items)){store.items=raw.items.map(x=>normalizeProject(x,x&&x.kind));store.activeId=raw.activeId||null;store.activeKind=raw.activeKind||"site"}
@@ -3139,7 +3157,7 @@ function saveProject(pr,opts){
   let idx=opts.forceNew?-1:store.items.findIndex(x=>x.id===clean.id||(clean.cloudId&&x.cloudId===clean.cloudId));
   if(idx<0&&!opts.forceNew&&workState.projectId&&kind===workState.kind){
     idx=store.items.findIndex(x=>x.id===workState.projectId);
-    if(idx>=0){clean.id=store.items[idx].id;clean.cloudId=clean.cloudId||store.items[idx].cloudId;clean.pinned=store.items[idx].pinned;clean.archived=store.items[idx].archived;clean.memory=clean.memory||store.items[idx].memory;clean.history=clean.history.length?clean.history:store.items[idx].history;clean.createdAt=store.items[idx].createdAt}
+    if(idx>=0){clean.id=store.items[idx].id;clean.cloudId=clean.cloudId||store.items[idx].cloudId;clean.pinned=store.items[idx].pinned;clean.archived=store.items[idx].archived;clean.folder=clean.folder||store.items[idx].folder;clean.memory=clean.memory||store.items[idx].memory;clean.history=clean.history.length?clean.history:store.items[idx].history;clean.createdAt=store.items[idx].createdAt}
   }
   if(idx<0||opts.forceNew){clean.id=opts.forceNew?newProjectId():clean.id;clean.cloudId=opts.forceNew?null:clean.cloudId;clean.createdAt=Date.now()}
   clean.updatedAt=Date.now();clean.chatId=clean.chatId||(typeof currentChatId!=="undefined"?currentChatId:null);
@@ -3164,6 +3182,9 @@ function loadProjectMeta(){return{}}
 function saveProjectMeta(m){}
 function setProjectFilter(f,btn){projectFilter=f;document.querySelectorAll("#projectFilters button").forEach(b=>b.classList.toggle("on",b===btn));renderProjectLibrary()}
 function toggleProjectMeta(id,key){const store=loadProjects();const pr=store.items.find(x=>x.id===id);if(!pr)return;pr[key]=!pr[key];pr.updatedAt=Date.now();saveProjects(store);renderProjectLibrary();mentoraToast(pr[key]?(key==="pinned"?"Projet épinglé.":"Projet archivé."):(key==="pinned"?"Épingle retirée.":"Projet désarchivé."))}
+function setProjectFolder(id){const pr=loadProject(id);const name=prompt("Dossier du projet (vide = aucun dossier)",pr.folder||"");if(name==null)return;pr.folder=name.trim().slice(0,60);pr.history=(pr.history||[]).concat([{at:Date.now(),text:pr.folder?("Rangé dans le dossier "+pr.folder):"Retiré de son dossier"}]);saveProject(pr);mentoraToast(pr.folder?"Projet rangé dans "+pr.folder+".":"Projet sans dossier.")}
+function exportProject(id){const pr=loadProject(id);const payload={exportedAt:new Date().toISOString(),project:{title:pr.title,kind:pr.kind,folder:pr.folder||"",code:pr.code,versions:pr.versions||[],memory:pr.memory||"",history:pr.history||[],createdAt:pr.createdAt,updatedAt:pr.updatedAt}};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(pr.title||"projet-mentora").replace(/[^a-z0-9\u00e0-\u00ff _-]/gi,"").trim().replace(/\s+/g,"-").toLowerCase()+".mentora.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);mentoraToast("Projet exporté complètement.")}
+function renderWorkHistory(){const box=$("workHistory");if(!box)return;const pr=loadProject(workState.projectId||workState.kind);if(!pr.code){box.innerHTML="";return}const vers=(pr.versions||[]).slice().reverse();const hist=(pr.history||[]).slice().reverse();box.innerHTML="<h4>Historique du projet"+(pr.folder?" · Dossier "+escapeHtml(pr.folder):"")+"</h4>"+(vers.length?"<b>Versions — retour possible</b><ul>"+vers.map((v,i)=>"<li>"+escapeHtml(v.label||"Version")+" · "+new Date(v.at||Date.now()).toLocaleString("fr-FR")+'<button type="button" data-version="'+(vers.length-1-i)+'">Restaurer</button></li>').join("")+"</ul>":"<p>Aucune ancienne version.</p>")+(hist.length?"<b style=\"display:block;margin-top:10px\">Modifications</b><ul>"+hist.map(h=>"<li>"+new Date(h.at||Date.now()).toLocaleString("fr-FR")+" — "+escapeHtml(h.text)+"</li>").join("")+"</ul>":"");box.querySelectorAll("[data-version]").forEach(b=>b.onclick=()=>restoreWorkVersion(b.dataset.version))}
 function renameProject(id){const pr=loadProject(id);const name=prompt("Nom du projet",pr.title||PROJECT_LABELS[pr.kind]||"Projet Mentora");if(name==null)return;pr.title=name.trim().slice(0,80)||pr.title;saveProject(pr);mentoraToast("Projet renommé.")}
 function duplicateProject(id){const pr=loadProject(id);if(!pr.code)return;const copy=Object.assign({},pr,{title:(pr.title||PROJECT_LABELS[pr.kind]||"Projet")+" — copie",versions:(pr.versions||[]).slice(-9),history:(pr.history||[]).concat([{at:Date.now(),text:"Dupliqué comme projet indépendant"}])});saveProject(copy,{forceNew:true});mentoraToast("Copie créée comme projet indépendant.")}
 function deleteProject(id){const store=loadProjects();const pr=store.items.find(x=>x.id===id);if(!pr)return;if(!confirm("Supprimer définitivement « "+(pr.title||"ce projet")+" » ?"))return;
@@ -3176,22 +3197,27 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 function renderProjectLibrary(){
   const box=$("projectLibrary");if(!box)return;updateSyncStatus();
   const store=loadProjects(),q=($("projectSearch")?$("projectSearch").value:"").trim().toLowerCase();
+  const folderSel=$("projectFolderFilter");const folders=[...new Set(store.items.map(x=>x.folder).filter(Boolean))].sort();if(folderSel){const cur=folderSel.value;folderSel.innerHTML='<option value="">Tous les dossiers</option>'+folders.map(f=>'<option value="'+escapeHtml(f)+'">📁 '+escapeHtml(f)+'</option>').join("");folderSel.value=folders.includes(cur)?cur:""}const folderFilter=folderSel?folderSel.value:"";
   const active=store.items.find(x=>x.id===store.activeId);
   const ap=$("activeProject");if(ap)ap.textContent=active?("Projet actif : "+(active.title||PROJECT_LABELS[active.kind]||active.kind)+" · mémoire séparée"):"Aucun projet actif";
   let items=store.items.filter(pr=>pr.code);
-  items=items.filter(pr=>{if(projectFilter==="pinned"&&!pr.pinned)return false;if(projectFilter==="archived"&&!pr.archived)return false;if(projectFilter!=="archived"&&pr.archived)return false;if(["site","roblox"].includes(projectFilter)&&pr.kind!==projectFilter)return false;return !q||(PROJECT_LABELS[pr.kind]||pr.kind).toLowerCase().includes(q)||String(pr.title||"").toLowerCase().includes(q)||String(pr.code||"").toLowerCase().includes(q)||String(pr.memory||"").toLowerCase().includes(q)});
+  items=items.filter(pr=>{if(projectFilter==="pinned"&&!pr.pinned)return false;if(projectFilter==="archived"&&!pr.archived)return false;if(projectFilter!=="archived"&&pr.archived)return false;if(["site","roblox"].includes(projectFilter)&&pr.kind!==projectFilter)return false;return (!folderFilter||pr.folder===folderFilter)&&(!q||String(pr.folder||"").toLowerCase().includes(q)||(PROJECT_LABELS[pr.kind]||pr.kind).toLowerCase().includes(q)||String(pr.title||"").toLowerCase().includes(q)||String(pr.code||"").toLowerCase().includes(q)||String(pr.memory||"").toLowerCase().includes(q))});
   if(!items.length){box.innerHTML='<p class="empty">Aucun projet ici. Crée un projet indépendant ci-dessus ou demande un site, un serveur Discord ou un jeu Roblox.</p>';return}
   box.innerHTML="";
-  items.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0)).forEach(pr=>{
+  items.sort((a,b)=>String(a.folder||"~").localeCompare(String(b.folder||"~"))||(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0));let lastFolder=null;items.forEach(pr=>{
+    const folderName=pr.folder||"Sans dossier";if(folderName!==lastFolder){lastFolder=folderName;const h=document.createElement("div");h.className="folder-head";h.textContent="📁 "+folderName;box.appendChild(h)}
     const card=document.createElement("article");card.className="project-card"+(pr.archived?" archived":"")+(pr.id===store.activeId?" active":"");
     const when=pr.updatedAt?new Date(pr.updatedAt).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
     const size=Math.max(1,Math.round(new Blob([pr.code]).size/1024));
-    card.innerHTML='<button type="button" class="project-open"><b>'+escapeHtml(pr.title||PROJECT_LABELS[pr.kind]||pr.kind)+'</b><small>'+escapeHtml(PROJECT_LABELS[pr.kind]||pr.kind)+(when?' · '+when:'')+'</small></button><div class="project-meta"><span>'+size+' Ko</span><span>'+((pr.versions||[]).length)+' version(s)</span>'+(pr.id===store.activeId?'<span>Actif</span>':'')+(pr.pinned?'<span>Épinglé</span>':'')+(pr.cloudId?'<span>Synchronisé</span>':'<span>Local</span>')+'</div><div class="project-actions"><button type="button" data-a="pin">'+(pr.pinned?'Désépingler':'Épingler')+'</button><button type="button" data-a="rename">Renommer</button><button type="button" data-a="copy">Dupliquer</button><button type="button" data-a="archive">'+(pr.archived?'Restaurer':'Archiver')+'</button><button type="button" data-a="delete">Supprimer</button></div>';
+    card.innerHTML='<button type="button" class="project-open"><b>'+escapeHtml(pr.title||PROJECT_LABELS[pr.kind]||pr.kind)+'</b><small>'+escapeHtml(PROJECT_LABELS[pr.kind]||pr.kind)+(when?' · '+when:'')+'</small></button><div class="project-meta"><span>'+size+' Ko</span><span>'+((pr.versions||[]).length)+' version(s)</span>'+(pr.id===store.activeId?'<span>Actif</span>':'')+(pr.folder?'<span>📁 '+escapeHtml(pr.folder)+'</span>':'')+(pr.pinned?'<span>Épinglé</span>':'')+(pr.cloudId?'<span>Synchronisé</span>':'<span>Local</span>')+'</div><div class="project-actions"><button type="button" data-a="pin">'+(pr.pinned?'Désépingler':'Épingler')+'</button><button type="button" data-a="rename">Renommer</button><button type="button" data-a="copy">Dupliquer</button><button type="button" data-a="archive">'+(pr.archived?'Restaurer':'Archiver')+'</button><button type="button" data-a="folder">Dossier</button><button type="button" data-a="history">Historique</button><button type="button" data-a="export">Exporter</button><button type="button" data-a="delete">Supprimer</button></div>';
     card.querySelector(".project-open").onclick=()=>openProjectSlot(pr.id);
     card.querySelector('[data-a="pin"]').onclick=()=>toggleProjectMeta(pr.id,"pinned");
     card.querySelector('[data-a="rename"]').onclick=()=>renameProject(pr.id);
     card.querySelector('[data-a="copy"]').onclick=()=>duplicateProject(pr.id);
     card.querySelector('[data-a="archive"]').onclick=()=>toggleProjectMeta(pr.id,"archived");
+    card.querySelector('[data-a="folder"]').onclick=()=>setProjectFolder(pr.id);
+    card.querySelector('[data-a="history"]').onclick=()=>{openProjectSlot(pr.id);setTimeout(renderWorkHistory,80)};
+    card.querySelector('[data-a="export"]').onclick=()=>exportProject(pr.id);
     card.querySelector('[data-a="delete"]').onclick=()=>deleteProject(pr.id);
     box.appendChild(card);
   });
@@ -3263,12 +3289,13 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=106";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=107";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
+function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
   if(n===3&&!workState.testPassed){n=2;state="err";}
-  workState.step=n;const pf=$("workProgressFill");if(pf)pf.style.width=((n+1)*25)+"%";checkInAppBrowser();
+  workState.step=n;renderAgentTimeline(n,state);const pf=$("workProgressFill");if(pf)pf.style.width=((n+1)*25)+"%";checkInAppBrowser();
   document.querySelectorAll("#workSteps span").forEach((el,i)=>{
     el.className=i<n?"done":(i===n?(state||"on"):"");
   });
@@ -3302,7 +3329,7 @@ function applyWorkCode(fromTab){
   pr.code=code;pr.kind=workState.kind;
   pr.versions=pr.versions||[];
   if(!pr.versions.some(v=>v.code===code)){pr.versions.push({at:Date.now(),code,label:"Mon édition"});pr.versions=pr.versions.slice(-10)}
-  saveProject(pr);renderWorkVersions();renderWorkFiles(code);
+  saveProject(pr);renderWorkVersions();renderWorkHistory();renderWorkFiles(code);renderWorkHistory();
   workState.dirtyCode=false;
   if(!fromTab)workTab("preview");
   else{$("workFrame").style.display="";$("workCode").style.display="none";$("workTabPreview").classList.add("on");$("workTabCode").classList.remove("on")}
@@ -3359,7 +3386,7 @@ function openWorkPanel(title,code,kind,saveVersion,opts){
     }
     saveProject(pr,{forceNew:forceNew});
   }
-  renderWorkVersions();renderWorkFiles(code);toggleWorkPanel(true);workTab("preview");
+  renderWorkVersions();renderWorkFiles(code);renderWorkHistory();toggleWorkPanel(true);workTab("preview");
   return testWork();
 }
 function workHook(testId){
@@ -3516,7 +3543,7 @@ function openSiteInNewTab(){
   const code=$("workCode").value||loadProject("site").code||"";
   if(code&&!isWorkPlaceholder(code)&&workState.kind==="site"){
     const pr=loadProject("site");
-    if(pr.code!==code){pr.code=code;pr.kind="site";saveProject(pr);renderWorkVersions();}
+    if(pr.code!==code){pr.code=code;pr.kind="site";saveProject(pr);renderWorkVersions();renderWorkHistory();}
   }
   if(workState.kind!=="site"||!/<html[\s>]/i.test(code)){
     setWorkStatus(" « Tester le site » ouvre un site Internet créé. Ce projet n'est pas un site HTML : utilise «  Test auto » ou l'onglet Aperçu.");
@@ -3640,7 +3667,7 @@ function restoreWorkVersion(idx){
   const gate=workGate();if(gate){mentoraToast("🔒 "+gate);renderWorkVersions();return}
   const pr=loadProject(workState.projectId||workState.kind),v=(Array.isArray(pr.versions)?pr.versions:[])[Number(idx)];if(!v)return;
   if(pr.code&&pr.code!==v.code&&!pr.versions.some(x=>x.code===pr.code)){pr.versions.push({at:Date.now(),code:pr.code,label:"Avant restauration"});pr.versions=pr.versions.slice(-10)}
-  pr.code=v.code;saveProject(pr);renderWorkVersions();
+  pr.code=v.code;saveProject(pr);renderWorkVersions();renderWorkHistory();
   openWorkPanel(pr.title||"Projet Mentora",v.code,pr.kind||"site",false,{projectId:pr.id});
 }
 async function fixWorkError(){
@@ -4605,11 +4632,14 @@ async function robloxFlow(text,u,token,signal){
 }
 
 /* ---------- Admin démo ---------- */
+async function patronRpc(name,body){await sbRefreshIfNeeded(false);return sbFetch("/rest/v1/rpc/"+name,{method:"POST",body:body||{}})}
+async function renderPatronServer(){const box=$("adminServerStats"),msg=$("patronServerMsg");if(!box||!isPatron())return;if(!sbSession()){box.innerHTML="<p>Connecte-toi avec ton compte Patron Supabase pour voir les statistiques serveur.</p>";return}try{const st=await patronRpc("patron_stats",{});const plans=st.plans||{};box.innerHTML='<div class="stat"><span>Utilisateurs serveur</span><b>'+Number(st.users||0)+'</b></div><div class="stat"><span>Projets serveur</span><b>'+Number(st.projects||0)+'</b></div><div class="stat"><span>Conversations serveur</span><b>'+Number(st.conversations||0)+'</b></div><div class="stat"><span>Formules serveur</span><b>'+escapeHtml(Object.entries(plans).map(([k,v])=>k+" : "+v).join(" · ")||"aucune")+'</b></div><div class="stat"><span>Paiements confirmés serveur</span><b>'+Number(st.payments_confirmed_eur||0).toFixed(2).replace(".",",")+' €</b></div>';if(msg)msg.textContent="Statistiques lues côté serveur Supabase."}catch(e){box.innerHTML="<p>Statistiques serveur indisponibles : "+escapeHtml(e.message||"erreur")+"</p>"}}
+async function patronServerSetPlan(ev){ev.preventDefault();if(!isPatron())return false;const email=$("patronTargetEmail").value.trim().toLowerCase(),plan=$("patronTargetPlan").value,dur=$("patronTargetDur").value;const until=(plan==="gratuit"||dur==="vie")?null:new Date(Date.now()+PLAN_DURATIONS[dur].ms).toISOString();const msg=$("patronServerMsg");try{await patronRpc("patron_set_plan",{target_email:email,new_plan:plan,until_ts:until});if(msg)msg.textContent="Formule donnée côté serveur à "+email+" : "+plan+(until?" jusqu'au "+new Date(until).toLocaleDateString("fr-FR"):"")+".";mentoraToast("Formule donnée côté serveur.");renderPatronServer()}catch(e){if(msg)msg.textContent="Refus serveur : "+(e.message||"erreur")+". Vérifie que l'utilisateur s'est déjà inscrit."}return false}
 function renderAdmin(){
   const patronOk=isPatron();
   $("adminLocked").style.display=patronOk?"none":"block";
   if(!patronOk){$("adminStats").innerHTML="";$("adminUsers").innerHTML="";$("adminMoney").innerHTML="";$("adminPayments").innerHTML="";return;}
-  const users=loadUsers();
+  renderPatronServer();const users=loadUsers();
   const counts={gratuit:0,plus:0,pro:0,unlimited:0};
   users.forEach(u=>{const p=effPlan(u);counts[p]=(counts[p]||0)+1});
   $("adminStats").innerHTML=
@@ -4652,6 +4682,7 @@ function adminSetPlan(i){
   users[i].plan=plan; users[i].planDuration=plan==="gratuit"?null:dur;
   users[i].planUntil=(plan==="gratuit"||dur==="vie")?null:Date.now()+PLAN_DURATIONS[dur].ms;normalizeExModes(users[i]);
   saveUsers(users); renderAdmin();
+  if(sbSession()){const map={gratuit:"gratuit",plus:"p999",pro:"p2999",unlimited:"p4999"};patronRpc("patron_set_plan",{target_email:users[i].email,new_plan:map[plan],until_ts:users[i].planUntil?new Date(users[i].planUntil).toISOString():null}).then(()=>mentoraToast("Formule aussi donnée côté serveur.")).catch(()=>mentoraToast("Formule locale donnée ; serveur : utilisateur pas encore inscrit côté Supabase."))}
   mentoraToast("Formule donnée : "+PLAN_NAMES[plan]+(plan==="gratuit"?"":" · "+PLAN_DURATIONS[dur].label));
 }
 
@@ -4679,7 +4710,7 @@ const FEATURE_ROWS=[
 ["Documents PDF/texte/CSV/code analysés",1,1,1,1],["Recherche Internet avec sources",1,1,1,1],["Modes automatiques (raisonnement, rédaction, code…)",1,1,1,1],["Mémoire des corrections 👍/👎",1,1,1,1],["Grande réserve projets longs",0,0,1,1],
 ["PDF par message, coller et glisser-déposer images/fichiers, caméra",1,1,1,1],
 ["Brief de projet à réponses cliquables",0,1,1,1],["Aperçu mobile/ordinateur + export ZIP des projets (site, Roblox, bot)",0,1,1,1],
-["Modes MENTORA EX IA (ChatGPT / ??? / Claude)","Aucun","1 au choix","2 au choix","Les 3"],["Démo MENTORA EX IA 14 jours",0,0,0,1],["Utilisation illimitée, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création sites/applis/projets",0,1,1,1]
+["Modes MENTORA EX IA (ChatGPT / ??? / Claude)","Aucun","1 au choix","2 au choix","Les 3"],["Démo MENTORA EX IA 14 jours",0,0,0,1],["Utilisation illimitée, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création sites/applis/projets",0,1,1,1],["Projets indépendants : dossiers, historique, versions, export",0,1,1,1],["Agent autonome à étapes visibles + test/correction",0,1,1,1]
 ];
 function renderFeatures(){const el=$("featureRows");if(!el)return;const labels=["Gratuit 0 €","9,99 €","29,99 €","49,99 €"];el.innerHTML=FEATURE_ROWS.map(r=>"<tr><td>"+escapeHtml(r[0])+"</td>"+r.slice(1).map((v,i)=>"<td data-label=\""+labels[i]+"\">"+(typeof v==="string"?escapeHtml(v):v?"✓":"—")+"</td>").join("")+"</tr>").join("")}
 
