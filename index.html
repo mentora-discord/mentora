@@ -10,6 +10,7 @@
 <meta name="author" content="sniko">
 <meta name="application-name" content="Mentora IA">
 <meta name="theme-color" content="#070812">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://mmfmoutpgzgnnqqfhczw.supabase.co" crossorigin>
 <link rel="preconnect" href="https://lia-gemini.nexora-activate.workers.dev" crossorigin>
 <link rel="canonical" href="https://mentora-discord.github.io/mentora/">
@@ -1127,7 +1128,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 <div class="mentora-browser" id="mentoraBrowser" role="dialog" aria-modal="true" aria-label="Fenêtre navigateur Mentora">
  <div class="mb-window">
   <div class="mb-head"><span class="mb-dot"></span><span class="mb-dot"></span><span class="mb-dot"></span><span class="mb-url" id="mbUrl">Mentora</span><a id="mbExternal" href="#" target="_blank" rel="noopener" title="Ouvrir dehors seulement si tu veux" aria-label="Ouvrir dehors">↗</a><button type="button" onclick="closeMentoraBrowser()" aria-label="Fermer la fenêtre">✕</button></div>
-  <iframe class="mb-frame" id="mbFrame" title="Navigateur intégré Mentora" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  <iframe class="mb-frame" id="mbFrame" title="Navigateur intégré Mentora" sandbox="allow-scripts allow-forms allow-popups"></iframe>
   <div class="mb-note" id="mbNote">Fenêtre dans Mentora — tu restes ici.</div>
  </div>
 </div>
@@ -1163,7 +1164,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
      <button type="button" class="settings-item" onclick="showView('offres')"><span class="ico">💜</span><span><b>Les offres</b><small>0 € · 9,99 € · 29,99 € · 49,99 €</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-patron')"><span class="ico">👑</span><span><b>Le patron</b><small>Le propriétaire de Mentora</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico">👤</span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
-     <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" target="_blank" rel="noopener"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
+     <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" target="_blank" rel="noopener"><span class="ico"><img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
      <a class="settings-item" href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
      <button type="button" class="settings-item" onclick="logout()"><span class="ico">👋</span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
     </div>
@@ -2251,7 +2252,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
         });
         d.appendChild(grid);
       }
-      if(m.discordInvite){const a=document.createElement("a");a.className="discord-add-btn";a.href=MENTORA_BOT_INVITE;a.target="_blank";a.rel="noopener";a.innerHTML='<img class="brand-logo logo-discord" src="logo-discord.jpg" alt="">+ Ajouter Mentora à mon serveur';d.appendChild(a);const n=document.createElement("p");n.className="discord-add-note";n.textContent="Autorisation officielle Discord : choisis ton serveur, puis Autoriser. Il te faut la permission « Gérer le serveur ».";d.appendChild(n)}
+      if(m.discordInvite){const a=document.createElement("a");a.className="discord-add-btn";a.href=MENTORA_BOT_INVITE;a.target="_blank";a.rel="noopener";a.innerHTML='<img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover">+ Ajouter Mentora à mon serveur';d.appendChild(a);const n=document.createElement("p");n.className="discord-add-note";n.textContent="Autorisation officielle Discord : choisis ton serveur, puis Autoriser. Il te faut la permission « Gérer le serveur ».";d.appendChild(n)}
       if(m.brief&&mi===c.messages.length-1)renderBriefChoices(d,m);
     }else{
       const userImgs=Array.isArray(m.images)&&m.images.length?m.images:(m.image?[m.image]:[]);
@@ -3856,6 +3857,7 @@ function standaloneSiteDoc(code,title,forTest){
 }
 function openMentoraBrowser(url,title,srcdoc){
   const box=$("mentoraBrowser"),frame=$("mbFrame");if(!box||!frame)return false;
+  if(url&&!/^https:\/\//i.test(url))return false;
   $("mbUrl").textContent=title||url||"Mentora";
   const ext=$("mbExternal");if(url){ext.href=url;ext.style.display=""}else ext.style.display="none";
   $("mbNote").textContent=url&&/discord/.test(url)?"Discord peut bloquer l'affichage intégré : si la fenêtre reste blanche, touche ↗ en haut à droite.":"Fenêtre dans Mentora — tu restes ici.";
