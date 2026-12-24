@@ -1902,8 +1902,8 @@ const PLANS=[
   desc:"Mentora Ex sans aucune limite.",
   cta:{offres:"Choisir Premium 49,99 €",abonnement:"Choisir Premium 49,99 €"},
   features:{
-   offres:["Utilisation Mentora Ex illimitée, aucune attente","Mentora Ex ne boude jamais, même si tu l'insultes","Répond à tout + crée sites, applis et bots complets","Mémoire de conversation complète","Réponses détaillées, tous les sujets","Création de projets : sites, bots, scripts, applis",{b:"Les 3 modes MENTORA EX IA",rest:" : ChatGPT, ??? et Claude"}],
-   abonnement:["Mentora Ex illimitée, aucune attente, ne boude jamais","Répond à tout, sans attente","Crée sites, applis et bots avec code complet",{b:"Les 3 modes MENTORA EX IA",rest:" : ChatGPT, ??? et Claude"}]}}
+   offres:["Utilisation Mentora Ex illimitée, aucune attente","Mentora Ex ne boude jamais, même si tu l'insultes","Répond à tout, hors demandes illégales, et crée sites, applis et bots complets","Mémoire de conversation complète","Réponses détaillées, tous les sujets","Création de projets : sites, bots, scripts, applis",{b:"Les 3 modes MENTORA EX IA",rest:" : ChatGPT, ??? et Claude"}],
+   abonnement:["Mentora Ex illimitée, aucune attente, ne boude jamais","Répond à tout, hors demandes illégales, sans attente","Crée sites, applis et bots avec code complet",{b:"Les 3 modes MENTORA EX IA",rest:" : ChatGPT, ??? et Claude"}]}}
 ];
 function renderPlans(){
   document.querySelectorAll("[data-plans]").forEach(box=>{
@@ -2346,9 +2346,9 @@ function openHistoryMenu(id){
   const c=loadChats().find(x=>x.id===id);if(!c)return;
   const wrap=document.createElement("div");wrap.className="hist-menu";wrap.id="histMenu";
   wrap.innerHTML='<div class="hist-menu-box" role="menu"><b>'+escapeHtml(chatDisplayTitle(c))+'</b>'
-    +'<button type="button" data-a="rename">✏️ Renommer</button>'
+    +'<button type="button" data-a="rename"><svg class="ico-svg ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 4.5 19.5 7.5 9 18l-4 1 1-4Z"/><path d="m14.5 6.5 3 3"/></svg> Renommer</button>'
     +'<button type="button" data-a="archive">'+(c.archived?'<svg class="ico-svg ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5 5 10l3.5 3.5"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg> Désarchiver':'<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4" rx="1"/><path d="M5.5 9v9.5h13V9M10 13h4"/></svg> Archiver')+'</button>'
-    +'<button type="button" class="danger" data-a="delete">🗑️ Supprimer</button>'
+    +'<button type="button" class="danger" data-a="delete"><svg class="ico-svg ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg> Supprimer</button>'
     +'<button type="button" data-a="cancel">Annuler</button></div>';
   wrap.onclick=e=>{if(e.target===wrap)closeHistoryMenu()};
   wrap.querySelector('[data-a="cancel"]').onclick=closeHistoryMenu;
@@ -5517,12 +5517,12 @@ function applyLang(){
  renderFeatures();
 }
 const FEATURE_ROWS=[
-["Discussion Mentora Ex",1,1,1,1],["Utilisation 100 %, réinitialisation tous les 8 ou 10 jours",1,0,0,0],["Réserve d'utilisation ×10 / ×40",0,1,1,1],
+["Discussion Mentora Ex",1,1,1,1],["Utilisation 100 %, réinitialisation tous les 8 ou 10 jours",1,0,0,0],["Réserve d'utilisation ×10 (9,99 €) / ×40 (29,99 €)",0,1,1,"Illimitée"],
 ["Photos et devoirs",1,1,1,1],["Images générées dans le chat",1,1,1,1],["Sites affichés dans le chat + code",0,1,1,1],
 ["Documents PDF/texte/CSV/code analysés",1,1,1,1],["Recherche Internet avec sources",1,1,1,1],["Modes automatiques (raisonnement, rédaction, code…)",1,1,1,1],["Mémoire des corrections 👍/👎",1,1,1,1],["Grande réserve projets longs",0,0,1,1],
 ["PDF par message, coller et glisser-déposer images/fichiers, caméra",1,1,1,1],
 ["Brief de projet à réponses cliquables",0,1,1,1],["Aperçu mobile/ordinateur + export ZIP des projets (site, Roblox, bot)",0,1,1,1],
-["Modes MENTORA EX IA (ChatGPT / ??? / Claude)","Aucun","1 au choix","2 au choix","Les 3"],["Démo MENTORA EX IA 14 jours",0,0,0,1],["Utilisation illimitée, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création sites/applis/projets",0,1,1,1],["Projets indépendants : dossiers, historique, versions, export",0,1,1,1],["Agent autonome à étapes visibles + test/correction",0,1,1,1]
+["Modes MENTORA EX IA (ChatGPT / ??? / Claude)","Aucun","1 au choix","2 au choix","Les 3"],["Essai MENTORA EX IA 14 jours",0,0,0,1],["Utilisation illimitée, aucune attente",0,0,0,1],["Ne boude jamais",0,0,0,1],["Création sites/applis/projets",0,1,1,1],["Projets indépendants : dossiers, historique, versions, export",0,1,1,1],["Agent autonome à étapes visibles + test/correction",0,1,1,1]
 ];
 function renderFeatures(){const el=$("featureRows");if(!el)return;const labels=["Gratuit 0 €","9,99 €","29,99 €","49,99 €"];el.innerHTML=FEATURE_ROWS.map(r=>"<tr><td>"+escapeHtml(r[0])+"</td>"+r.slice(1).map((v,i)=>"<td data-label=\""+labels[i]+"\">"+(typeof v==="string"?escapeHtml(v):v?"✓":"—")+"</td>").join("")+"</tr>").join("")}
 
