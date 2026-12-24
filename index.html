@@ -1163,6 +1163,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
      <button type="button" class="settings-item" onclick="showView('offres')"><span class="ico">💜</span><span><b>Les offres</b><small>0 € · 9,99 € · 29,99 € · 49,99 €</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-patron')"><span class="ico">👑</span><span><b>Le patron</b><small>Le propriétaire de Mentora</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico">👤</span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
+     <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" target="_blank" rel="noopener"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
      <a class="settings-item" href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
      <button type="button" class="settings-item" onclick="logout()"><span class="ico">👋</span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
     </div>
@@ -3583,10 +3584,10 @@ function discordServerReply(text){
   try{localStorage.setItem("mentora_discord_plan_"+(sessionEmail()||"guest"),JSON.stringify(plan))}catch(e){}
   return "Tiens, voici le bouton 👇\n\n"
   +"**Ce que tu dois faire :**\n"
-  +"1. Touche le bouton **+ Ajouter Mentora à mon serveur** juste en dessous.\n"
-  +"2. Choisis ton serveur, puis **Autoriser**.\n"
-  +"3. Sur ton serveur, touche le bouton **"+th.label+"** : Mentora crée les rôles, catégories et salons.\n\n"
-  +"Pas encore de serveur ? Dans Discord : **+** à gauche → **Créer le mien** → donne-lui un nom, puis reviens toucher le bouton.";
+  +"1. Va dans **⚙️ Paramètres** → **Ajoute Mentora** (ou touche le bouton juste en dessous).\n"
+  +"2. Choisis ton serveur, puis **Autoriser** : Mentora s'ajoute à ton serveur.\n"
+  +"3. Sur ton serveur, dis « **Mentora, crée un serveur "+th.label.toLowerCase()+"** » : Mentora le fait, elle crée les rôles, catégories et salons.\n\n"
+  +"Pas encore de serveur ? Dans Discord : **+** à gauche → **Créer le mien** → donne-lui un nom, puis reviens dans Paramètres → Ajoute Mentora.";
 }
 function isDiscordBotRequest(text){
   const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
