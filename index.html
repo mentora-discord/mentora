@@ -828,6 +828,18 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .settings-item .ico{font-size:1.5rem;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:rgba(124,108,255,.18);flex:0 0 auto}
 .settings-item b{display:block;font-size:1.05rem}.settings-item small{opacity:.75}
 .settings-item .chev{margin-left:auto;font-size:1.4rem;opacity:.6}
+.hist-menu{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:18px}
+.hist-menu-box{width:min(420px,100%);background:#17122b;border:1px solid rgba(169,156,255,.4);border-radius:20px;padding:10px;display:grid;gap:6px}
+.hist-menu-box b{padding:10px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-menu-box button{padding:15px;border:0;border-radius:14px;background:rgba(124,108,255,.14);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hist-menu-box button.danger{color:#fda4af}
+.archived-row{display:flex;gap:8px;align-items:center;width:100%;padding:14px;border:1px solid rgba(169,156,255,.28);border-radius:16px;background:rgba(124,108,255,.10);color:inherit;box-sizing:border-box;margin-top:8px}
+.archived-row button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.archived-row .open{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.patron-user{width:100%;text-align:left;padding:13px;border:1px solid rgba(169,156,255,.3);border-radius:14px;background:rgba(124,108,255,.1);color:inherit;cursor:pointer;margin-top:8px}
+.patron-conv{border:1px solid rgba(169,156,255,.25);border-radius:14px;padding:12px;margin-top:8px}
+.patron-conv summary{cursor:pointer;font-weight:700}
+.patron-conv p{white-space:pre-wrap;word-break:break-word;color:var(--mut)}
 .back-btn{background:none;border:none;color:#b7a8ff;font-weight:800;cursor:pointer;padding:8px 0;font-size:1rem}
 .patron-page{text-align:center;max-width:480px;margin:28px auto}
 .patron-page img{width:128px;height:128px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,209,102,.7)}
@@ -1171,8 +1183,15 @@ body.settings-mode header .lang-select{display:none!important}
      <a class="settings-item" href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
      <button type="button" class="settings-item" onclick="openExPage()"><span class="ico">🔥</span><span><b>Mentora Ex IA</b><small>Ajouter et choisir tes modes EX</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" id="settingsPatronBtn" style="display:none" onclick="showView('admin')"><span class="ico">👑</span><span><b>Patron</b><small>Visible seulement par toi</small></span><span class="chev">›</span></button>
+     <button type="button" class="settings-item" onclick="openArchivedPanel()"><span class="ico">🗄️</span><span><b>Contenu archivé</b><small>Conversations archivées</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="logout()"><span class="ico">👋</span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
     </div>
+   </div>
+   <div class="panel" id="panel-archived">
+    <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
+    <h2 style="text-align:left">🗄️ Contenu archivé</h2>
+    <p style="color:var(--mut)">Tes conversations archivées. Touche pour ouvrir, maintiens pour Supprimer / Renommer / Désarchiver.</p>
+    <div id="archivedList"></div>
    </div>
    <div class="panel" id="panel-patron">
     <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
@@ -1262,6 +1281,10 @@ body.settings-mode header .lang-select{display:none!important}
   <p class="sub" style="text-align:left;margin:0 0 24px"><b>Patron :</b>le compte du propriétaire — lui seul voit ce panneau. Les mots de passe sont hachés, personne ne peut les voir, même le Patron. À la place : un bouton de réinitialisation.</p><div id="adminLocked" class="demo-note" style="display:none">Seul le Patron voit ce panneau.</div>
   <div class="admin-server"><h3 style="margin:0">👑 Patron — serveur Supabase</h3><p style="color:var(--mut)">Statistiques réelles et don de formule côté serveur. Réservé à l’e-mail Patron par la base de données, même si quelqu’un modifie cette page.</p><div class="stats" id="adminServerStats"><p>Chargement des statistiques serveur…</p></div>
    <form onsubmit="return patronServerSetPlan(event)"><input id="patronTargetEmail" type="email" required placeholder="E-mail de l’utilisateur" aria-label="E-mail de l’utilisateur"><select id="patronTargetPlan" aria-label="Formule à donner"><option value="gratuit">Gratuit 0 €</option><option value="p999">Premium 9,99 €</option><option value="p2999">Premium 29,99 €</option><option value="p4999">Premium 49,99 €</option></select><select id="patronTargetDur" aria-label="Durée"><option value="semaine">1 semaine</option><option value="mois">1 mois</option><option value="an">1 an</option><option value="vie">À vie</option></select><button class="btn btn-primary" type="submit">Donner côté serveur</button></form><p id="patronServerMsg" style="color:var(--mut);margin-top:10px"></p></div>
+  <div class="admin-server"><h3 style="margin:0">👥 Inscrits sur Mentora</h3><p style="color:var(--mut)">Pseudo et e-mail de chaque inscription. Cherche un pseudo ou un e-mail, puis touche la personne pour voir toutes ses conversations.</p>
+   <form onsubmit="return patronSearchUsers(event)" style="display:flex;gap:8px;flex-wrap:wrap"><input id="patronSearchInput" type="search" placeholder="Pseudo ou e-mail" aria-label="Chercher un pseudo ou un e-mail" style="flex:1;min-width:200px"><button class="btn btn-primary" type="submit">Chercher</button></form>
+   <div id="patronUsersList"><p style="color:var(--mut)">Chargement des inscrits…</p></div>
+   <div id="patronUserConvs"></div></div>
   <div class="stats" id="adminStats"></div>
   <h3 style="margin:26px 0 12px">ARGENT <span class="badge b-demo">PRESTATAIRE EN ATTENTE</span></h3>
   <div class="stats" id="adminMoney"></div>
@@ -1517,6 +1540,8 @@ function cloudChatMessages(c){
 }
 const SB_PROJECT_KIND={site:"site",roblox:"roblox",discord:"discord-plan",bot:"discord-bot",javascript:"code",python:"code",code:"code"};
 const SB_SLOT_KIND={"discord-plan":"discord","discord-bot":"bot"};
+function cloudChatTitle(c){return (c.archived?"\u0001A":"")+(c.titleCustom?"\u0001C":"")+String(c.title||"Nouvelle conversation")}
+function parseCloudChatTitle(t){let title=String(t||"Nouvelle conversation"),archived=false,titleCustom=false;while(title.startsWith("\u0001A")||title.startsWith("\u0001C")){if(title[1]==="A")archived=true;else titleCustom=true;title=title.slice(2)}return{title,archived,titleCustom}}
 async function sbPullAll(){
   const sess=await sbRefreshIfNeeded(false);if(!sess)return false;
   const email=String(sess.user.email||"").toLowerCase();
@@ -1534,8 +1559,9 @@ async function sbPullAll(){
     if(deleted.has(row.id))return;
     const remoteUpdated=Date.parse(row.updated_at)||0;
     const local=byCloud.get(row.id);
+    const metaTitle=parseCloudChatTitle(row.title);
     const remote={id:local?local.id:(remoteUpdated||Date.now()),cloudId:row.id,updatedAt:remoteUpdated,
-      title:row.title||"Nouvelle conversation",messages:Array.isArray(row.messages)?row.messages:[]};
+      title:metaTitle.title,archived:metaTitle.archived,titleCustom:metaTitle.titleCustom,messages:Array.isArray(row.messages)?row.messages:[]};
     if(local){if(remoteUpdated>(local.updatedAt||0))Object.assign(local,remote)}
     else chats.push(remote);
   });
@@ -1606,7 +1632,7 @@ async function sbPushAll(){
   const chats=loadChats();let chatsChanged=false;
   const convRows=chats.slice(0,60).map(c=>{
     if(!c.cloudId){c.cloudId=sbUuid();chatsChanged=true}
-    return{id:c.cloudId,user_id:sess.user.id,title:String(c.title||"Nouvelle conversation").slice(0,200),
+    return{id:c.cloudId,user_id:sess.user.id,title:cloudChatTitle(c).slice(0,200),
       messages:cloudChatMessages(c),updated_at:new Date(c.updatedAt||Date.now()).toISOString()};
   });
   if(convRows.length)await sbFetch("/rest/v1/conversations?on_conflict=id",
@@ -2132,7 +2158,7 @@ const PAID_FEATURES=[
 let currentChatId=null;
 function chatsKey(){return "mentora_chats_"+(sessionEmail()||"guest")}
 function safeImgSrc(x){return typeof x==="string"&&(/^(data:image\/(png|jpeg|jpg|webp|gif);base64,|https:\/\/)/i.test(x))?x:null}
-function loadChats(){try{const c=safeParseStored(chatsKey(),[]);if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map((x,i)=>({id:Number.isFinite(Number(x.id))?Number(x.id):Date.now()+i,cloudId:typeof x.cloudId==="string"?x.cloudId:null,updatedAt:Number(x.updatedAt)||0,title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string").map((m,j)=>{const o={mid:m.mid||("m"+x.id+"-"+j),who:m.who==="me"?"me":"ai",text:m.text};const imgs=(Array.isArray(m.images)?m.images:[m.image]).map(safeImgSrc).filter(Boolean);if(imgs.length)o.images=imgs;if(Array.isArray(m.docs))o.docs=m.docs.map(String).slice(0,3);if(m.discordInvite===true)o.discordInvite=true;if(m.brief&&typeof m.brief==="object"&&typeof m.brief.kind==="string")o.brief={kind:m.brief.kind.slice(0,30)};return o})}))}catch(e){return[]}}
+function loadChats(){try{const c=safeParseStored(chatsKey(),[]);if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map((x,i)=>({id:Number.isFinite(Number(x.id))?Number(x.id):Date.now()+i,cloudId:typeof x.cloudId==="string"?x.cloudId:null,updatedAt:Number(x.updatedAt)||0,title:String(x.title||"Nouvelle conversation"),archived:!!x.archived,titleCustom:!!x.titleCustom,messages:x.messages.filter(m=>m&&typeof m.text==="string").map((m,j)=>{const o={mid:m.mid||("m"+x.id+"-"+j),who:m.who==="me"?"me":"ai",text:m.text};const imgs=(Array.isArray(m.images)?m.images:[m.image]).map(safeImgSrc).filter(Boolean);if(imgs.length)o.images=imgs;if(Array.isArray(m.docs))o.docs=m.docs.map(String).slice(0,3);if(m.discordInvite===true)o.discordInvite=true;if(m.brief&&typeof m.brief==="object"&&typeof m.brief.kind==="string")o.brief={kind:m.brief.kind.slice(0,30)};return o})}))}catch(e){return[]}}
 let _msgSeq=0;
 function chatTarget(chatId,mid){return{chatId,mid,email:sessionEmail()}}
 function findChatTarget(target){
@@ -2146,22 +2172,80 @@ function saveChats(c){try{scheduleCloudSync()}catch(e){}try{if(Array.isArray(c))
 function ensureChat(u){
   let chats=loadChats();
   if(!chats.length){chats=[{id:Date.now(),title:"",messages:[{who:"ai",text:"Salut "+u.pseudo+" 👋 Moi c'est Mentora Ex. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
-  if(!currentChatId||!chats.some(c=>c.id===currentChatId))currentChatId=chats[0].id;
+  if(!currentChatId||!chats.some(c=>c.id===currentChatId&&!c.archived))currentChatId=(chats.find(c=>!c.archived)||chats[0]).id;
   renderHistory();renderChatLog();
 }
+function summaryTitle3(c){
+  const stop=new Set("je tu il elle nous vous ils elles le la les un une des du de au aux et ou mais donc car que qui quoi dont où est sont suis es sommes êtes ai as a avons avez ont mon ma mes ton ta tes son sa ses ce cet cette ces pour avec sans dans sur sous chez vers par plus moins très trop peu beaucoup fais fait faire peux peut veux veut voudrais aimerais dis dit donne donne-moi crée creer mentora stp svp merci bonjour salut alors ensuite aussi comme quand comment pourquoi".split(" "));
+  const words=[];
+  (c.messages||[]).filter(m=>m.who==="me").forEach(m=>{
+    String(m.text||"").toLowerCase().replace(/https?:\/\/\S+/g," ").split(/[^a-zàâäéèêëîïôöùûüç0-9-]+/i).forEach(w=>{
+      w=w.replace(/^-+|-+$/g,"");
+      if(w.length>1&&!stop.has(w)&&!words.includes(w))words.push(w);
+    });
+  });
+  if(!words.length)return "";
+  const t=words.slice(0,3).join(" ");
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
 function chatDisplayTitle(c){
+  if(c.titleCustom&&String(c.title||"").trim())return String(c.title).trim();
+  const sum=summaryTitle3(c);if(sum)return sum;
   const t=String(c.title||"").trim();
-  if(t&&t!=="Nouvelle conversation")return t;
-  const mine=(c.messages||[]).find(m=>m.who==="me"&&String(m.text||"").trim());
-  if(mine)return String(mine.text).trim().replace(/\s+/g," ").slice(0,42);
+  if(t&&t!=="Nouvelle conversation")return t.split(/\s+/).slice(0,3).join(" ");
   const d=new Date(Number(c.id)||Date.now());
   return "Conversation du "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+}
+let _histLongTimer=null,_histLongFired=false;
+function histPressStart(ev,id){_histLongFired=false;clearTimeout(_histLongTimer);_histLongTimer=setTimeout(()=>{_histLongFired=true;openHistoryMenu(id)},550)}
+function histPressEnd(){clearTimeout(_histLongTimer)}
+function histClick(ev,id){if(_histLongFired){ev.preventDefault();_histLongFired=false;return}openConversation(id)}
+function closeHistoryMenu(){const m=$("histMenu");if(m)m.remove()}
+function openHistoryMenu(id){
+  closeHistoryMenu();
+  const c=loadChats().find(x=>x.id===id);if(!c)return;
+  const wrap=document.createElement("div");wrap.className="hist-menu";wrap.id="histMenu";
+  wrap.innerHTML='<div class="hist-menu-box" role="menu"><b>'+escapeHtml(chatDisplayTitle(c))+'</b>'
+    +'<button type="button" data-a="rename">✏️ Renommer</button>'
+    +'<button type="button" data-a="archive">'+(c.archived?"↩️ Désarchiver":"🗄️ Archiver")+'</button>'
+    +'<button type="button" class="danger" data-a="delete">🗑️ Supprimer</button>'
+    +'<button type="button" data-a="cancel">Annuler</button></div>';
+  wrap.onclick=e=>{if(e.target===wrap)closeHistoryMenu()};
+  wrap.querySelector('[data-a="cancel"]').onclick=closeHistoryMenu;
+  wrap.querySelector('[data-a="delete"]').onclick=()=>{closeHistoryMenu();deleteConversation(id)};
+  wrap.querySelector('[data-a="archive"]').onclick=()=>{closeHistoryMenu();toggleArchiveConversation(id)};
+  wrap.querySelector('[data-a="rename"]').onclick=()=>{closeHistoryMenu();renameConversation(id)};
+  document.body.appendChild(wrap);
+}
+function renameConversation(id){
+  const chats=loadChats(),c=chats.find(x=>x.id===id);if(!c)return;
+  const name=prompt("Nouveau nom de la conversation :",chatDisplayTitle(c));
+  if(name==null)return;
+  const clean=name.trim().slice(0,80);if(!clean)return;
+  c.title=clean;c.titleCustom=true;c.updatedAt=Date.now();
+  saveChats(chats);renderHistory();renderArchived();
+  mentoraToast("Conversation renommée.");
+}
+function toggleArchiveConversation(id){
+  const chats=loadChats(),c=chats.find(x=>x.id===id);if(!c)return;
+  c.archived=!c.archived;c.updatedAt=Date.now();
+  saveChats(chats);
+  if(c.archived&&currentChatId===id){const next=chats.find(x=>!x.archived);if(next)currentChatId=next.id;else newChat()}
+  renderHistory();renderArchived();renderChatLog();
+  mentoraToast(c.archived?"Conversation archivée.":"Conversation désarchivée.");
+}
+function openArchivedPanel(){renderArchived();openPanelById('panel-archived')}
+function renderArchived(){
+  const el=$("archivedList");if(!el)return;
+  const chats=loadChats().filter(c=>c.archived);
+  el.innerHTML=chats.length?chats.map(c=>'<div class="archived-row"><button type="button" class="open" onclick="histClick(event,'+c.id+')" onpointerdown="histPressStart(event,'+c.id+')" onpointerup="histPressEnd()" onpointerleave="histPressEnd()" oncontextmenu="event.preventDefault();openHistoryMenu('+c.id+')">'+escapeHtml(chatDisplayTitle(c))+'</button><button type="button" onclick="toggleArchiveConversation('+c.id+')" aria-label="Désarchiver">↩️</button></div>').join("")
+    :'<p style="color:var(--mut)">Aucune conversation archivée.</p>';
 }
 function renderHistory(){
   const el=$("chatHistory");if(!el)return;
   const q=($("histSearch")?$("histSearch").value:"").trim().toLowerCase();
-  const chats=loadChats().filter(c=>!q||chatDisplayTitle(c).toLowerCase().includes(q)||c.messages.some(m=>(m.text||"").toLowerCase().includes(q)));
-  el.innerHTML=chats.map(c=>'<div class="hist-row"><button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="openConversation('+c.id+')">'+escapeHtml(chatDisplayTitle(c))+'</button><button class="hist-del" aria-label="Supprimer cette conversation" title="Supprimer" onclick="deleteConversation('+c.id+')">🗑️</button></div>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
+  const chats=loadChats().filter(c=>!c.archived&&(!q||chatDisplayTitle(c).toLowerCase().includes(q)||c.messages.some(m=>(m.text||"").toLowerCase().includes(q))));
+  el.innerHTML=chats.map(c=>'<div class="hist-row"><button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="histClick(event,'+c.id+')" onpointerdown="histPressStart(event,'+c.id+')" onpointerup="histPressEnd()" onpointerleave="histPressEnd()" oncontextmenu="event.preventDefault();openHistoryMenu('+c.id+')">'+escapeHtml(chatDisplayTitle(c))+'</button><button class="hist-del" aria-label="Supprimer cette conversation" title="Supprimer" onclick="deleteConversation('+c.id+')">🗑️</button></div>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
 }
 function toggleHistory(open){
   $("chatDrawer").classList.toggle("open",open);
@@ -2314,7 +2398,7 @@ function deleteConversation(id){
   let chats=loadChats().filter(c=>c.id!==id);
   if(!chats.length)chats=[{id:Date.now(),title:"",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 🙂 On parle de quoi ?"}]}];
   saveChats(chats);
-  if(currentChatId===id)currentChatId=chats[0].id;
+  if(currentChatId===id)currentChatId=(chats.find(c=>!c.archived)||chats[0]).id;
   renderHistory();renderChatLog();mentoraToast(" Conversation supprimée.");
 }
 function isPdfRequest(text){const low=" "+normFr(text)+" ";if(!/\bpdf\b/.test(low))return false;if(/(pas de pdf|sans pdf|ne veux pas.*pdf|n'en veux pas|pas besoin de pdf)/.test(low))return false;return /(fais|fait|cree|genere|prepare|donne|veux|besoin|telecharge|document|fiche|cours|planning|devoir|stp|s'il te plait|sil te plait)/.test(low)||low.trim().length<=12}
@@ -2395,7 +2479,7 @@ function addMsg(who,text,images,docs,chatId,extra){
   if(extra&&extra.brief)msg.brief=extra.brief;
   if(extra&&extra.discordInvite)msg.discordInvite=true;
   c.messages.push(msg);c.updatedAt=Date.now();
-  if(who==="me"&&(!c.title||c.title==="Nouvelle conversation"))c.title=text?text.slice(0,42):(msg.docs?"Document : "+msg.docs[0]:"Photos envoyées");
+  if(who==="me"&&!c.titleCustom)c.title=summaryTitle3(c)||(msg.docs?"Document "+msg.docs[0]:"Photos envoyées");
   saveChats(chats);renderHistory();renderChatLog();
   return chatTarget(c.id,msg.mid);
 }
@@ -3638,7 +3722,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=130";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=131";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
@@ -4983,11 +5067,39 @@ async function robloxFlow(text,u,token,signal){
 async function patronRpc(name,body){await sbRefreshIfNeeded(false);return sbFetch("/rest/v1/rpc/"+name,{method:"POST",body:body||{}})}
 async function renderPatronServer(){const box=$("adminServerStats"),msg=$("patronServerMsg");if(!box||!isPatron())return;if(!sbSession()){box.innerHTML="<p>Connecte-toi avec ton compte Patron Supabase pour voir les statistiques serveur.</p>";return}try{const st=await patronRpc("patron_stats",{});const plans=st.plans||{};box.innerHTML='<div class="stat"><span>Utilisateurs serveur</span><b>'+Number(st.users||0)+'</b></div><div class="stat"><span>Projets serveur</span><b>'+Number(st.projects||0)+'</b></div><div class="stat"><span>Conversations serveur</span><b>'+Number(st.conversations||0)+'</b></div><div class="stat"><span>Formules serveur</span><b>'+escapeHtml(Object.entries(plans).map(([k,v])=>k+" : "+v).join(" · ")||"aucune")+'</b></div><div class="stat"><span>Paiements confirmés serveur</span><b>'+Number(st.payments_confirmed_eur||0).toFixed(2).replace(".",",")+' €</b></div>';if(msg)msg.textContent="Statistiques lues côté serveur Supabase."}catch(e){box.innerHTML="<p>Statistiques serveur indisponibles : "+escapeHtml(e.message||"erreur")+"</p>"}}
 async function patronServerSetPlan(ev){ev.preventDefault();if(!isPatron())return false;const email=$("patronTargetEmail").value.trim().toLowerCase(),plan=$("patronTargetPlan").value,dur=$("patronTargetDur").value;const until=(plan==="gratuit"||dur==="vie")?null:new Date(Date.now()+PLAN_DURATIONS[dur].ms).toISOString();const msg=$("patronServerMsg");try{await patronRpc("patron_set_plan",{target_email:email,new_plan:plan,until_ts:until});if(msg)msg.textContent="Formule donnée côté serveur à "+email+" : "+plan+(until?" jusqu'au "+new Date(until).toLocaleDateString("fr-FR"):"")+".";mentoraToast("Formule donnée côté serveur.");renderPatronServer()}catch(e){if(msg)msg.textContent="Refus serveur : "+(e.message||"erreur")+". Vérifie que l'utilisateur s'est déjà inscrit."}return false}
+async function patronSearchUsers(ev){if(ev)ev.preventDefault();await renderPatronUsers();return false}
+async function renderPatronUsers(){
+  const box=$("patronUsersList");if(!box||!isPatron())return;
+  if(!sbSession()){box.innerHTML="<p>Connecte-toi avec ton compte Patron Supabase.</p>";return}
+  const q=($("patronSearchInput")?$("patronSearchInput").value:"").trim();
+  box.innerHTML="<p>Chargement des inscrits…</p>";
+  try{
+    const rows=await patronRpc("patron_users",{search:q});
+    const list=Array.isArray(rows)?rows:[];
+    box.innerHTML=list.length?list.map(u=>'<button type="button" class="patron-user" data-email="'+escapeHtml(u.email||"")+'"><b>'+escapeHtml(u.pseudo||"Sans pseudo")+'</b> · '+escapeHtml(u.email||"")+'<br><small>'+escapeHtml(u.plan||"gratuit")+(u.created_at?" · inscrit le "+new Date(u.created_at).toLocaleDateString("fr-FR"):"")+'</small></button>').join("")
+      :"<p>Aucun inscrit trouvé.</p>";
+    box.querySelectorAll(".patron-user").forEach(b=>b.onclick=()=>renderPatronUserConvs(b.dataset.email));
+  }catch(e){box.innerHTML="<p>Inscrits serveur indisponibles : "+escapeHtml(e.message||"erreur")+". La fonction patron_users doit être appliquée dans Supabase.</p>"}
+}
+async function renderPatronUserConvs(email){
+  const box=$("patronUserConvs");if(!box||!isPatron()||!email)return;
+  box.innerHTML="<p>Chargement des conversations de "+escapeHtml(email)+"…</p>";
+  try{
+    const rows=await patronRpc("patron_user_conversations",{target_email:email});
+    const list=Array.isArray(rows)?rows:[];
+    box.innerHTML="<h4>Conversations de "+escapeHtml(email)+" ("+list.length+")</h4>"+(list.length?list.map(c=>{
+      const meta=parseCloudChatTitle(c.title);
+      const msgs=Array.isArray(c.messages)?c.messages:[];
+      return '<details class="patron-conv"><summary>'+escapeHtml(meta.title||"Conversation")+(meta.archived?" · archivée":"")+(c.updated_at?" · "+new Date(c.updated_at).toLocaleDateString("fr-FR"):"")+'</summary>'
+        +(msgs.length?msgs.map(m=>"<p><b>"+(m.who==="me"?"Utilisateur":"Mentora")+" :</b> "+escapeHtml(String(m.text||"").slice(0,4000))+"</p>").join(""):"<p>Aucun message.</p>")+"</details>";
+    }).join(""):"<p>Aucune conversation.</p>");
+  }catch(e){box.innerHTML="<p>Conversations indisponibles : "+escapeHtml(e.message||"erreur")+". La fonction patron_user_conversations doit être appliquée dans Supabase.</p>"}
+}
 function renderAdmin(){
   const patronOk=isPatron();
   $("adminLocked").style.display=patronOk?"none":"block";
   if(!patronOk){$("adminStats").innerHTML="";$("adminUsers").innerHTML="";$("adminMoney").innerHTML="";$("adminPayments").innerHTML="";return;}
-  renderPatronServer();const users=loadUsers();
+  renderPatronServer();renderPatronUsers();const users=loadUsers();
   const counts={gratuit:0,plus:0,pro:0,unlimited:0};
   users.forEach(u=>{const p=effPlan(u);counts[p]=(counts[p]||0)+1});
   $("adminStats").innerHTML=

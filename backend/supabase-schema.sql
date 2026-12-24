@@ -182,3 +182,40 @@ revoke all on function public.update_shared_project(uuid,text,text,jsonb) from p
 grant execute on function public.invite_to_project(uuid,text) to authenticated;
 grant execute on function public.list_shared_projects() to authenticated;
 grant execute on function public.update_shared_project(uuid,text,text,jsonb) to authenticated;
+
+-- v131 Patron : inscrits + recherche conversations, Patron seul.
+create or replace function public.patron_users(search text default '')
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare r jsonb;
+begin
+  if not public.is_patron() then raise exception 'patron only'; end if;
+  select coalesce(jsonb_agg(x order by x.created_at desc),'[]'::jsonb) into r from (
+    select id,email,pseudo,plan,plan_until,created_at
+    from profiles
+    where coalesce(trim(search),'')=''
+       or email ilike '%'||trim(search)||'%'
+       or coalesce(pseudo,'') ilike '%'||trim(search)||'%'
+    order by created_at desc
+    limit 100
+  ) x;
+  return r;
+end $$;
+create or replace function public.patron_user_conversations(target_email text)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare r jsonb;
+begin
+  if not public.is_patron() then raise exception 'patron only'; end if;
+  select coalesce(jsonb_agg(x order by x.updated_at desc),'[]'::jsonb) into r from (
+    select c.id,c.title,c.messages,c.created_at,c.updated_at
+    from conversations c
+    join profiles p on p.id=c.user_id
+    where p.email=lower(trim(target_email))
+    order by c.updated_at desc
+    limit 60
+  ) x;
+  return r;
+end $$;
+revoke all on function public.patron_users(text) from public;
+revoke all on function public.patron_user_conversations(text) from public;
+grant execute on function public.patron_users(text) to authenticated;
+grant execute on function public.patron_user_conversations(text) to authenticated;
