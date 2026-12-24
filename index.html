@@ -690,6 +690,14 @@ body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 
 .brief-q b{color:#ddd8ff}.brief-hint{color:#aaa7c7}
 @media(min-width:1200px){.chat-drawer{transform:none!important;visibility:visible!important;width:300px}.chat-scrim{display:none!important}body.lia-mode .gpt{margin-left:300px;width:calc(100vw - 300px)}}
 @media(max-width:560px){.gpt-title{display:block!important;font-size:.95rem}}
+/* v106 projets indépendants + premium */
+.gpt{background:radial-gradient(900px 480px at 50% -12%,rgba(124,92,255,.30),transparent 62%),radial-gradient(600px 300px at 90% 110%,rgba(91,75,214,.16),transparent 60%),#080816}
+.project-card{transition:transform .2s,border-color .2s,background .2s}.project-card:hover{transform:translateY(-2px)}
+.project-card.active{border-color:#a99cff;background:linear-gradient(145deg,rgba(124,92,255,.28),rgba(255,255,255,.06));box-shadow:0 14px 34px rgba(91,75,214,.28)}
+.project-new{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.project-new button{border:1px solid rgba(169,156,255,.45);background:rgba(124,92,255,.16);color:#fff;border-radius:12px;padding:10px 6px;font-weight:800;min-height:44px}
+.active-project{display:flex;gap:8px;align-items:center;margin:8px 4px;padding:10px 12px;border-radius:14px;background:rgba(124,92,255,.16);border:1px solid rgba(169,156,255,.35);color:#efeaff;font-size:.83rem}
+.work-panel{backdrop-filter:blur(18px)} .gpt-form:focus-within{box-shadow:0 18px 50px rgba(124,92,255,.32)}
+@media(max-width:560px){.project-actions{flex-wrap:wrap}.project-actions button{flex:1 1 30%}}
 </style>
 </head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
@@ -879,6 +887,13 @@ body.lia-mode{background:#080812}.gpt{background:radial-gradient(800px 420px at 
        <button type="button" data-filter="roblox" onclick="setProjectFilter('roblox',this)">Roblox</button>
        <button type="button" data-filter="archived" onclick="setProjectFilter('archived',this)">Archivés</button>
       </div>
+     </div>
+     <div class="active-project" id="activeProject">Aucun projet actif</div>
+     <div class="project-new" aria-label="Créer un projet indépendant">
+      <button type="button" onclick="createIndependentProject('site')">＋ Site</button>
+      <button type="button" onclick="createIndependentProject('roblox')">＋ Roblox</button>
+      <button type="button" onclick="createIndependentProject('discord')">＋ Discord</button>
+      <button type="button" onclick="createIndependentProject('code')">＋ Application</button>
      </div>
      <div class="project-lib" id="projectLibrary"><p class="empty">Aucun projet pour le moment.</p></div>
      <button class="exit-lia" onclick="exitLia()">Sortir de Mentora Ex</button>
@@ -1300,7 +1315,7 @@ async function sbPullAll(){
   const [profile,convs,projs]=await Promise.all([
     sbFetchProfile(sess.user),
     sbFetch("/rest/v1/conversations?user_id=eq."+sess.user.id+"&select=*&order=updated_at.desc&limit=60"),
-    sbFetch("/rest/v1/projects?user_id=eq."+sess.user.id+"&select=*&order=updated_at.desc&limit=50")
+    sbFetch("/rest/v1/projects?user_id=eq."+sess.user.id+"&select=*&order=updated_at.desc&limit=200")
   ]);
   await sbEnsureLocalUser(sess.user,profile);
   /* Conversations : fusion par cloudId, la plus récente gagne */
@@ -1317,21 +1332,27 @@ async function sbPullAll(){
   chats.sort((a,b)=>(b.updatedAt||b.id||0)-(a.updatedAt||a.id||0));
   try{localStorage.setItem(chatsKey(),JSON.stringify(chats.slice(0,60)))}catch(e){}
   if(!currentChatId||!chats.some(c=>c.id===currentChatId))currentChatId=chats.length?chats[0].id:null;
-  /* Projets + mémoire (ligne document spéciale, jamais affichée comme projet) */
+  /* Projets indépendants v106 : chaque ligne Supabase = un projet séparé */
   const store=loadProjects();let memoryRow=null;
   (Array.isArray(projs)?projs:[]).forEach(row=>{
     if(row.kind==="document"&&row.title==="__mentora_memory__"){memoryRow=row;return}
-    let slot=SB_SLOT_KIND[row.kind]||row.kind;
-    let title=row.title||"Projet Mentora";
+    if(deleted.has(row.id))return;
+    let slot=SB_SLOT_KIND[row.kind]||row.kind;let title=row.title||"Projet Mentora";
     const m=title.match(/^\[(javascript|python|code)\]\s*(.*)$/);
     if(row.kind==="code"&&m){slot=m[1];title=m[2]}
+    const versions=Array.isArray(row.versions)?row.versions:[];
+    const meta=(versions.find(v=>v&&v.__mentora_meta)||{}).__mentora_meta||{};
     const remoteUpdated=Date.parse(row.updated_at)||0;
-    const local=store.slots[slot];
-    if(!local||remoteUpdated>(local.updatedAt||0)){
-      store.slots[slot]={title,code:row.content||"",kind:slot,versions:Array.isArray(row.versions)?row.versions:[],
-        updatedAt:remoteUpdated,cloudId:row.id};
-    }else if(local&&!local.cloudId)local.cloudId=row.id;
+    const idx=store.items.findIndex(x=>x.cloudId===row.id||x.id===row.id);
+    const remote={id:row.id,cloudId:row.id,title,code:row.content||"",kind:slot,
+      versions:versions.filter(v=>v&&typeof v.code==="string"),updatedAt:remoteUpdated,
+      createdAt:Date.parse(row.created_at)||remoteUpdated,pinned:!!meta.pinned,archived:!!meta.archived,
+      memory:String(meta.memory||""),history:Array.isArray(meta.history)?meta.history.slice(-30):[],chatId:meta.chatId||null};
+    if(idx<0)store.items.push(remote);
+    else if(remoteUpdated>(store.items[idx].updatedAt||0))store.items[idx]=Object.assign({},store.items[idx],remote);
   });
+  store.items=store.items.filter(x=>!deleted.has(x.cloudId)&&!deleted.has(x.id)).slice(0,120);
+  if(!store.items.some(x=>x.id===store.activeId))store.activeId=store.items.length?store.items.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0].id:null;
   try{localStorage.setItem(projectsKey(),JSON.stringify(store))}catch(e){}
   if(memoryRow){
     try{
@@ -1365,15 +1386,21 @@ async function sbPushAll(){
   if(convRows.length)await sbFetch("/rest/v1/conversations?on_conflict=id",
     {method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:convRows});
   if(chatsChanged)try{localStorage.setItem(chatsKey(),JSON.stringify(chats))}catch(e){}
-  /* Projets + mémoire */
+  /* Projets indépendants v106 + suppressions */
+  const projDeletedKey="mentora_cloud_deleted_projects_"+email;
+  let projDeleted=[];try{projDeleted=JSON.parse(localStorage.getItem(projDeletedKey)||"[]")}catch(e){}
+  for(const id of projDeleted)await sbFetch("/rest/v1/projects?id=eq."+encodeURIComponent(id)+"&user_id=eq."+sess.user.id,{method:"DELETE"});
+  if(projDeleted.length)try{localStorage.removeItem(projDeletedKey)}catch(e){}
   const store=loadProjects();let storeChanged=false;const projRows=[];
-  Object.keys(store.slots).forEach(slot=>{
-    const pr=store.slots[slot];if(!pr||!pr.code)return;
-    if(!pr.cloudId){pr.cloudId=sbUuid();storeChanged=true}
-    const kind=SB_PROJECT_KIND[slot]||"code";
-    const title=(kind==="code"?"["+slot+"] ":"")+String(pr.title||"Projet Mentora").slice(0,180);
+  store.items.forEach(pr=>{
+    if(!pr||!pr.code)return;
+    if(!pr.cloudId){pr.cloudId=isUuid(pr.id)?pr.id:sbUuid();storeChanged=true}
+    if(!isUuid(pr.id)){pr.id=pr.cloudId;storeChanged=true}
+    const kind=SB_PROJECT_KIND[pr.kind]||"code";
+    const title=(kind==="code"?"["+pr.kind+"] ":"")+String(pr.title||"Projet Mentora").slice(0,180);
+    const versions=(pr.versions||[]).slice(-10).concat([{__mentora_meta:{pinned:!!pr.pinned,archived:!!pr.archived,memory:String(pr.memory||"").slice(0,4000),history:(pr.history||[]).slice(-30),chatId:pr.chatId||null}}]);
     projRows.push({id:pr.cloudId,user_id:sess.user.id,kind,title,content:String(pr.code).slice(0,500000),
-      versions:(pr.versions||[]).slice(-10),updated_at:new Date(pr.updatedAt||Date.now()).toISOString()});
+      versions,updated_at:new Date(pr.updatedAt||Date.now()).toISOString()});
   });
   const memContent=JSON.stringify({memory:localStorage.getItem("lia_memoire_"+email)||"",
     corrections:localStorage.getItem("lia_corrections_"+email)||""});
@@ -2464,8 +2491,8 @@ async function geminiText(prompt,image,model,timeoutMs,extSignal,onChunk){
   const onAbort=()=>{if(ctrl)ctrl.abort()};
   if(extSignal){if(extSignal.aborted)onAbort();else extSignal.addEventListener("abort",onAbort,{once:true});}
   try{
-    let r;try{r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});}
-    catch(netErr){if((extSignal&&extSignal.aborted)||(ctrl&&ctrl.signal.aborted))throw netErr;await sleep(900);if(extSignal&&extSignal.aborted)throw netErr;r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});}
+    let r;try{r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},sbSession()?{"Authorization":"Bearer "+sbSession().access_token}:{}),body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});}
+    catch(netErr){if((extSignal&&extSignal.aborted)||(ctrl&&ctrl.signal.aborted))throw netErr;await sleep(900);if(extSignal&&extSignal.aborted)throw netErr;r=await fetch("https://lia-gemini.nexora-activate.workers.dev/",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},sbSession()?{"Authorization":"Bearer "+sbSession().access_token}:{}),body:JSON.stringify({prompt,image:image||undefined,model:model||undefined}),signal:ctrl?ctrl.signal:undefined});}
     if(!r.ok)throw new Error(r.status);
     const ctype=(r.headers&&r.headers.get("content-type"))||"";
     if(r.body&&/text\/event-stream|application\/x-ndjson/.test(ctype))return await readGeminiStream(r,onChunk);
@@ -2536,6 +2563,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
       +(exModeOf(u)==="chatgpt"?"\nMODE CHATGPT : polyvalence maximale. Raisonnement, explications au niveau de la personne, rédaction, traduction, analyse, conseils, créativité et aide quotidienne. Réponses naturelles et bien présentées (titres, listes, tableaux seulement quand ça aide), contexte des anciennes conversations utilisé. Pour une image, elle est créée directement dans la conversation et téléchargeable : ne donne ni lien externe ni prompt à copier."
         :exModeOf(u)==="muse"?"\nMODE ??? : création visuelle et sites Internet complets. Réfléchis au projet (public, style, sections), puis UN bloc html autonome complet (design professionnel, responsive, boutons/menus/animations fonctionnels). L'aperçu interactif reste intégré dans la fenêtre de travail Mentora : pas de nouvel onglet automatique, l'utilisateur choisit aperçu, plein écran, code, téléchargement ou hébergement. Modification demandée = site mis à jour sans tout recommencer."
         :"\nMODE CLAUDE : programmation et projets complexes. Scripts complets, applications, bots Discord, jeux Roblox/Lua, correction d'erreurs avec cause, analyse de projets existants, modifications multi-fichiers cohérentes, rédaction professionnelle et analyse de documents. Pour Roblox : arborescence Explorer exacte, fichiers complets, systèmes demandés, étapes Studio. Jamais de code tronqué, jamais d'oubli des instructions précédentes."):"")
+    +((()=>{const ap=loadProject();return ap&&ap.code?"\nPROJET ACTIF INDÉPENDANT : "+(ap.title||ap.kind)+". Mémoire de CE projet uniquement : "+(ap.memory||"aucune note")+". Historique récent : "+(ap.history||[]).slice(-5).map(h=>h.text).join(" | ")+". Ne mélange jamais avec un autre projet.":""})())
     +(editingProject?"\nMODIFICATION DE PROJET : voici le code actuel du projet de l'utilisateur. Applique uniquement la modification demandée, garde tout le reste, et renvoie une courte phrase puis le bloc de code html complet mis à jour.\n--- CODE ACTUEL ---\n"+((loadProject("site").code||loadProject().code)||"")+"\n--- FIN DU CODE ---":"")
     +"\nPseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===(chatId||currentChatId));
@@ -3051,94 +3079,131 @@ function replaceLastAi(t,images,target,token){
 function renderAppStats(u){}
 
 /* ---------- Fenêtre de travail Mentora (projets, test, versions, Discord) ---------- */
-let workState={kind:"site",error:"",tested:false,testPassed:false,testId:0,step:0,health:null,fixing:false,placeholder:false,_resolve:null,_timer:null,_grace:null,gen:0,fixGen:0};
+let workState={kind:"site",projectId:null,error:"",tested:false,testPassed:false,testId:0,step:0,health:null,fixing:false,placeholder:false,_resolve:null,_timer:null,_grace:null,gen:0,fixGen:0};
 function projectKey(){return "mentora_project_v1_"+(sessionEmail()||"guest")}
 function projectsKey(){return "mentora_projects_v2_"+(sessionEmail()||"guest")}
 /* v101 bibliothèque de projets : un emplacement par type, un projet n'en écrase plus un autre */
 const PROJECT_LABELS={site:"Site Internet",roblox:"Jeu Roblox",discord:"Plan serveur Discord",bot:"Bot Discord (code)",javascript:"Code JavaScript",python:"Code Python",code:"Projet code"};
-function emptyProject(kind){return{title:"",code:"",kind:kind||"site",versions:[],updatedAt:0}}
-function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0,cloudId:typeof o.cloudId==="string"?o.cloudId:null}}
+function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||""))}
+function newProjectId(){return (typeof sbUuid==="function")?sbUuid():"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
+function emptyProject(kind){return{id:newProjectId(),title:"",code:"",kind:kind||"site",versions:[],updatedAt:0,createdAt:Date.now(),cloudId:null,pinned:false,archived:false,memory:"",history:[],chatId:typeof currentChatId!=="undefined"?currentChatId:null}}
+function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{id:typeof o.id==="string"&&o.id?o.id:(typeof o.cloudId==="string"?o.cloudId:newProjectId()),title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0,createdAt:Number(o.createdAt)||Number(o.updatedAt)||Date.now(),cloudId:typeof o.cloudId==="string"?o.cloudId:null,pinned:!!o.pinned,archived:!!o.archived,memory:String(o.memory||"").slice(0,4000),history:(Array.isArray(o.history)?o.history:[]).filter(x=>x&&typeof x.text==="string").slice(-30),chatId:o.chatId||null}}
 function loadProjects(){
-  let store=safeParseStored(projectsKey(),null);
-  if(!store||typeof store!=="object"||!store.slots||typeof store.slots!=="object"){
-    store={slots:{},activeKind:"site"};
+  let raw=safeParseStored(projectsKey(),null);let store={items:[],activeId:null,activeKind:"site"};
+  if(raw&&Array.isArray(raw.items)){store.items=raw.items.map(x=>normalizeProject(x,x&&x.kind));store.activeId=raw.activeId||null;store.activeKind=raw.activeKind||"site"}
+  else if(raw&&raw.slots&&typeof raw.slots==="object"){
+    const meta=(()=>{try{return safeParseStored("mentora_project_meta_"+(sessionEmail()||"guest"),{})||{}}catch(e){return{}}})();
+    Object.keys(raw.slots).forEach(k=>{const pr=normalizeProject(raw.slots[k],k);if(pr.code){pr.pinned=!!(meta[k]&&meta[k].pinned);pr.archived=!!(meta[k]&&meta[k].archived);store.items.push(pr)}});
+    store.activeKind=raw.activeKind||"site";
+    const act=store.items.find(x=>x.kind===store.activeKind);store.activeId=act?act.id:(store.items[0]&&store.items[0].id)||null;
+  }else{
     const legacy=safeParseStored(projectKey(),null);
-    if(legacy&&typeof legacy==="object"&&typeof legacy.code==="string"&&legacy.code){
-      const k=legacy.kind||"site";store.slots[k]=normalizeProject(legacy,k);store.activeKind=k;
-    }
+    if(legacy&&typeof legacy.code==="string"&&legacy.code){const pr=normalizeProject(legacy,legacy.kind||"site");store.items=[pr];store.activeId=pr.id;store.activeKind=pr.kind}
   }
-  Object.keys(store.slots).forEach(k=>{store.slots[k]=normalizeProject(store.slots[k],k)});
-  if(!store.activeKind)store.activeKind="site";
+  const seen=new Set();store.items=store.items.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true}).slice(0,120);
+  if(!store.items.some(x=>x.id===store.activeId))store.activeId=store.items.length?store.items.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0].id:null;
+  const act=store.items.find(x=>x.id===store.activeId);if(act)store.activeKind=act.kind;
+  /* Compat lecture seule pour ancien code */
+  store.slots={};store.items.slice().sort((a,b)=>(a.updatedAt||0)-(b.updatedAt||0)).forEach(x=>{store.slots[x.kind]=x});
   return store;
 }
 function saveProjects(store){
   try{scheduleCloudSync()}catch(e){}
-  try{localStorage.setItem(projectsKey(),JSON.stringify(store));return true}
+  const clean={items:(store.items||[]).map(x=>normalizeProject(x,x.kind)).slice(0,120),activeId:store.activeId||null,activeKind:store.activeKind||"site"};
+  try{localStorage.setItem(projectsKey(),JSON.stringify(clean));return true}
   catch(e){
-    try{Object.values(store.slots).forEach(pr=>{pr.versions=(pr.versions||[]).slice(-3)});localStorage.setItem(projectsKey(),JSON.stringify(store));return true}
-    catch(e2){try{mentoraToast(" Stockage plein : le projet n'a pas pu être enregistré sur cet appareil. Télécharge son fichier pour le garder.")}catch(e3){}return false}
+    try{clean.items.forEach(pr=>{pr.versions=(pr.versions||[]).slice(-3);pr.history=(pr.history||[]).slice(-10)});localStorage.setItem(projectsKey(),JSON.stringify(clean));return true}
+    catch(e2){try{mentoraToast(" Stockage plein : télécharge le fichier du projet pour le garder.")}catch(e3){}return false}
   }
 }
-function loadProject(kind){
+function loadProject(kindOrId){
   const store=loadProjects();
-  if(kind)return store.slots[kind]?normalizeProject(store.slots[kind],kind):emptyProject(kind);
-  const active=store.slots[store.activeKind];
-  if(active&&active.code)return normalizeProject(active,store.activeKind);
-  const first=Object.keys(store.slots).find(k=>store.slots[k]&&store.slots[k].code);
-  if(first)return normalizeProject(store.slots[first],first);
-  return active?normalizeProject(active,store.activeKind):emptyProject(store.activeKind||"site");
+  if(kindOrId){
+    const byId=store.items.find(x=>x.id===kindOrId||x.cloudId===kindOrId);
+    if(byId)return normalizeProject(byId,byId.kind);
+    const act=store.items.find(x=>x.id===store.activeId&&x.kind===kindOrId&&x.code);
+    if(act)return normalizeProject(act,act.kind);
+    const cand=store.items.filter(x=>x.kind===kindOrId&&x.code&&!x.archived).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0]
+      ||store.items.filter(x=>x.kind===kindOrId&&x.code).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
+    return cand?normalizeProject(cand,cand.kind):emptyProject(kindOrId);
+  }
+  const act=store.items.find(x=>x.id===store.activeId);
+  if(act)return normalizeProject(act,act.kind);
+  const first=store.items.filter(x=>x.code).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
+  return first?normalizeProject(first,first.kind):emptyProject(store.activeKind||"site");
 }
-function saveProject(pr){
-  if(!pr||typeof pr!=="object")return false;
-  const kind=pr.kind||"site";
-  const store=loadProjects();
-  const clean=normalizeProject(pr,kind);clean.updatedAt=Date.now();
-  store.slots[kind]=clean;store.activeKind=kind;
+function saveProject(pr,opts){
+  if(!pr||typeof pr!=="object")return false;opts=opts||{};
+  const kind=pr.kind||"site";const store=loadProjects();
+  let clean=normalizeProject(pr,kind);
+  let idx=opts.forceNew?-1:store.items.findIndex(x=>x.id===clean.id||(clean.cloudId&&x.cloudId===clean.cloudId));
+  if(idx<0&&!opts.forceNew&&workState.projectId&&kind===workState.kind){
+    idx=store.items.findIndex(x=>x.id===workState.projectId);
+    if(idx>=0){clean.id=store.items[idx].id;clean.cloudId=clean.cloudId||store.items[idx].cloudId;clean.pinned=store.items[idx].pinned;clean.archived=store.items[idx].archived;clean.memory=clean.memory||store.items[idx].memory;clean.history=clean.history.length?clean.history:store.items[idx].history;clean.createdAt=store.items[idx].createdAt}
+  }
+  if(idx<0||opts.forceNew){clean.id=opts.forceNew?newProjectId():clean.id;clean.cloudId=opts.forceNew?null:clean.cloudId;clean.createdAt=Date.now()}
+  clean.updatedAt=Date.now();clean.chatId=clean.chatId||(typeof currentChatId!=="undefined"?currentChatId:null);
+  if(idx>=0)store.items[idx]=clean;else store.items.unshift(clean);
+  store.activeId=clean.id;store.activeKind=kind;workState.projectId=clean.id;
   const ok=saveProjects(store);
   try{localStorage.setItem(projectKey(),JSON.stringify(clean))}catch(e){}
   try{renderProjectLibrary()}catch(e){}
   return ok;
 }
-function setActiveProject(kind){const store=loadProjects();if(store.slots[kind]){store.activeKind=kind;saveProjects(store)}}
+function setActiveProject(idOrKind){const store=loadProjects();const pr=store.items.find(x=>x.id===idOrKind)||store.items.filter(x=>x.kind===idOrKind).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];if(pr){store.activeId=pr.id;store.activeKind=pr.kind;workState.projectId=pr.id;saveProjects(store);renderProjectLibrary()}}
+function createIndependentProject(kind){
+  const labels={site:"Nouveau site",roblox:"Nouveau jeu Roblox",discord:"Nouveau serveur Discord",code:"Nouvelle application"};
+  const pr=emptyProject(kind);pr.title=labels[kind]||"Nouveau projet";pr.code="/* Projet indépendant Mentora — décris-le dans le chat, Mentora le construira ici sans mélanger tes autres projets. */";
+  pr.memory="Projet créé séparément. Ne jamais mélanger avec un autre projet.";
+  saveProject(pr,{forceNew:true});mentoraToast("Projet indépendant créé : "+pr.title+". Décris-le dans le chat.");
+  const input=$("chatInput");if(input){input.value="Crée mon projet "+(labels[kind]||kind).toLowerCase()+" : ";input.focus()}
+}
 let projectFilter="all";
 function projectMetaKey(){return "mentora_project_meta_"+(sessionEmail()||"guest")}
-function loadProjectMeta(){try{const m=safeParseStored(projectMetaKey(),{});return m&&typeof m==="object"?m:{}}catch(e){return{}}}
-function saveProjectMeta(m){try{localStorage.setItem(projectMetaKey(),JSON.stringify(m))}catch(e){}}
+function loadProjectMeta(){return{}}
+function saveProjectMeta(m){}
 function setProjectFilter(f,btn){projectFilter=f;document.querySelectorAll("#projectFilters button").forEach(b=>b.classList.toggle("on",b===btn));renderProjectLibrary()}
-function toggleProjectMeta(kind,key){const m=loadProjectMeta();m[kind]=Object.assign({},m[kind]);m[kind][key]=!m[kind][key];saveProjectMeta(m);renderProjectLibrary();mentoraToast(m[kind][key]?(key==="pinned"?"Projet épinglé.":"Projet archivé."):(key==="pinned"?"Épingle retirée.":"Projet désarchivé."))}
-function renameProject(kind){const pr=loadProject(kind);const name=prompt("Nom du projet",pr.title||PROJECT_LABELS[kind]||"Projet Mentora");if(name==null)return;pr.title=name.trim().slice(0,80)||pr.title;saveProject(pr);mentoraToast("Projet renommé.")}
-function duplicateProject(kind){const pr=loadProject(kind);if(!pr.code)return;const copy=Object.assign({},pr,{title:(pr.title||PROJECT_LABELS[kind]||"Projet")+" — copie",versions:(pr.versions||[]).concat([{code:pr.code,at:Date.now(),label:"Copie"}]).slice(-10)});saveProject(copy);mentoraToast("Copie gardée dans les versions du projet.")}
+function toggleProjectMeta(id,key){const store=loadProjects();const pr=store.items.find(x=>x.id===id);if(!pr)return;pr[key]=!pr[key];pr.updatedAt=Date.now();saveProjects(store);renderProjectLibrary();mentoraToast(pr[key]?(key==="pinned"?"Projet épinglé.":"Projet archivé."):(key==="pinned"?"Épingle retirée.":"Projet désarchivé."))}
+function renameProject(id){const pr=loadProject(id);const name=prompt("Nom du projet",pr.title||PROJECT_LABELS[pr.kind]||"Projet Mentora");if(name==null)return;pr.title=name.trim().slice(0,80)||pr.title;saveProject(pr);mentoraToast("Projet renommé.")}
+function duplicateProject(id){const pr=loadProject(id);if(!pr.code)return;const copy=Object.assign({},pr,{title:(pr.title||PROJECT_LABELS[pr.kind]||"Projet")+" — copie",versions:(pr.versions||[]).slice(-9),history:(pr.history||[]).concat([{at:Date.now(),text:"Dupliqué comme projet indépendant"}])});saveProject(copy,{forceNew:true});mentoraToast("Copie créée comme projet indépendant.")}
+function deleteProject(id){const store=loadProjects();const pr=store.items.find(x=>x.id===id);if(!pr)return;if(!confirm("Supprimer définitivement « "+(pr.title||"ce projet")+" » ?"))return;
+  if(pr.cloudId){try{const k="mentora_cloud_deleted_projects_"+(sessionEmail()||"guest");const a=JSON.parse(localStorage.getItem(k)||"[]");a.push(pr.cloudId);localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
+  store.items=store.items.filter(x=>x.id!==id);if(store.activeId===id)store.activeId=store.items.length?store.items[0].id:null;
+  saveProjects(store);renderProjectLibrary();mentoraToast("Projet supprimé.")}
 function updateSyncStatus(){const box=$("syncStatus"),txt=$("syncStatusText");if(!box||!txt)return;const on=navigator.onLine!==false;box.classList.toggle("offline",!on);txt.textContent=on?"Synchronisation Supabase active":"Hors ligne — copie locale gardée, synchro au retour du réseau"}
 window.addEventListener("online",updateSyncStatus);window.addEventListener("offline",updateSyncStatus);
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();toggleHistory(true);setTimeout(()=>{const i=$("projectSearch")||$("histSearch");if(i)i.focus()},60)}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();try{newChat()}catch(err){}}});
 function renderProjectLibrary(){
   const box=$("projectLibrary");if(!box)return;updateSyncStatus();
-  const store=loadProjects(),meta=loadProjectMeta(),q=($("projectSearch")?$("projectSearch").value:"").trim().toLowerCase();
-  let kinds=Object.keys(store.slots).filter(k=>store.slots[k]&&store.slots[k].code);
-  kinds=kinds.filter(k=>{const pr=store.slots[k],m=meta[k]||{};if(projectFilter==="pinned"&&!m.pinned)return false;if(projectFilter==="archived"&&!m.archived)return false;if(projectFilter!=="archived"&&m.archived)return false;if(["site","roblox"].includes(projectFilter)&&k!==projectFilter)return false;return !q||(PROJECT_LABELS[k]||k).toLowerCase().includes(q)||String(pr.title||"").toLowerCase().includes(q)||String(pr.code||"").toLowerCase().includes(q)});
-  if(!kinds.length){box.innerHTML='<p class="empty">Aucun projet ici. Demande un site, un serveur Discord ou un jeu Roblox, ou change le filtre.</p>';return}
+  const store=loadProjects(),q=($("projectSearch")?$("projectSearch").value:"").trim().toLowerCase();
+  const active=store.items.find(x=>x.id===store.activeId);
+  const ap=$("activeProject");if(ap)ap.textContent=active?("Projet actif : "+(active.title||PROJECT_LABELS[active.kind]||active.kind)+" · mémoire séparée"):"Aucun projet actif";
+  let items=store.items.filter(pr=>pr.code);
+  items=items.filter(pr=>{if(projectFilter==="pinned"&&!pr.pinned)return false;if(projectFilter==="archived"&&!pr.archived)return false;if(projectFilter!=="archived"&&pr.archived)return false;if(["site","roblox"].includes(projectFilter)&&pr.kind!==projectFilter)return false;return !q||(PROJECT_LABELS[pr.kind]||pr.kind).toLowerCase().includes(q)||String(pr.title||"").toLowerCase().includes(q)||String(pr.code||"").toLowerCase().includes(q)||String(pr.memory||"").toLowerCase().includes(q)});
+  if(!items.length){box.innerHTML='<p class="empty">Aucun projet ici. Crée un projet indépendant ci-dessus ou demande un site, un serveur Discord ou un jeu Roblox.</p>';return}
   box.innerHTML="";
-  kinds.sort((a,b)=>((meta[b]||{}).pinned?1:0)-((meta[a]||{}).pinned?1:0)||(store.slots[b].updatedAt||0)-(store.slots[a].updatedAt||0)).forEach(k=>{
-    const pr=store.slots[k],m=meta[k]||{},card=document.createElement("article");card.className="project-card"+(m.archived?" archived":"");
+  items.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0)).forEach(pr=>{
+    const card=document.createElement("article");card.className="project-card"+(pr.archived?" archived":"")+(pr.id===store.activeId?" active":"");
     const when=pr.updatedAt?new Date(pr.updatedAt).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"";
     const size=Math.max(1,Math.round(new Blob([pr.code]).size/1024));
-    card.innerHTML='<button type="button" class="project-open"><b>'+escapeHtml(pr.title||PROJECT_LABELS[k]||k)+'</b><small>'+escapeHtml(PROJECT_LABELS[k]||k)+(when?' · '+when:'')+'</small></button><div class="project-meta"><span>'+size+' Ko</span><span>'+((pr.versions||[]).length)+' version(s)</span>'+(m.pinned?'<span>Épinglé</span>':'')+(pr.cloudId?'<span>Synchronisé</span>':'<span>Local</span>')+'</div><div class="project-actions"><button type="button" data-a="pin">'+(m.pinned?'Désépingler':'Épingler')+'</button><button type="button" data-a="rename">Renommer</button><button type="button" data-a="copy">Dupliquer</button><button type="button" data-a="archive">'+(m.archived?'Restaurer':'Archiver')+'</button></div>';
-    card.querySelector(".project-open").onclick=()=>openProjectSlot(k);
-    card.querySelector('[data-a="pin"]').onclick=()=>toggleProjectMeta(k,"pinned");
-    card.querySelector('[data-a="rename"]').onclick=()=>renameProject(k);
-    card.querySelector('[data-a="copy"]').onclick=()=>duplicateProject(k);
-    card.querySelector('[data-a="archive"]').onclick=()=>toggleProjectMeta(k,"archived");
+    card.innerHTML='<button type="button" class="project-open"><b>'+escapeHtml(pr.title||PROJECT_LABELS[pr.kind]||pr.kind)+'</b><small>'+escapeHtml(PROJECT_LABELS[pr.kind]||pr.kind)+(when?' · '+when:'')+'</small></button><div class="project-meta"><span>'+size+' Ko</span><span>'+((pr.versions||[]).length)+' version(s)</span>'+(pr.id===store.activeId?'<span>Actif</span>':'')+(pr.pinned?'<span>Épinglé</span>':'')+(pr.cloudId?'<span>Synchronisé</span>':'<span>Local</span>')+'</div><div class="project-actions"><button type="button" data-a="pin">'+(pr.pinned?'Désépingler':'Épingler')+'</button><button type="button" data-a="rename">Renommer</button><button type="button" data-a="copy">Dupliquer</button><button type="button" data-a="archive">'+(pr.archived?'Restaurer':'Archiver')+'</button><button type="button" data-a="delete">Supprimer</button></div>';
+    card.querySelector(".project-open").onclick=()=>openProjectSlot(pr.id);
+    card.querySelector('[data-a="pin"]').onclick=()=>toggleProjectMeta(pr.id,"pinned");
+    card.querySelector('[data-a="rename"]').onclick=()=>renameProject(pr.id);
+    card.querySelector('[data-a="copy"]').onclick=()=>duplicateProject(pr.id);
+    card.querySelector('[data-a="archive"]').onclick=()=>toggleProjectMeta(pr.id,"archived");
+    card.querySelector('[data-a="delete"]').onclick=()=>deleteProject(pr.id);
     box.appendChild(card);
   });
 }
-function openProjectSlot(kind){
-  const pr=loadProject(kind);
+function openProjectSlot(idOrKind){
+  const pr=loadProject(idOrKind);
   if(!pr.code){mentoraToast("Aucun projet de ce type pour le moment.");return}
-  const gateKind=kind==="bot"?"discord":(kind==="javascript"||kind==="python")?"code":kind;
+  const gateKind=pr.kind==="bot"?"discord":(pr.kind==="javascript"||pr.kind==="python")?"code":pr.kind;
   const gate=creationGate(currentUser(),gateKind);
   if(gate){mentoraToast("🔒 "+gate);return}
-  setActiveProject(kind);toggleHistory(false);
-  openWorkPanel(pr.title||PROJECT_LABELS[kind]||"Projet Mentora",pr.code,kind,false);
+  setActiveProject(pr.id);workState.projectId=pr.id;toggleHistory(false);
+  openWorkPanel(pr.title||PROJECT_LABELS[pr.kind]||"Projet Mentora",pr.code,pr.kind,false,{projectId:pr.id});
 }
 function isProjectEdit(text){
   const low=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -3179,7 +3244,7 @@ function workGate(){
   return creationGate(currentUser(),kind);
 }
 function toggleWorkPanel(open){
-  if(open){const gate=workGate();if(gate&&loadProject(workState.kind).code){mentoraToast("🔒 "+gate);return}}
+  if(open){const gate=workGate();if(gate&&loadProject(workState.projectId||workState.kind).code){mentoraToast("🔒 "+gate);return}}
   const el=$("workPanel");if(el){el.classList.toggle("open",!!open);if(!open){el.classList.remove("work-full");const fb=$("workFullBtn");if(fb)fb.textContent=" Plein écran";}}
   const rb=$("workReopen");if(rb&&loadProject().code)rb.style.display="";
   if(open&&!_workRestoring&&!(typeof siteFlowRunning!=="undefined"&&siteFlowRunning)&&!workState.fixing){const pr=loadProject();
@@ -3198,7 +3263,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=105";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=106";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function setWorkStep(n,state){
   /* Machine à états stricte : Terminé (3) seulement après un test réellement réussi */
@@ -3222,7 +3287,7 @@ function workCodeEdited(){
   clearTimeout(_workSaveTimer);
   _workSaveTimer=setTimeout(()=>{
     const gate=workGate();if(gate)return;
-    const pr=loadProject(workState.kind);
+    const pr=loadProject(workState.projectId||workState.kind);
     pr.code=$("workCode").value;pr.kind=workState.kind;
     if(saveProject(pr))setWorkStatus(" Code enregistré automatiquement dans « "+(PROJECT_LABELS[workState.kind]||workState.kind)+" ». Appuie sur « Appliquer à l'aperçu » ou reviens à l'onglet Aperçu pour le voir.");
   },600);
@@ -3233,7 +3298,7 @@ function applyWorkCode(fromTab){
   const code=$("workCode").value;
   if(!code.trim()){mentoraToast("Aucun code à appliquer pour le moment.");return}
   clearTimeout(_workSaveTimer);
-  const pr=loadProject(workState.kind);
+  const pr=loadProject(workState.projectId||workState.kind);
   pr.code=code;pr.kind=workState.kind;
   pr.versions=pr.versions||[];
   if(!pr.versions.some(v=>v.code===code)){pr.versions.push({at:Date.now(),code,label:"Mon édition"});pr.versions=pr.versions.slice(-10)}
@@ -3245,7 +3310,7 @@ function applyWorkCode(fromTab){
   testWork();
 }
 function renderWorkVersions(){
-  const pr=loadProject(workState.kind),sel=$("workVersions");if(!sel)return;
+  const pr=loadProject(workState.projectId||workState.kind),sel=$("workVersions");if(!sel)return;
   const vers=Array.isArray(pr.versions)?pr.versions:[];sel.innerHTML='<option value="">Versions ('+vers.length+')</option>'+
     vers.map((v,i)=>'<option value="'+i+'">v'+(i+1)+" · "+new Date(v.at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" · "+escapeHtml(v.label||"")+'</option>').join("");
 }
@@ -3280,15 +3345,19 @@ function openWorkPanel(title,code,kind,saveVersion,opts){
   }
   if(code&&(kind||"site")==="site"&&/<html[\s>]/i.test(code))code=normalizeSiteNavigation(code);
   $("workCode").value=code||"";
+  if(opts.projectId)workState.projectId=opts.projectId;
   if(code&&saveVersion!==false){
-    const pr=loadProject(workState.kind);
+    let pr=loadProject(opts.projectId||workState.projectId||workState.kind);
+    const sameExisting=pr.code===code;
+    const forceNew=!opts.projectId&&!opts.editing&&pr.code&&!sameExisting&&workState._newProject!==false&&!workState.projectId;
+    if(forceNew)pr=emptyProject(workState.kind);
     pr.title=title||pr.title||"Projet Mentora";pr.code=code;pr.kind=workState.kind;
     pr.versions=pr.versions||[];
     if(!pr.versions.some(v=>v.code===code)){
       pr.versions.push({at:Date.now(),code,label:(title||"Projet").slice(0,28)});
       pr.versions=pr.versions.slice(-10);
     }
-    saveProject(pr);
+    saveProject(pr,{forceNew:forceNew});
   }
   renderWorkVersions();renderWorkFiles(code);toggleWorkPanel(true);workTab("preview");
   return testWork();
@@ -3569,10 +3638,10 @@ function downloadWorkCode(){
 function restoreWorkVersion(idx){
   if(idx==="")return;
   const gate=workGate();if(gate){mentoraToast("🔒 "+gate);renderWorkVersions();return}
-  const pr=loadProject(workState.kind),v=(Array.isArray(pr.versions)?pr.versions:[])[Number(idx)];if(!v)return;
+  const pr=loadProject(workState.projectId||workState.kind),v=(Array.isArray(pr.versions)?pr.versions:[])[Number(idx)];if(!v)return;
   if(pr.code&&pr.code!==v.code&&!pr.versions.some(x=>x.code===pr.code)){pr.versions.push({at:Date.now(),code:pr.code,label:"Avant restauration"});pr.versions=pr.versions.slice(-10)}
   pr.code=v.code;saveProject(pr);renderWorkVersions();
-  openWorkPanel(pr.title||"Projet Mentora",v.code,pr.kind||"site",false);
+  openWorkPanel(pr.title||"Projet Mentora",v.code,pr.kind||"site",false,{projectId:pr.id});
 }
 async function fixWorkError(){
   if(workState.fixing)return;
@@ -3611,7 +3680,7 @@ async function fixWorkError(){
         continue;
       }
       $("workCode").value=fixed;
-      const pr=loadProject(workState.kind);pr.code=fixed;pr.kind=workState.kind;
+      const pr=loadProject(workState.projectId||workState.kind);pr.code=fixed;pr.kind=workState.kind;
       pr.versions=pr.versions||[];if(!pr.versions.some(v=>v.code===fixed))pr.versions.push({at:Date.now(),code:fixed,label:"Correction "+attempt});pr.versions=pr.versions.slice(-10);saveProject(pr);
       renderWorkVersions();
       setWorkStep(2);
@@ -3994,7 +4063,7 @@ async function siteFlowOnce(text,u,token){
   lastSiteRequest={text,u};
   const run={ctrl:new AbortController(),cancelled:false,started:Date.now(),estimate:simple?10:20,timer:null,gen:++workState.gen,token};
   siteRun=run;
-  openWorkPanel(editing?"Modification du site":"Création du site",editing?"Mentora modifie ton site…":"Mentora prépare ton site…","site",false,{placeholder:true,gen:run.gen});
+  if(editing)workState.projectId=loadProject("site").id;else workState.projectId=null;openWorkPanel(editing?"Modification du site":"Création du site",editing?"Mentora modifie ton site…":"Mentora prépare ton site…","site",false,{placeholder:true,gen:run.gen});
   showWorkRunButtons(true,false);
   setWorkStep(0);
   const deadlineMs=simple?40000:90000;
@@ -4045,7 +4114,7 @@ async function siteFlowOnce(text,u,token){
     const titleMatch=html.match(/<title>([^<]+)<\/title>/i);
     const title=titleMatch?titleMatch[1].trim().slice(0,60):"Site Mentora";
     if(run.cancelled||run.gen!==workState.gen)throw new Error("cancelled");
-    const testResult=await openWorkPanel(title,html,"site",true,{gen:run.gen});
+    const testResult=await openWorkPanel(title,html,"site",true,{gen:run.gen,editing:editing,projectId:editing?loadProject("site").id:null});
     if(run.cancelled||run.gen!==workState.gen)throw new Error("cancelled");
     const secs=Math.round((Date.now()-run.started)/1000);
     if(testResult&&testResult.ok){
@@ -4092,10 +4161,10 @@ async function discordServerFlow(text,u,token,signal){
   const parts=splitDiscordPlanBot(raw);
   let botNote="";
   if(parts.bot){
-    saveProject({title:"Bot Discord",code:parts.bot,kind:"bot",versions:[{at:Date.now(),code:parts.bot,label:"Bot Discord"}]});
+    saveProject({title:"Bot Discord",code:parts.bot,kind:"bot",versions:[{at:Date.now(),code:parts.bot,label:"Bot Discord"}]},{forceNew:true});
     botNote="\n\nLe code du bot est enregistré séparément dans « Mes projets → Bot Discord (code) » et le bouton sous la fenêtre de travail l'ouvre sans écraser ce plan.";
   }
-  openWorkPanel("Serveur Discord",parts.plan,"discord",true,{gen});
+  openWorkPanel("Serveur Discord",parts.plan,"discord",true,{gen,editing:!!workState.projectId,projectId:workState.projectId});
   return "Voici le plan complet de ton serveur Discord dans la fenêtre de travail 🛠️\n\n1. Clique « Connexion Discord officielle » (jamais ton mot de passe dans le chat).\n2. Crée ton serveur vide sur Discord, puis invite MENTORA avec le bouton d'invitation.\n3. Le plan affiche les catégories, salons, rôles et permissions dans l'ordre."+botNote+"\n\nHonnêtement : la création automatique complète demande le bot MENTORA sur ton serveur + le backend. Je ne simule pas un serveur créé. Dis-moi le thème exact (jeux, business, communauté…) et je refais le plan sur mesure.";
 }
 async function discordBotFlow(text,u,token,signal){
@@ -4111,7 +4180,7 @@ async function discordBotFlow(text,u,token,signal){
   if(gen!==workState.gen||(token&&token!==activeSendToken))throw new Error("cancelled");
   const files=parseProjectFiles(t,"bot.py");
   if(!files.length||!files.some(f=>/\.py$/i.test(f.name)))throw new Error("bot-empty");
-  openWorkPanel("Bot Discord",t.trim(),"bot",true,{gen});
+  openWorkPanel("Bot Discord",t.trim(),"bot",true,{gen,editing:!!workState.projectId,projectId:workState.projectId});
   return "Ton bot Discord est codé dans la fenêtre de travail 🛠️\n\nFichiers créés :\n"+files.map(f=>"• "+f.name).join("\n")
     +"\n\n1. Télécharge chaque fichier avec les boutons sous la fenêtre.\n2. Crée ton application sur le portail développeur Discord officiel et mets SON token dans DISCORD_TOKEN (jamais dans le chat).\n3. Installe requirements.txt puis lance bot.py, ou héberge-le pour le garder en ligne 24h/24.\n\nHonnêtement : le code est complet, mais le bot ne tourne pas tout seul depuis ce site. Dis-moi une commande à ajouter et je mets le code à jour sans recommencer.";
 }
@@ -4507,7 +4576,7 @@ function downloadRobloxPdf(){
   a.download="mentora-projet-roblox-guide.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 async function robloxFlow(text,u,token,signal){
-  const gen=++workState.gen;
+  const gen=++workState.gen;workState.projectId=null;
   openWorkPanel("Projet Roblox","Mentora comprend ton jeu…","roblox",false,{placeholder:true,gen});
   setWorkStep(0);setTimeout(()=>setWorkStep(1),600);
   const editing=isProjectEdit(text)&&!!loadProject("roblox").code;
@@ -4525,7 +4594,7 @@ async function robloxFlow(text,u,token,signal){
   if(gen!==workState.gen||(token&&token!==activeSendToken))throw new Error("cancelled");
   const files=parseRobloxFiles(t);
   if(!files.length||!files.some(f=>/\.lua$/i.test(f.name)))throw new Error("roblox-empty");
-  openWorkPanel("Projet Roblox",t.trim(),"roblox",true,{gen});
+  openWorkPanel("Projet Roblox",t.trim(),"roblox",true,{gen,editing:editing,projectId:editing?loadProject("roblox").id:null});
   return "🎮 Ton jeu Roblox est prêt dans la fenêtre de travail !\n\n"
     +"Fichiers créés :\n"+files.map(f=>"• "+f.name).join("\n")
     +"\n\n1. Télécharge chaque fichier avec les boutons sous la fenêtre.\n"
