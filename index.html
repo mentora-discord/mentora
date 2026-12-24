@@ -759,6 +759,14 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .gpt{max-width:820px;margin:0 auto;width:100%;padding:0 16px}
 .gpt-top{border:0!important;background:transparent!important;padding:10px 0!important}
 .mode-badge,.command-hint,.suggest-row{display:none!important}
+/* v115 cahier 200 : menu simple, avance replie */
+.drawer-more{margin-top:14px;border-top:1px solid rgba(169,156,255,.18);padding-top:8px}
+.drawer-more>summary{cursor:pointer;list-style:none;padding:11px;border-radius:10px;font-weight:700;color:#c9c2ff;min-height:44px}
+.drawer-more>summary::-webkit-details-marker{display:none}
+.drawer-more>summary:hover{background:rgba(169,156,255,.14)}
+.chat-drawer .drawer-quick a{display:block;width:100%;text-align:left;color:#f2f0ff;padding:11px;border-radius:10px;font-weight:700;min-height:44px;text-decoration:none;box-sizing:border-box}
+.chat-drawer .drawer-quick a:hover{background:rgba(169,156,255,.18)}
+.gpt-menu a{display:block;width:100%;text-align:left;background:none;border:none;color:inherit;padding:11px 12px;border-radius:10px;font-weight:700;text-decoration:none;box-sizing:border-box;min-height:44px}
 .gpt-title{font-size:1rem;font-weight:650}
 .gpt-note{font-size:.72rem;opacity:.65;margin:6px 0 10px}
 .usage-bar{display:none!important}
@@ -950,6 +958,14 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
      <h3 data-i18n="history">Historique</h3>
      <input id="histSearch" class="hist-search" maxlength="80" placeholder="🔎 Rechercher une conversation" oninput="renderHistory()" autocomplete="off"><div id="chatHistory"></div>
+     <div class="drawer-quick">
+      <button type="button" onclick="toggleHistory(false);openPanelById('panel-plan')">🎟️ Mon abonnement</button>
+      <a href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener">Rejoindre Discord</a>
+      <button type="button" onclick="toggleHistory(false);openPanelById('panel-profile')">⚙️ Paramètres</button>
+      <button type="button" onclick="toggleHistory(false);logout()">Se déconnecter</button>
+     </div>
+     <details class="drawer-more">
+      <summary>Mes projets et plus</summary>
      <h3>👑 Owner</h3>
      <div class="owner-card" aria-label="Owner sniko">
       <img src="owner.jpg" alt="Photo de profil de sniko">
@@ -958,10 +974,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
        <span class="owner-role">Owner</span>
       </span>
      </div>
-     <h3>Mon compte</h3>
      <div class="drawer-quick">
-      <button type="button" onclick="toggleHistory(false);openPanelById('panel-profile')">👤 Mon profil</button>
-      <button type="button" onclick="toggleHistory(false);openPanelById('panel-plan')">🎟️ Mon abonnement</button>
       <button type="button" onclick="toggleHistory(false);showView('offres')">Offres 0 € · 9,99 € · 29,99 € · 49,99 €</button>
       <button type="button" onclick="toggleHistory(false);openExPage()">MENTORA EX IA — mes modes</button>
      </div>
@@ -986,6 +999,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
       <button type="button" onclick="createIndependentProject('code')">＋ Application</button>
      </div>
      <div class="project-lib" id="projectLibrary"><p class="empty">Aucun projet pour le moment.</p></div>
+     </details>
      <button class="exit-lia" onclick="exitLia()">Sortir de Mentora Ex</button>
     </aside>
     <div class="gpt">
@@ -1004,7 +1018,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);openPanelById('panel-plan')">🎟️ Mon abonnement</button>
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);showView('offres')">Offres — 0 € à 49,99 €</button>
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);openExPage()">MENTORA EX IA — mes modes</button>
-       <button type="button" role="menuitem" onclick="toggleChatMenu(false);toggleHistory(true)">Mes projets et conversations</button><button type="button" role="menuitem" onclick="toggleChatMenu(false);logout()">Se déconnecter</button>
+       <button type="button" role="menuitem" onclick="toggleChatMenu(false);toggleHistory(true)">Mes projets et conversations</button><a role="menuitem" href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener" onclick="toggleChatMenu(false)">Rejoindre Discord</a><button type="button" role="menuitem" onclick="toggleChatMenu(false);logout()">Se déconnecter</button>
       </div>
      </div>
      <div class="chat-log" id="chatLog"></div>
@@ -2694,6 +2708,8 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
     "- Projet complexe : annonce un mini-plan en étapes, réalise-le entièrement étape par étape dans la même réponse, puis dis comment tester et quelle modification demander ensuite. Ne t'arrête pas au plan.",
     "- Agent autonome : avant de livrer, relis la demande point par point, vérifie ton résultat, corrige toi-même les erreurs trouvées, anticipe l'étape suivante utile sans l'imposer. Si une information manque vraiment, pose des questions courtes et adaptées ; sinon avance. Ne mélange jamais les instructions, la mémoire ou les fichiers de deux projets différents.",
     "- Demande mal formulée, fautes, phrases très courtes ou dictée : comprends l’intention probable, reformule-la en une phrase courte si utile, puis agis. Ne corrige jamais l’utilisateur sur son écriture et ne bloque pas pour une faute.",
+    "- Honnêteté : reconnais tes limites et signale clairement quand un outil externe n'est pas connecté (paiement, publication Roblox/Discord, accès à un compte) au lieu de prétendre l'avoir fait. Demande une autorisation avant toute action sensible ou irréversible.",
+    "- Ne redemande jamais une information déjà donnée dans la conversation, la mémoire ou le projet actif ; utilise-la. Adapte ton niveau : pédagogique et simple pour l'école, professionnel pour le travail, direct et court si on te demande une réponse courte.",
     "- Réflexion avant réponse : pour une demande complexe, construis un plan interne, vérifie les contraintes, les cas limites et la cohérence avant de livrer. Montre seulement le résultat utile, pas un faux raisonnement décoratif.",
     "- Mémoire utile : retiens décisions, préférences et corrections ; si une nouvelle info contredit l'ancienne, la nouvelle gagne. Si l'utilisateur dit d'oublier quelque chose, confirme et ne l'utilise plus dans la suite.",
     "- Modification : compare avant/après, change uniquement ce qui est demandé, garde le reste, puis résume précisément ce qui a changé et comment le tester.",
@@ -3467,7 +3483,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=114";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=115";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
