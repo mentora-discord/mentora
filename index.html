@@ -229,6 +229,9 @@ body.lia-mode .gpt-note{flex:0 0 auto}
 .gpt .msg iframe.site-preview{width:100%;height:min(70dvh,640px);border:1px solid #e5e5e5;border-radius:16px;background:#fff;display:block}
 .gpt .msg img.gen-img{max-width:100%;height:auto;border-radius:16px;display:block}
 .gpt .msg .gen-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}.gpt .msg .gen-grid img{width:100%}.gpt .msg .gen-dl{display:inline-block;margin:8px 0 4px;font-weight:700}
+.gen-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.gen-actions a,.gen-actions button{border:1px solid rgba(167,139,250,.45);background:rgba(124,58,237,.14);color:inherit;border-radius:999px;padding:8px 13px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.gen-loading{width:min(520px,100%);aspect-ratio:1;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(110deg,rgba(124,58,237,.16) 8%,rgba(167,139,250,.38) 18%,rgba(124,58,237,.16) 33%);background-size:200% 100%;animation:genShimmer 1.5s linear infinite;display:flex;align-items:flex-end;padding:18px;box-sizing:border-box}
+.gen-loading span{font-weight:750;text-shadow:0 1px 8px rgba(0,0,0,.45)}@keyframes genShimmer{to{background-position-x:-200%}}@media(prefers-reduced-motion:reduce){.gen-loading{animation:none}}
 .gpt details.site-code{margin-top:12px;border:1px solid #e5e5e5;border-radius:14px;padding:10px 14px;background:#fafafa}
 .gpt details.site-code summary{cursor:pointer;font-weight:700}
 .gpt details.site-code pre{background:#0d1117;color:#e6edf3;padding:14px;border-radius:12px;overflow:auto;font-size:.82rem;white-space:pre}
@@ -2359,7 +2362,10 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
     const d=document.createElement("div");d.className="msg "+m.who;if(m.mid)d.dataset.mid=m.mid;
     if(m.who==="ai"){
       const fmt=mentoraFmt;
-      if(isMentoraWaiting(m.text)){
+      if(/Mentora Ex crée (ton|tes)/.test(m.text)){
+        d.setAttribute("role","status");d.setAttribute("aria-label","Mentora génère ton image");
+        d.innerHTML='<div class="gen-loading"><span>Génération de ton image…</span></div>';
+      }else if(isMentoraWaiting(m.text)){
         d.classList.add("typing-bubble");d.setAttribute("role","status");d.setAttribute("aria-label","Mentora est en train d'écrire");
         d.innerHTML='<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
       }else{const hm=m.text.match(/```\s*html\s*([\s\S]*?)```/i)||(/<!DOCTYPE html|<html[\s>]/i.test(m.text)?[m.text,m.text]:null);
@@ -2387,7 +2393,11 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
         m.images.forEach((src,i)=>{
           const box=document.createElement("div");
           const im=document.createElement("img");im.className="gen-img";im.alt="Image créée par Mentora Ex";im.src=src;box.appendChild(im);
-          const dl=document.createElement("a");dl.className="gen-dl";dl.href=src;dl.download="mentora-image-"+(i+1)+".jpg";dl.textContent="⬇ Télécharger"+(m.images.length>1?" l'image "+(i+1):" l'image");box.appendChild(dl);
+          const actions=document.createElement("div");actions.className="gen-actions";
+          const dl=document.createElement("a");dl.href=src;dl.download="mentora-image-"+(i+1)+".jpg";dl.textContent="Télécharger";actions.appendChild(dl);
+          const regen=document.createElement("button");regen.type="button";regen.textContent="Régénérer";regen.onclick=()=>{const ci=$("chatInput");if(!ci||chatBusy)return;ci.value=m.imageRequest||"Crée une nouvelle version de cette image";autoGrowChat();$("formChat").requestSubmit()};actions.appendChild(regen);
+          const modify=document.createElement("button");modify.type="button";modify.textContent="Modifier";modify.onclick=()=>{const ci=$("chatInput");if(!ci)return;ci.value="Modifie cette image : ";autoGrowChat();ci.focus()};actions.appendChild(modify);
+          box.appendChild(actions);
           grid.appendChild(box);
         });
         d.appendChild(grid);
@@ -2527,6 +2537,7 @@ function addMsg(who,text,images,docs,chatId,extra){
   if(Array.isArray(docs)&&docs.length)msg.docs=docs.map(d=>typeof d==="string"?d:d.name);
   if(extra&&extra.brief)msg.brief=extra.brief;
   if(extra&&extra.discordInvite)msg.discordInvite=true;
+  if(extra&&extra.imageRequest)msg.imageRequest=extra.imageRequest;
   c.messages.push(msg);c.updatedAt=Date.now();
   if(who==="me"&&!c.titleCustom)c.title=summaryTitle3(c)||(msg.docs?"Document "+msg.docs[0]:"Photos envoyées");
   saveChats(chats);renderHistory();renderChatLog();
@@ -3071,19 +3082,20 @@ function imageRequest(text,uploaded){
   if(/(pas d'image|sans image|ne cree pas|n'en cree pas|pas de miniature|sans miniature)/.test(low))return null;
   if(/(prompt|comment|pourquoi)/.test(low))return null;
   if(/(site|page web|application|appli|bot discord|serveur discord)/.test(low)&&!/(miniature|minia|logo)/.test(low))return null;
-  const noun=/(image|miniature|minia|logo|affiche|illustration|dessin|personnage|photo)/.test(low);
+  const noun=/(image|miniature|minia|logo|affiche|illustration|dessin|personnage|photo|sticker)/.test(low);
   const verb=/(cree|creer|fais|fait|genere|generer|dessine|dessiner|imagine|produis|fabrique|montre|veux)/.test(low);
-  if(!((noun&&verb)||/(dessine|dessiner)/.test(low)))return null;
-  return {count:/\b(2|deux)\s+(images?|miniatures?|minias?|logos?|affiches?|illustrations?|dessins?)\b/.test(low)?2:1,miniature:/(miniature|minia)/.test(low)};
+  const modify=/(modifie|modifier|change|changer|refais|refaire|transforme|rends|mets|ajoute|enleve|retire)/.test(low)&&/(image|cette|elle|la|couleur|fond|style|logo|miniature|affiche)/.test(low);
+  if(!((noun&&verb)||/(dessine|dessiner)/.test(low)||modify))return null;
+  return {count:/\b(2|deux)\s+(images?|miniatures?|minias?|logos?|affiches?|illustrations?|dessins?)\b/.test(low)?2:1,miniature:/(miniature|minia)/.test(low),logo:/logo/.test(low),anime:/anime|manga/.test(low),poster:/affiche|publicitaire|poster/.test(low),modify};
 }
 async function imagePrompts(text,req,uploaded,chatId,signal){
   text=String(text||"").slice(0,2000);
-  const suffix=req.miniature?", YouTube thumbnail composition, huge focal subject in the foreground, vivid colors, strong contrast, readable at small size, no text unless explicitly requested":", high quality, highly detailed, vivid colors, beautiful lighting";
+  const suffix=req.miniature?", YouTube thumbnail composition, huge focal subject in the foreground, vivid colors, strong contrast, readable at small size, no text unless explicitly requested":req.logo?", professional vector logo design, clean shapes, centered, plain background, no mockup, no watermark":req.anime?", polished anime illustration, expressive character design, clean line art, vibrant cinematic lighting":req.poster?", professional advertising poster composition, strong focal point, premium layout, no watermark":", photorealistic when appropriate, high quality, highly detailed, vivid colors, beautiful lighting";
   const fallback=Array.from({length:req.count},(_,i)=>text+suffix+(i?", different composition and camera angle":""));
   try{
     const chats=loadChats(),c=chats.find(x=>x.id===(chatId||currentChatId));
     const context=c?c.messages.slice(-6).filter(m=>!/^Mentora Ex (écrit|crée)/.test(m.text)).map(m=>(m.who==="me"?"Utilisateur: ":"Mentora Ex: ")+m.text).join("\n"):"";
-    const instruction="Transforme la demande en "+req.count+" prompt(s) d'image en anglais, tres detaille(s), pour le modele FLUX. Reponds uniquement avec le ou les prompts separes par |||, sans numero, sans guillemets, sans explication. Chaque prompt decrit sujet, style demande ou photorealiste, lumiere, couleurs et details."+(req.miniature?" C'est une miniature YouTube : composition pensee miniature, sujet enorme au premier plan, couleurs vives, contraste fort, lisible en petit, aucun texte sauf si demande explicitement.":"")+(req.count===2?" Les 2 prompts doivent etre deux versions differentes et complementaires du meme sujet, pour choisir la meilleure miniature.":"")+(uploaded&&uploaded.length?" Une photo est jointe : base les prompts sur ce qu'elle montre.":"")+"\nContexte recent:\n"+context+"\nDemande: "+text;
+    const instruction="Transforme la demande en "+req.count+" prompt(s) d'image en anglais, tres detaille(s), pour le modele FLUX. Reponds uniquement avec le ou les prompts separes par |||, sans numero, sans guillemets, sans explication. Chaque prompt decrit sujet, style demande ou photorealiste, lumiere, couleurs et details."+(req.miniature?" C'est une miniature YouTube : composition pensee miniature, sujet enorme au premier plan, couleurs vives, contraste fort, lisible en petit, aucun texte sauf si demande explicitement.":"")+(req.count===2?" Les 2 prompts doivent etre deux versions differentes et complementaires du meme sujet, pour choisir la meilleure miniature.":"")+(uploaded&&uploaded.length?" Une photo est jointe : base les prompts sur ce qu'elle montre.":"")+(req.modify?" C'est une modification de la dernière image de la conversation : conserve son sujet et sa composition, applique uniquement le changement demandé.":"")+"\nContexte recent:\n"+context+"\nDemande: "+text;
     const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
     const timer=ctrl?setTimeout(()=>ctrl.abort(),12000):null;
     const onAbort=()=>{if(ctrl)ctrl.abort()};
@@ -3397,7 +3409,7 @@ $("formChat").addEventListener("submit", e=>{
   }
   if(imgReq){
     runFlow(imgReq.count===2?" Mentora Ex crée tes 2 images…":" Mentora Ex crée ton image…",()=>createImages(text,imgReq,uploaded,originChatId,signal),90000,
-      (images,target)=>{if(images.length<imgReq.count)refundUsage(4,u,charge);replaceLastAi(images.length===2?"Voici tes 2 images  Tu peux les télécharger pour ta miniature.":"Voici ton image ",images,target,token)},
+      (images,target)=>{if(images.length<imgReq.count)refundUsage(4,u,charge);replaceLastAi(images.length===2?"Voici tes 2 images.":"Voici ton image.",images,target,token,{imageRequest:text})},
       (err,target)=>{refundOnce(cost);replaceLastAi(stopped()?"■ Arrêté. Ton utilisation est remboursée.":String(err&&err.message)==="send-deadline"?"⏰ La création d'image a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Je relance la création d'image : renvoie ta demande et je te la génère tout de suite.",null,target,token)});
     return;
   }
@@ -3485,7 +3497,7 @@ function streamRenderAi(target,partial,token){
     if(node)paintStreamNode(node,_streamShownText[target.mid]);
   },30);
 }
-function replaceLastAi(t,images,target,token){
+function replaceLastAi(t,images,target,token,extra){
   if(token&&token!==activeSendToken)return;
   clearInterval(typingTimer);
   const animSeq=++_streamAnimSeq;
@@ -3501,6 +3513,7 @@ function replaceLastAi(t,images,target,token){
   delete _streamWantedText[target.mid];delete _streamShownText[target.mid];delete _streamLastPaint[target.mid];
   found.msg.text=t;
   if(Array.isArray(images)&&images.length)found.msg.images=images;
+  if(extra&&extra.imageRequest)found.msg.imageRequest=extra.imageRequest;
   saveChats(found.chats);
   if(currentChatId!==target.chatId){renderHistory();return}
   const text=String(t||"");
