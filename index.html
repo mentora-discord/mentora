@@ -674,7 +674,7 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
 <div class="view" id="view-register">
  <div class="auth-box">
   <h2>Créer un compte</h2>
-  <p class="mut">Gratuit, sans carte bancaire. <span class="badge b-demo">DÉMO LOCALE</span></p>
+  <p class="mut">Gratuit, sans carte bancaire. <span class="badge">COMPTE SYNCHRONISÉ</span></p>
   <form id="formRegister">
    <label for="regPseudo">Pseudonyme</label>
    <input id="regPseudo" required maxlength="30" placeholder="Ton pseudo MENTORA">
@@ -713,7 +713,7 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
 <div class="view" id="view-login">
  <div class="auth-box">
   <h2>Se connecter</h2>
-  <p class="mut">Content de te revoir 👋 <span class="badge b-demo">compte local · démo</span></p>
+  <p class="mut">Content de te revoir 👋 <span class="badge">compte synchronisé</span></p>
   <div class="login-benefits">
    <b>Mentora Ex, la nouvelle IA française</b>
    <ul>
@@ -723,7 +723,7 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
     <li>Modes MENTORA EX IA : ChatGPT, ??? et Claude selon ta formule</li>
    </ul>
    <div class="login-offers"><span>Gratuit 0 €</span><span>9,99 €</span><span>29,99 €</span><span>49,99 € illimité</span><button type="button" onclick="showView('offres')">Voir les offres</button></div>
-   <p style="color:var(--mut);font-size:.82rem;margin-top:10px">Compte enregistré dans ce navigateur pour la démo. Paiements réels en attente du prestataire : aucun faux achat.</p>
+   <p style="color:var(--mut);font-size:.82rem;margin-top:10px">Compte Supabase : conversations, projets et mémoire synchronisés entre tes appareils. Hors ligne, Mentora garde une copie locale. Paiements réels en attente : aucun faux achat.</p>
   </div>
   <form id="formLogin">
    <label for="logEmail">Adresse e-mail</label>
@@ -745,7 +745,7 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
 <div class="view" id="view-forgot">
  <div class="auth-box">
   <h2>Mot de passe oublié</h2>
-  <p class="mut">Entre ton e-mail, on t'envoie un code. <span class="badge b-demo">DÉMO</span>Le code s'affichera ici ; en production il partira par e-mail depuis l'adresse MENTORA.</p>
+  <p class="mut">Entre ton e-mail : Supabase t'enverra un lien sécurisé pour choisir un nouveau mot de passe.</p>
   <form id="formForgot">
    <label for="forgotEmail">Adresse e-mail</label>
    <input id="forgotEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required placeholder="toi@exemple.com">
@@ -1118,6 +1118,230 @@ function updateSessionEmail(email){
 }
 function togglePass(id,btn){const i=$(id);if(!i)return;const show=i.type==="password";i.type=show?"text":"password";btn.textContent=show?"Masquer":"Voir";btn.setAttribute("aria-label",show?"Masquer le mot de passe":"Afficher le mot de passe");btn.setAttribute("aria-pressed",show?"true":"false")}
 function currentUser(){ const e=sessionEmail(); return loadUsers().find(u=>u.email===e)||null }
+
+/* ---------- v104 : backend Supabase réel (auth + synchro) ----------
+   Clé publishable publique uniquement. Aucune clé secrète ici.
+   RLS : chaque utilisateur ne lit/écrit que ses propres lignes.
+   Hors ligne : la copie locale continue de fonctionner, synchro reprise ensuite. */
+const SB_URL="https://mmfmoutpgzgnnqqfhczw.supabase.co";
+const SB_KEY="sb_publishable_aiKvVZk3tyuH7IyOXFSPSw_VFaYukiX";
+const SB_SESSION_KEY="mentora_sb_session_v1";
+let _cloudSyncTimer=null,_cloudSyncing=false,_cloudDirty=false,_cloudReady=false;
+function sbSession(){
+  for(const store of [localStorage,sessionStorage]){
+    try{const v=JSON.parse(store.getItem(SB_SESSION_KEY)||"null");if(v&&v.access_token&&v.user&&v.user.id)return v}catch(e){}
+  }
+  return null;
+}
+function sbStoreSession(data,trust){
+  if(!data||!data.access_token)return null;
+  const sess={access_token:data.access_token,refresh_token:data.refresh_token||null,
+    expires_at:data.expires_at||(Date.now()/1000+(data.expires_in||3600)),user:data.user||null};
+  const raw=JSON.stringify(sess);
+  try{
+    if(trust===false){sessionStorage.setItem(SB_SESSION_KEY,raw);localStorage.removeItem(SB_SESSION_KEY)}
+    else{localStorage.setItem(SB_SESSION_KEY,raw);sessionStorage.removeItem(SB_SESSION_KEY)}
+  }catch(e){}
+  return sess;
+}
+function sbClearSession(){try{localStorage.removeItem(SB_SESSION_KEY);sessionStorage.removeItem(SB_SESSION_KEY)}catch(e){}}
+async function sbFetch(path,opts){
+  opts=opts||{};
+  const sess=sbSession();
+  const headers=Object.assign({"apikey":SB_KEY,"Content-Type":"application/json"},opts.headers||{});
+  if(opts.auth!==false&&sess)headers["Authorization"]="Bearer "+sess.access_token;
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const r=await fetch(SB_URL+path,{method:opts.method||"GET",headers,
+      body:opts.body==null?undefined:JSON.stringify(opts.body),signal:ctrl.signal});
+    const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(e){data=txt}
+    if(!r.ok){const err=new Error((data&&(data.msg||data.message||data.error_description||data.error))||("HTTP "+r.status));err.status=r.status;err.data=data;throw err}
+    return data;
+  }finally{clearTimeout(timer)}
+}
+async function sbRefreshIfNeeded(force){
+  const sess=sbSession();if(!sess)return null;
+  if(!force&&sess.expires_at&&Date.now()/1000<sess.expires_at-60)return sess;
+  if(!sess.refresh_token)return sess;
+  const trust=!!localStorage.getItem(SB_SESSION_KEY);
+  const data=await sbFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",auth:false,body:{refresh_token:sess.refresh_token}});
+  if(data&&data.access_token&&!data.user)data.user=sess.user;
+  return sbStoreSession(data,trust);
+}
+const SB_PLAN_TO_LOCAL={gratuit:"gratuit",p999:"plus",p2999:"pro",p4999:"unlimited",patron:"unlimited"};
+function sbEnsureLocalUser(authUser,profile,pseudo,password){
+  const email=String(authUser.email||"").trim().toLowerCase();
+  const users=loadUsers();let u=users.find(x=>x.email===email);
+  if(!u){u={pseudo:pseudo||(profile&&profile.pseudo)||email.split("@")[0],email,plan:"gratuit",
+    created:(profile&&profile.created_at)||new Date().toISOString(),features:[],requests:[]};users.push(u)}
+  u.cloudId=authUser.id;u.cloud=true;delete u.cloudPending;
+  if(profile){
+    if(profile.pseudo)u.pseudo=profile.pseudo;
+    /* Le plan serveur fait foi. Patron : seul l'e-mail Patron a les droits Patron,
+       un plan "patron" en base ne donne pas l'admin à un autre e-mail. */
+    u.plan=(profile.plan==="patron"&&email!==PATRON_EMAIL)?"gratuit":(SB_PLAN_TO_LOCAL[profile.plan]||"gratuit");
+    u.planUntil=profile.plan_until?Date.parse(profile.plan_until):null;
+    if(Array.isArray(profile.ex_modes))u.exModes=profile.ex_modes.filter(m=>EX_MODES[m]);
+  }
+  if(isPatronUser(u))u.plan="unlimited";
+  normalizeExModes(u);
+  const finish=()=>{saveUsers(users);return u};
+  if(password)return sha256(password).then(h=>{u.passHash=h;return finish()});
+  return Promise.resolve(finish());
+}
+async function sbFetchProfile(authUser,pseudo){
+  const rows=await sbFetch("/rest/v1/profiles?id=eq."+encodeURIComponent(authUser.id)+"&select=*");
+  let profile=Array.isArray(rows)?rows[0]:null;
+  if(profile&&pseudo&&!profile.pseudo){
+    try{await sbFetch("/rest/v1/profiles?id=eq."+encodeURIComponent(authUser.id),
+      {method:"PATCH",headers:{"Prefer":"return=minimal"},body:{pseudo}});profile.pseudo=pseudo}catch(e){}
+  }
+  return profile;
+}
+function cloudDeletedKey(email){return "mentora_cloud_deleted_"+email}
+function cloudDeleted(email){try{const v=JSON.parse(localStorage.getItem(cloudDeletedKey(email))||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function sbUuid(){return crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&0x3|0x8)).toString(16)})}
+function cloudChatMessages(c){
+  return (c.messages||[]).slice(-300).map(m=>{
+    const o={mid:m.mid,who:m.who,text:String(m.text||"").slice(0,20000)};
+    const imgs=(Array.isArray(m.images)?m.images:[]).filter(x=>typeof x==="string"&&(x.startsWith("https://")||x.length<200000));
+    if(imgs.length)o.images=imgs;
+    if(Array.isArray(m.docs))o.docs=m.docs.slice(0,3);
+    return o;
+  });
+}
+const SB_PROJECT_KIND={site:"site",roblox:"roblox",discord:"discord-plan",bot:"discord-bot",javascript:"code",python:"code",code:"code"};
+const SB_SLOT_KIND={"discord-plan":"discord","discord-bot":"bot"};
+async function sbPullAll(){
+  const sess=await sbRefreshIfNeeded(false);if(!sess)return false;
+  const email=String(sess.user.email||"").toLowerCase();
+  const deleted=new Set(cloudDeleted(email));
+  const [profile,convs,projs]=await Promise.all([
+    sbFetchProfile(sess.user),
+    sbFetch("/rest/v1/conversations?user_id=eq."+sess.user.id+"&select=*&order=updated_at.desc&limit=60"),
+    sbFetch("/rest/v1/projects?user_id=eq."+sess.user.id+"&select=*&order=updated_at.desc&limit=50")
+  ]);
+  await sbEnsureLocalUser(sess.user,profile);
+  /* Conversations : fusion par cloudId, la plus récente gagne */
+  let chats=loadChats();const byCloud=new Map(chats.filter(c=>c.cloudId).map(c=>[c.cloudId,c]));
+  (Array.isArray(convs)?convs:[]).forEach(row=>{
+    if(deleted.has(row.id))return;
+    const remoteUpdated=Date.parse(row.updated_at)||0;
+    const local=byCloud.get(row.id);
+    const remote={id:local?local.id:(remoteUpdated||Date.now()),cloudId:row.id,updatedAt:remoteUpdated,
+      title:row.title||"Nouvelle conversation",messages:Array.isArray(row.messages)?row.messages:[]};
+    if(local){if(remoteUpdated>(local.updatedAt||0))Object.assign(local,remote)}
+    else chats.push(remote);
+  });
+  chats.sort((a,b)=>(b.updatedAt||b.id||0)-(a.updatedAt||a.id||0));
+  try{localStorage.setItem(chatsKey(),JSON.stringify(chats.slice(0,60)))}catch(e){}
+  if(!currentChatId||!chats.some(c=>c.id===currentChatId))currentChatId=chats.length?chats[0].id:null;
+  /* Projets + mémoire (ligne document spéciale, jamais affichée comme projet) */
+  const store=loadProjects();let memoryRow=null;
+  (Array.isArray(projs)?projs:[]).forEach(row=>{
+    if(row.kind==="document"&&row.title==="__mentora_memory__"){memoryRow=row;return}
+    let slot=SB_SLOT_KIND[row.kind]||row.kind;
+    let title=row.title||"Projet Mentora";
+    const m=title.match(/^\[(javascript|python|code)\]\s*(.*)$/);
+    if(row.kind==="code"&&m){slot=m[1];title=m[2]}
+    const remoteUpdated=Date.parse(row.updated_at)||0;
+    const local=store.slots[slot];
+    if(!local||remoteUpdated>(local.updatedAt||0)){
+      store.slots[slot]={title,code:row.content||"",kind:slot,versions:Array.isArray(row.versions)?row.versions:[],
+        updatedAt:remoteUpdated,cloudId:row.id};
+    }else if(local&&!local.cloudId)local.cloudId=row.id;
+  });
+  try{localStorage.setItem(projectsKey(),JSON.stringify(store))}catch(e){}
+  if(memoryRow){
+    try{
+      const mem=JSON.parse(memoryRow.content||"{}");
+      const localMem=localStorage.getItem("lia_memoire_"+email)||"";
+      if(mem.memory&&mem.memory!==localMem)localStorage.setItem("lia_memoire_"+email,mem.memory);
+      if(mem.corrections)localStorage.setItem("lia_corrections_"+email,mem.corrections);
+      window._cloudMemoryId=memoryRow.id;
+    }catch(e){}
+  }
+  _cloudReady=true;
+  return true;
+}
+async function sbPushAll(){
+  const sess=await sbRefreshIfNeeded(false);if(!sess)return false;
+  const email=String(sess.user.email||"").toLowerCase();
+  if(sessionEmail()!==email)return false;
+  /* Suppressions de conversations */
+  const deleted=cloudDeleted(email);
+  for(const id of deleted){
+    await sbFetch("/rest/v1/conversations?id=eq."+encodeURIComponent(id)+"&user_id=eq."+sess.user.id,{method:"DELETE"});
+  }
+  if(deleted.length)try{localStorage.removeItem(cloudDeletedKey(email))}catch(e){}
+  /* Conversations */
+  const chats=loadChats();let chatsChanged=false;
+  const convRows=chats.slice(0,60).map(c=>{
+    if(!c.cloudId){c.cloudId=sbUuid();chatsChanged=true}
+    return{id:c.cloudId,user_id:sess.user.id,title:String(c.title||"Nouvelle conversation").slice(0,200),
+      messages:cloudChatMessages(c),updated_at:new Date(c.updatedAt||Date.now()).toISOString()};
+  });
+  if(convRows.length)await sbFetch("/rest/v1/conversations?on_conflict=id",
+    {method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:convRows});
+  if(chatsChanged)try{localStorage.setItem(chatsKey(),JSON.stringify(chats))}catch(e){}
+  /* Projets + mémoire */
+  const store=loadProjects();let storeChanged=false;const projRows=[];
+  Object.keys(store.slots).forEach(slot=>{
+    const pr=store.slots[slot];if(!pr||!pr.code)return;
+    if(!pr.cloudId){pr.cloudId=sbUuid();storeChanged=true}
+    const kind=SB_PROJECT_KIND[slot]||"code";
+    const title=(kind==="code"?"["+slot+"] ":"")+String(pr.title||"Projet Mentora").slice(0,180);
+    projRows.push({id:pr.cloudId,user_id:sess.user.id,kind,title,content:String(pr.code).slice(0,500000),
+      versions:(pr.versions||[]).slice(-10),updated_at:new Date(pr.updatedAt||Date.now()).toISOString()});
+  });
+  const memContent=JSON.stringify({memory:localStorage.getItem("lia_memoire_"+email)||"",
+    corrections:localStorage.getItem("lia_corrections_"+email)||""});
+  if(!window._cloudMemoryId)window._cloudMemoryId=localStorage.getItem("mentora_cloud_memory_id_"+email)||sbUuid();
+  try{localStorage.setItem("mentora_cloud_memory_id_"+email,window._cloudMemoryId)}catch(e){}
+  projRows.push({id:window._cloudMemoryId,user_id:sess.user.id,kind:"document",title:"__mentora_memory__",
+    content:memContent,versions:[],updated_at:new Date().toISOString()});
+  await sbFetch("/rest/v1/projects?on_conflict=id",
+    {method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:projRows});
+  if(storeChanged)try{localStorage.setItem(projectsKey(),JSON.stringify(store))}catch(e){}
+  /* Pseudo + modes choisis seulement : jamais le plan depuis le navigateur */
+  const u=currentUser();
+  if(u)try{await sbFetch("/rest/v1/profiles?id=eq."+sess.user.id,
+    {method:"PATCH",headers:{"Prefer":"return=minimal"},body:{pseudo:u.pseudo,ex_modes:exSelectedModes(u)}})}catch(e){}
+  return true;
+}
+function scheduleCloudSync(){
+  if(!sbSession())return;
+  _cloudDirty=true;clearTimeout(_cloudSyncTimer);
+  _cloudSyncTimer=setTimeout(()=>{cloudSyncNow()},1200);
+}
+async function cloudSyncNow(){
+  if(_cloudSyncing||!sbSession())return;
+  _cloudSyncing=true;_cloudDirty=false;
+  try{await sbPushAll()}
+  catch(e){_cloudDirty=true;/* hors ligne : copie locale gardée, reprise au prochain enregistrement */}
+  finally{_cloudSyncing=false;if(_cloudDirty)scheduleCloudSync()}
+}
+async function sbAfterAuth(authData,pseudo,password,trust){
+  const sess=sbStoreSession(authData,trust);
+  const authUser=(authData&&authData.user)||sess.user;
+  const profile=await sbFetchProfile(authUser,pseudo).catch(()=>null);
+  const u=await sbEnsureLocalUser(authUser,profile,pseudo,password);
+  writeSession(u.email,trust!==false);
+  try{await sbPullAll()}catch(e){/* hors ligne : on continue en local */}
+  scheduleCloudSync();
+  refreshNav();
+  return u;
+}
+function sbAuthError(err){
+  const m=String((err&&err.message)||"");
+  if(/invalid login credentials/i.test(m))return "E-mail ou mot de passe incorrect.";
+  if(/already registered|already exists/i.test(m))return "Un compte existe déjà avec cet e-mail. Connecte-toi !";
+  if(/password.*(short|least|characters)/i.test(m))return "Mot de passe trop court : 6 caractères minimum.";
+  if(/email.*invalid|invalid.*email/i.test(m))return "Adresse e-mail invalide.";
+  if(/rate limit|too many/i.test(m))return "Trop d'essais. Attends une minute puis réessaie.";
+  return "Connexion au serveur impossible pour le moment. Réessaie dans un instant.";
+}
+
 async function sha256(txt){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
@@ -1251,7 +1475,7 @@ function refreshNav(){
   applyLang();
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) }
-function logout(){ try{if(voiceRec){voiceRec.onresult=null;voiceRec.stop();voiceRec=null}if(window.speechSynthesis)speechSynthesis.cancel();wantedPlan=null;const wf2=$("workFiles");if(wf2){wf2.innerHTML="";wf2.classList.remove("show")}const hs=$("histSearch");if(hs)hs.value=""}catch(e){} try{activeSendToken++;chatBusy=false;stopToken=0;if(activeAbort)activeAbort.abort();activeAbort=null;setSendBusy(false);workState.gen++;workState.fixGen++;workState.testId++;if(siteRun){siteRun.cancelled=true;siteRun.ctrl.abort()}}catch(e){} clearSession(); try{clearPhoto();clearDocs();toggleDrawer(false);toggleHistory(false);toggleWorkPanel(false)}catch(e){} const ci=$("chatInput"); if(ci)ci.value=""; const wc=$("workCode"); if(wc)wc.value=""; const wf=$("workFrame"); if(wf)wf.srcdoc=""; const cl=$("chatLog"); if(cl)cl.innerHTML=""; currentChatId=null; try{lastSiteRequest=null}catch(e){} refreshNav(); showView("login") }
+function logout(){ try{const _s=sbSession();if(_s)sbFetch("/auth/v1/logout",{method:"POST"}).catch(()=>{});sbClearSession()}catch(e){} try{if(voiceRec){voiceRec.onresult=null;voiceRec.stop();voiceRec=null}if(window.speechSynthesis)speechSynthesis.cancel();wantedPlan=null;const wf2=$("workFiles");if(wf2){wf2.innerHTML="";wf2.classList.remove("show")}const hs=$("histSearch");if(hs)hs.value=""}catch(e){} try{activeSendToken++;chatBusy=false;stopToken=0;if(activeAbort)activeAbort.abort();activeAbort=null;setSendBusy(false);workState.gen++;workState.fixGen++;workState.testId++;if(siteRun){siteRun.cancelled=true;siteRun.ctrl.abort()}}catch(e){} clearSession(); try{clearPhoto();clearDocs();toggleDrawer(false);toggleHistory(false);toggleWorkPanel(false)}catch(e){} const ci=$("chatInput"); if(ci)ci.value=""; const wc=$("workCode"); if(wc)wc.value=""; const wf=$("workFrame"); if(wf)wf.srcdoc=""; const cl=$("chatLog"); if(cl)cl.innerHTML=""; currentChatId=null; try{lastSiteRequest=null}catch(e){} refreshNav(); showView("login") }
 
 /* ---------- Inscription + vérification ---------- */
 $("formRegister").addEventListener("submit", async e=>{
@@ -1259,15 +1483,30 @@ $("formRegister").addEventListener("submit", async e=>{
   const pseudo=$("regPseudo").value.trim(), email=$("regEmail").value.trim().toLowerCase();
   const p1=$("regPass").value, p2=$("regPass2").value;
   if(p1!==p2) return showErr("regErr","Les deux mots de passe ne sont pas identiques.");
-  const users=loadUsers();
-  if(email===PATRON_EMAIL && !users.some(u=>u.email===email)) return showErr("regErr","Ce compte Patron se connecte, il ne se crée pas ici.");
-  if(users.some(u=>u.email===email)) return showErr("regErr","Un compte existe déjà avec cet e-mail. Connecte-toi !");
-  users.push({pseudo,email,passHash:await sha256(p1),plan:"gratuit",patron:email===PATRON_EMAIL,created:new Date().toISOString(),features:[],requests:[]});
-  saveUsers(users);
-  pendingVerify={email,code:newCode(),tries:0,trust:$("regTrust").checked};
-  $("verifyCodeShow").textContent=pendingVerify.code;
-  $("verifyInput").value=""; showErr("verifyErr","");
-  showView("verify");
+  if(email===PATRON_EMAIL) return showErr("regErr","Ce compte Patron se connecte, il ne se crée pas ici.");
+  try{
+    const data=await sbFetch("/auth/v1/signup",{method:"POST",auth:false,body:{email,password:p1,data:{pseudo}}});
+    if(data&&data.access_token){
+      await sbAfterAuth(data,pseudo,p1,$("regTrust").checked);
+      mentoraToast("✅ Compte créé et synchronisé. Bienvenue "+pseudo+" !");
+      if(wantChat){wantChat=false;wantedPlan=null;openChat();return}
+      if(wantedPlan&&wantedPlan!=="gratuit"){openPanelById("panel-plan");showPayment();return}
+      wantedPlan=null;openChat();return;
+    }
+    showErr("regErr","Compte créé : confirme ton e-mail depuis ta boîte mail, puis connecte-toi.");
+    showView("login");return;
+  }catch(err){
+    if(err&&err.status) return showErr("regErr",sbAuthError(err));
+    const users=loadUsers();
+    if(users.some(u=>u.email===email)) return showErr("regErr","Un compte local existe déjà avec cet e-mail. Connecte-toi !");
+    users.push({pseudo,email,passHash:await sha256(p1),plan:"gratuit",cloudPending:true,created:new Date().toISOString(),features:[],requests:[]});
+    saveUsers(users);
+    pendingVerify={email,code:newCode(),tries:0,trust:$("regTrust").checked};
+    $("verifyCodeShow").textContent=pendingVerify.code;
+    $("verifyInput").value=""; showErr("verifyErr","");
+    mentoraToast("Hors ligne : compte local créé sur cet appareil, il sera synchronisé dès le retour d'Internet.");
+    showView("verify");
+  }
 });
 $("formVerify").addEventListener("submit", e=>{
   e.preventDefault();
@@ -1288,40 +1527,64 @@ $("formVerify").addEventListener("submit", e=>{
 $("formLogin").addEventListener("submit", async e=>{
   e.preventDefault(); showErr("logErr","");
   const email=$("logEmail").value.trim().toLowerCase();
-  const u=loadUsers().find(x=>x.email===email);
-  if(!u || u.passHash!==await sha256($("logPass").value))
-    return showErr("logErr","E-mail ou mot de passe incorrect.");
-  writeSession(email,$("logTrust").checked);
-  refreshNav(); wantChat=false;
-  if(wantedPlan && wantedPlan!=="gratuit"){openPanelById("panel-plan");showPayment();return}
-  openChat();
+  const pass=$("logPass").value, trust=$("logTrust").checked;
+  const local=loadUsers().find(x=>x.email===email);
+  const localOk=local&&local.passHash===await sha256(pass);
+  try{
+    let data;
+    try{
+      data=await sbFetch("/auth/v1/token?grant_type=password",{method:"POST",auth:false,body:{email,password:pass}});
+    }catch(err){
+      if(localOk&&err&&err.status===400){
+        const su=await sbFetch("/auth/v1/signup",{method:"POST",auth:false,body:{email,password:pass,data:{pseudo:local.pseudo}}});
+        if(su&&su.access_token)data=su;
+        else data=await sbFetch("/auth/v1/token?grant_type=password",{method:"POST",auth:false,body:{email,password:pass}});
+      }else throw err;
+    }
+    await sbAfterAuth(data,local?local.pseudo:null,pass,trust);
+    wantChat=false;
+    if(wantedPlan&&wantedPlan!=="gratuit"){openPanelById("panel-plan");showPayment();return}
+    openChat();
+  }catch(err){
+    if(localOk&&!(err&&err.status)){
+      writeSession(email,trust);refreshNav();wantChat=false;
+      mentoraToast("Hors ligne : connexion locale, synchro reprise dès le retour d'Internet.");
+      openChat();return;
+    }
+    showErr("logErr",sbAuthError(err));
+  }
 });
 
 /* ---------- Mot de passe oublié ---------- */
-$("formForgot").addEventListener("submit", e=>{
+$("formForgot").addEventListener("submit", async e=>{
   e.preventDefault(); showErr("forgotErr","");
   const email=$("forgotEmail").value.trim().toLowerCase();
-  if(!loadUsers().some(u=>u.email===email))
-    return showErr("forgotErr","Aucun compte avec cet e-mail.");
-  pendingReset={email,code:newCode(),tries:0};
-  $("resetCodeShow").textContent=pendingReset.code;
-  $("formReset").style.display="block";
-  const ok=$("forgotOk"); ok.textContent="Code généré (démo : affiché ci-dessous). En production, il arrive par e-mail."; ok.style.display="block";
+  try{
+    await sbFetch("/auth/v1/recover",{method:"POST",auth:false,body:{email,redirect_to:location.origin+location.pathname}});
+    const ok=$("forgotOk");
+    ok.textContent="Si un compte existe avec cet e-mail, Supabase vient d'envoyer un lien sécurisé. Ouvre-le pour choisir un nouveau mot de passe.";
+    ok.style.display="block";
+  }catch(err){showErr("forgotErr",sbAuthError(err))}
 });
 $("formReset").addEventListener("submit", async e=>{
   e.preventDefault(); showErr("resetErr","");
-  if(!pendingReset) return;
-  if($("resetCode").value.trim()!==pendingReset.code){
-    if(++pendingReset.tries>=5){ pendingReset=null; $("formReset").style.display="none"; return showErr("forgotErr","Trop d'essais. Redemande un code."); }
-    return showErr("resetErr","Code incorrect. ("+pendingReset.tries+"/5)");
-  }
   if($("resetPass").value!==$("resetPass2").value)
     return showErr("resetErr","Les deux mots de passe ne sont pas identiques.");
-  const users=loadUsers(), u=users.find(x=>x.email===pendingReset.email);
-  u.passHash=await sha256($("resetPass").value); saveUsers(users);
-  pendingReset=null; $("formReset").style.display="none";
-  showView("login");
-  showErr("logErr",""); mentoraToast("Mot de passe modifié  Connecte-toi avec le nouveau.");
+  if($("resetPass").value.length<6)
+    return showErr("resetErr","6 caractères minimum.");
+  try{
+    await sbRefreshIfNeeded(false);
+    await sbFetch("/auth/v1/user",{method:"PUT",body:{password:$("resetPass").value}});
+    const sess=sbSession();
+    if(sess&&sess.user){
+      const profile=await sbFetchProfile(sess.user).catch(()=>null);
+      const u=await sbEnsureLocalUser(sess.user,profile,null,$("resetPass").value);
+      writeSession(u.email,true);refreshNav();
+    }
+    $("formReset").style.display="none";
+    mentoraToast("✅ Mot de passe modifié. Tu es connecté.");
+    openChat();
+  }catch(err){showErr("resetErr",sbAuthError(err))}
 });
 
 /* ---------- Espace Mentora ---------- */
@@ -1349,8 +1612,19 @@ $("formProfile").addEventListener("submit", e=>{
   if(email!==u.email && users.some(x=>x.email===email)) return mentoraToast("Cet e-mail est déjà utilisé.");
   if(email===PATRON_EMAIL && !isPatronUser(u)) return mentoraToast(" Cet e-mail est réservé au Patron.");
   if(email!==u.email){const old=u.email;["mentora_usage_v1_","mentora_chats_","mentora_project_v1_","mentora_projects_v2_","lia_memoire_","lia_corrections_","lia_bouderie_","mentora_last_pdf_"].forEach(k=>{try{const v=localStorage.getItem(k+old);if(v!=null&&localStorage.getItem(k+email)==null)localStorage.setItem(k+email,v);localStorage.removeItem(k+old)}catch(e){}})}
-  u.pseudo=$("profPseudo").value.trim()||u.pseudo; u.email=email;
-  saveUsers(users); updateSessionEmail(email);
+  const emailChanged=email!==u.email;
+  u.pseudo=$("profPseudo").value.trim()||u.pseudo;
+  if(!emailChanged||!sbSession()){u.email=email;updateSessionEmail(email)}
+  saveUsers(users);
+  if(sbSession()){
+    const sess=sbSession();
+    sbFetch("/rest/v1/profiles?id=eq."+sess.user.id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:{pseudo:u.pseudo}}).catch(()=>{});
+    if(emailChanged){
+      sbFetch("/auth/v1/user",{method:"PUT",body:{email}})
+        .then(()=>mentoraToast("📩 Confirme le nouvel e-mail depuis ta boîte mail pour terminer le changement."))
+        .catch(err=>mentoraToast(sbAuthError(err)));
+    }
+  }
   refreshNav(); renderApp();
   const ok=$("profOk"); ok.textContent="Profil enregistré "; ok.style.display="block";
 });
@@ -1498,7 +1772,7 @@ const PAID_FEATURES=[
 let currentChatId=null;
 function chatsKey(){return "mentora_chats_"+(sessionEmail()||"guest")}
 function safeImgSrc(x){return typeof x==="string"&&(/^(data:image\/(png|jpeg|jpg|webp|gif);base64,|https:\/\/)/i.test(x))?x:null}
-function loadChats(){try{const c=safeParseStored(chatsKey(),[]);if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map((x,i)=>({id:Number.isFinite(Number(x.id))?Number(x.id):Date.now()+i,title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string").map((m,j)=>{const o={mid:m.mid||("m"+x.id+"-"+j),who:m.who==="me"?"me":"ai",text:m.text};const imgs=(Array.isArray(m.images)?m.images:[m.image]).map(safeImgSrc).filter(Boolean);if(imgs.length)o.images=imgs;if(Array.isArray(m.docs))o.docs=m.docs.map(String).slice(0,3);return o})}))}catch(e){return[]}}
+function loadChats(){try{const c=safeParseStored(chatsKey(),[]);if(!Array.isArray(c))return[];return c.filter(x=>x&&Array.isArray(x.messages)).map((x,i)=>({id:Number.isFinite(Number(x.id))?Number(x.id):Date.now()+i,cloudId:typeof x.cloudId==="string"?x.cloudId:null,updatedAt:Number(x.updatedAt)||0,title:String(x.title||"Nouvelle conversation"),messages:x.messages.filter(m=>m&&typeof m.text==="string").map((m,j)=>{const o={mid:m.mid||("m"+x.id+"-"+j),who:m.who==="me"?"me":"ai",text:m.text};const imgs=(Array.isArray(m.images)?m.images:[m.image]).map(safeImgSrc).filter(Boolean);if(imgs.length)o.images=imgs;if(Array.isArray(m.docs))o.docs=m.docs.map(String).slice(0,3);return o})}))}catch(e){return[]}}
 let _msgSeq=0;
 function chatTarget(chatId,mid){return{chatId,mid,email:sessionEmail()}}
 function findChatTarget(target){
@@ -1508,7 +1782,7 @@ function findChatTarget(target){
   const idx=c.messages.findIndex(m=>m.mid===target.mid);
   return idx<0?null:{chats,c,idx,msg:c.messages[idx]};
 }
-function saveChats(c){try{if(Array.isArray(c)){if(c.length>60)c.splice(60);c.forEach(x=>{if(x&&Array.isArray(x.messages)&&x.messages.length>300)x.messages=x.messages.slice(-300)})}localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e){let kept=false;for(let i=c.length-1;i>=0;i--)for(let j=c[i].messages.length-1;j>=0;j--){if(c[i].messages[j].images||c[i].messages[j].image){if(kept){delete c[i].messages[j].images;delete c[i].messages[j].image}else kept=true}}try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e2){c.forEach(x=>x.messages.forEach(m=>{delete m.images;delete m.image}));try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e3){}}}}
+function saveChats(c){try{scheduleCloudSync()}catch(e){}try{if(Array.isArray(c)){if(c.length>60)c.splice(60);c.forEach(x=>{if(x&&Array.isArray(x.messages)&&x.messages.length>300)x.messages=x.messages.slice(-300)})}localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e){let kept=false;for(let i=c.length-1;i>=0;i--)for(let j=c[i].messages.length-1;j>=0;j--){if(c[i].messages[j].images||c[i].messages[j].image){if(kept){delete c[i].messages[j].images;delete c[i].messages[j].image}else kept=true}}try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e2){c.forEach(x=>x.messages.forEach(m=>{delete m.images;delete m.image}));try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e3){}}}}
 function ensureChat(u){
   let chats=loadChats();
   if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" 👋 Moi c'est Mentora Ex. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
@@ -1658,11 +1932,13 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
   });
   log.scrollTop=log.scrollHeight;
 }
-let _eraseArm=0;function eraseMemory(){if(Date.now()-_eraseArm>5000){_eraseArm=Date.now();mentoraToast(" Clique encore sur Effacer ma mémoire pour confirmer.");return}_eraseArm=0;try{localStorage.removeItem("lia_memoire_"+(sessionEmail()||"guest"));localStorage.removeItem("lia_corrections_"+(sessionEmail()||"guest"))}catch(e){}renderApp();mentoraToast(" Mémoire Mentora effacée.")}
+let _eraseArm=0;function eraseMemory(){if(Date.now()-_eraseArm>5000){_eraseArm=Date.now();mentoraToast(" Clique encore sur Effacer ma mémoire pour confirmer.");return}_eraseArm=0;try{localStorage.removeItem("lia_memoire_"+(sessionEmail()||"guest"));localStorage.removeItem("lia_corrections_"+(sessionEmail()||"guest"))}catch(e){}try{scheduleCloudSync()}catch(e){}renderApp();mentoraToast(" Mémoire Mentora effacée.")}
 let pendingDeleteId=null,pendingDeleteTimer=null;
 function deleteConversation(id){
   if(pendingDeleteId!==id){pendingDeleteId=id;mentoraToast(" Clique encore sur 🗑️ pour supprimer cette conversation.");clearTimeout(pendingDeleteTimer);pendingDeleteTimer=setTimeout(()=>pendingDeleteId=null,4000);return}
   pendingDeleteId=null;clearTimeout(pendingDeleteTimer);
+  const _del=loadChats().find(c=>c.id===id);
+  if(_del&&_del.cloudId&&sessionEmail()){try{const k=cloudDeletedKey(sessionEmail());const arr=cloudDeleted(sessionEmail());if(!arr.includes(_del.cloudId))arr.push(_del.cloudId);localStorage.setItem(k,JSON.stringify(arr))}catch(e){}}
   let chats=loadChats().filter(c=>c.id!==id);
   if(!chats.length)chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 🙂 On parle de quoi ?"}]}];
   saveChats(chats);
@@ -1729,7 +2005,7 @@ async function importMentoraBackup(input){
       if(typeof data.store[srcKey]==="string"){localStorage.setItem(k,data.store[srcKey]);n++}
     });
     if(!n)throw new Error("vide");
-    renderHistory();renderChatLog();renderApp();
+    try{scheduleCloudSync()}catch(e){}renderHistory();renderChatLog();renderApp();
     mentoraToast("✅ Sauvegarde importée : "+n+" élément(s) restauré(s).");
   }catch(e){mentoraToast("Ce fichier n'est pas une sauvegarde Mentora valide.")}
 }
@@ -1745,7 +2021,7 @@ function addMsg(who,text,images,docs,chatId,extra){
   const msg={mid:"m"+Date.now()+"-"+(++_msgSeq)+"-"+Math.random().toString(36).slice(2,8),who,text};if(Array.isArray(images)&&images.length)msg.images=images;else if(typeof images==="string"&&images)msg.image=images;
   if(Array.isArray(docs)&&docs.length)msg.docs=docs.map(d=>typeof d==="string"?d:d.name);
   if(extra&&extra.brief)msg.brief=extra.brief;
-  c.messages.push(msg);
+  c.messages.push(msg);c.updatedAt=Date.now();
   if(who==="me"&&c.title==="Nouvelle conversation")c.title=text?text.slice(0,42):(msg.docs?"Document : "+msg.docs[0]:"Photos envoyées");
   saveChats(chats);renderHistory();renderChatLog();
   return chatTarget(c.id,msg.mid);
@@ -2697,7 +2973,7 @@ function projectsKey(){return "mentora_projects_v2_"+(sessionEmail()||"guest")}
 /* v101 bibliothèque de projets : un emplacement par type, un projet n'en écrase plus un autre */
 const PROJECT_LABELS={site:"Site Internet",roblox:"Jeu Roblox",discord:"Plan serveur Discord",bot:"Bot Discord (code)",javascript:"Code JavaScript",python:"Code Python",code:"Projet code"};
 function emptyProject(kind){return{title:"",code:"",kind:kind||"site",versions:[],updatedAt:0}}
-function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0}}
+function normalizeProject(pr,kind){const o=(pr&&typeof pr==="object")?pr:{};return{title:String(o.title||""),code:typeof o.code==="string"?o.code:"",kind:kind||o.kind||"site",versions:(Array.isArray(o.versions)?o.versions:[]).filter(v=>v&&typeof v.code==="string").slice(-10),updatedAt:Number(o.updatedAt)||0,cloudId:typeof o.cloudId==="string"?o.cloudId:null}}
 function loadProjects(){
   let store=safeParseStored(projectsKey(),null);
   if(!store||typeof store!=="object"||!store.slots||typeof store.slots!=="object"){
@@ -2712,6 +2988,7 @@ function loadProjects(){
   return store;
 }
 function saveProjects(store){
+  try{scheduleCloudSync()}catch(e){}
   try{localStorage.setItem(projectsKey(),JSON.stringify(store));return true}
   catch(e){
     try{Object.values(store.slots).forEach(pr=>{pr.versions=(pr.versions||[]).slice(-3)});localStorage.setItem(projectsKey(),JSON.stringify(store));return true}
@@ -4247,6 +4524,35 @@ document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(currentUser())openChat();}
 });
 if(currentUser())openChat();else showView("login");
+(async function initCloud(){
+  try{
+    const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+    if(hash.get("access_token")&&hash.get("type")==="recovery"){
+      const user=await sbFetch("/auth/v1/user",{headers:{"Authorization":"Bearer "+hash.get("access_token")}});
+      sbStoreSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600,user},true);
+      history.replaceState(null,"",location.pathname+location.search);
+      showView("forgot");
+      $("formReset").style.display="block";
+      const cs=$("resetCodeShow");if(cs)cs.style.display="none";
+      const ci=$("resetCode");if(ci){ci.required=false;ci.style.display="none"}
+      const ok=$("forgotOk");ok.textContent="Lien validé ✅ Choisis ton nouveau mot de passe ci-dessous.";ok.style.display="block";
+      return;
+    }
+    if(sbSession()){
+      const sess=await sbRefreshIfNeeded(false);
+      if(sess&&sess.user){
+        const profile=await sbFetchProfile(sess.user).catch(()=>null);
+        const u=await sbEnsureLocalUser(sess.user,profile);
+        writeSession(u.email,!!localStorage.getItem(SB_SESSION_KEY));
+        await sbPullAll().catch(()=>{});
+        refreshNav();
+        if($("view-login").classList.contains("active"))openChat();
+        else{renderHistory();renderChatLog();renderProjectLibrary()}
+        scheduleCloudSync();
+      }
+    }
+  }catch(e){}
+})();
 try{const wc=$("workCode");if(wc)wc.addEventListener("input",workCodeEdited);}catch(e){}
 try{renderProjectLibrary();}catch(e){}
 try{initChatAttachments();}catch(e){}

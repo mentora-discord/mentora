@@ -81,3 +81,8 @@ end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Durcissement v104 : un utilisateur ne peut modifier que pseudo et ex_modes.
+-- Le plan, plan_until et l'e-mail ne sont modifiables que côté serveur.
+revoke update on public.profiles from authenticated;
+grant update (pseudo, ex_modes) on public.profiles to authenticated;
