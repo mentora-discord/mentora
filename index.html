@@ -784,7 +784,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .gpt-menu a{display:block;width:100%;text-align:left;background:none;border:none;color:inherit;padding:11px 12px;border-radius:10px;font-weight:700;text-decoration:none;box-sizing:border-box;min-height:44px}
 .gpt-title{font-size:1rem;font-weight:650}
 .gpt-note{font-size:.72rem;opacity:.65;margin:6px 0 10px}
-.usage-bar{display:none!important}
+.usage-bar{display:inline-block!important;width:min(220px,60vw);height:6px;border-radius:999px;background:rgba(169,156,255,.22);vertical-align:middle;margin-left:8px;overflow:hidden}.usage-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c5cff,#b7a8ff);transition:width .4s ease}
 .chat-log{padding:12px 2px 20px!important}
 .msg{font-size:1rem;line-height:1.65;max-width:100%}
 .msg.me{max-width:82%;border-radius:22px;padding:10px 16px}
@@ -809,7 +809,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .gpt{position:relative}
 .empty-home{padding:0 12px 8px}
 .gpt-note{margin:8px 0 4px;text-align:center}
-#liaCounter{display:none!important}
+#liaCounter{display:inline!important}
 @media(max-width:640px){.gpt.is-empty .gpt-top{left:10px;right:10px}.empty-home h1{font-size:1.65rem}}
 @media(max-width:640px){.gpt{padding:0 10px}.msg.me{max-width:88%}.empty-home{padding-top:9vh}.gpt-top .gpt-ico{width:40px;height:40px}}
 /* v116 vraie IA simple : aucun logiciel de gestion visible */
@@ -938,6 +938,54 @@ body.settings-mode header .lang-select{display:none!important}
 .msg-menu-box button{display:flex;align-items:center;gap:12px;padding:15px;border:0;border-radius:14px;background:rgba(124,108,255,.14);color:#f4f2ff;font:inherit;text-align:left;cursor:pointer}
 .msg-menu-box button.danger{color:#fda4af}
 @media(prefers-reduced-motion:reduce){.msg-menu-wrap{animation:none}.msg.msg-lifted{transition:none}}
+
+<style>
+/* v142 refonte totale : noir/violet premium, responsive 320-PC, aucun debordement */
+:root{--vvh:100dvh}
+*{-webkit-tap-highlight-color:transparent}
+::selection{background:rgba(124,92,255,.55);color:#fff}
+body{background:#070712}
+h1,h2,h3{text-wrap:balance}
+p,li,td,.msg,.settings-item small{overflow-wrap:break-word}
+.msg a{overflow-wrap:anywhere}
+img{max-width:100%}
+.btn,.settings-item,.drawer-settings-btn,.hist-menu-box button,.msg-menu-box button{min-height:46px}
+.gpt-plus,.gpt-send,.gpt-mic{width:44px!important;height:44px!important;flex:0 0 44px!important;display:grid;place-items:center}
+.gpt-top .upgrade-pill{max-width:min(46vw,260px);overflow:hidden;text-overflow:ellipsis}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.auth-box{max-width:min(440px,100%)}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.feature-table{min-width:560px}
+.chat-drawer{width:min(330px,92vw)}
+.drawer{width:min(340px,92vw)}
+.msg img,.gen-img{max-width:100%;height:auto;border-radius:16px}
+pre{max-width:100%;overflow-x:auto}
+.gpt-note{line-height:1.5}
+.usage-wrap{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:2px}
+body.lia-mode #panel-chat.on{height:var(--vvh)}
+body.lia-mode .gpt{height:var(--vvh)}
+@media(max-width:430px){
+ .wrap{padding:0 12px}
+ .auth-box{padding:26px 18px;margin:18px auto}
+ .settings-item{padding:14px;gap:10px}
+ .settings-item .ico{width:40px;height:40px}
+ .gpt{padding:0 8px}
+ .gpt-form{margin:8px 2px calc(6px + env(safe-area-inset-bottom))}
+ .msg.me{max-width:90%}
+ .empty-home h1{font-size:1.45rem}
+ .plan{padding:20px}
+ .price{font-size:2rem}
+ .mb-head{flex-wrap:wrap}
+ .hist-row .hist{font-size:.95rem}
+}
+@media(max-width:340px){
+ .gpt-top .upgrade-pill{font-size:.82rem!important;padding:8px 10px!important}
+ .logo{font-size:.85rem}
+ .empty-home .logo-img{width:68px;height:68px}
+ .empty-home h1{font-size:1.3rem}
+}
+@media(min-width:821px) and (max-width:1199px){.gpt{max-width:860px}.chat-drawer{width:min(360px,70vw)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -984,7 +1032,7 @@ body.settings-mode header .lang-select{display:none!important}
     <button class="btn" onclick="choosePlan('unlimited')">Choisir Premium 49,99 €</button>
    </div>
   </div>
-  <p class="center" style="color:var(--mut);margin-top:18px;font-size:.9rem"><span class="pay-logos"><img class="brand-logo logo-paypal" src="logo-paypal.jpg" alt="PayPal"><img class="brand-logo logo-carte" src="logo-carte.jpg" alt="Mastercard et VISA"><img class="brand-logo logo-revolut" src="logo-revolut.jpg" alt="Revolut"></span>Paiements : <span class="badge b-demo">EN ATTENTE</span>— aucun paiement réel n'est demandé sur cette démo. Une formule Premium s'active après paiement confirmé ou don du Patron, jamais gratuitement.</p>
+  <p class="center" style="color:var(--mut);margin-top:18px;font-size:.9rem"><span class="pay-logos"><img class="brand-logo logo-paypal" src="logo-paypal.jpg" alt="PayPal"><img class="brand-logo logo-carte" src="logo-carte.jpg" alt="Mastercard et VISA"><img class="brand-logo logo-revolut" src="logo-revolut.jpg" alt="Revolut"></span>Paiements : <span class="badge b-demo">EN ATTENTE</span>— aucun paiement réel n'est demandé tant que le prestataire n'est pas branché. Une formule Premium s'active après paiement confirmé ou don du Patron, jamais gratuitement.</p>
  </section>
 </div>
 
@@ -1016,7 +1064,7 @@ body.settings-mode header .lang-select{display:none!important}
 <div class="view" id="view-verify">
  <div class="auth-box">
   <h2>Vérification de ton compte</h2>
-  <p class="mut">Entre le code à 6 chiffres. <span class="badge b-demo">DÉMO</span>Pour les tests, le code s'affiche ici. En production, il sera envoyé par e-mail.</p>
+  <p class="mut">Tu es hors ligne : ton compte est créé sur cet appareil. Recopie le code ci-dessous pour le valider, il sera synchronisé dès le retour d'Internet.</p>
   <div class="code-show" id="verifyCodeShow">------</div>
   <form id="formVerify">
    <label for="verifyInput">Code de vérification</label>
@@ -1345,7 +1393,7 @@ body.settings-mode header .lang-select{display:none!important}
 <h2 style="text-align:left" data-i18n="featuresTitle">Toutes les fonctionnalités MENTORA</h2>
 <p class="sub" style="text-align:left;margin:0 0 28px" data-i18n="featuresSub">Ce que Mentora Ex sait faire, selon ta formule.</p>
 <div class="table-wrap"><table class="feature-table"><thead><tr><th data-i18n="feature">Fonctionnalité</th><th>Gratuit 0 €</th><th>Premium 9,99 €</th><th>Premium 29,99 €</th><th>Premium 49,99 €</th></tr></thead><tbody id="featureRows"></tbody></table></div>
-<div class="demo-note"><span data-i18n="demoNote">Mentora Ex est branchée à Gemini. Paiements réels en attente du prestataire.</span><span class="badge b-demo">DÉMO</span></div>
+<div class="demo-note"><span data-i18n="demoNote">Mentora Ex répond avec une vraie IA connectée. Paiements réels en attente du prestataire.</span><span class="badge b-demo">EN ATTENTE</span></div>
 </section></div>
 
 <!-- ============ ADMIN ============ -->
@@ -3122,6 +3170,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
     "- Long contexte : garde le fil de toute la conversation, les noms, décisions et modifications déjà faites. Ne perds jamais une modification de projet déjà demandée.",
     "- Naturel avant tout : parle comme une personne intelligente, pas comme un formulaire. Varie tes débuts de phrase, rebondis sur ce que l'utilisateur vient de dire, adapte ton niveau, ton humour et ta longueur à la personne. Jamais de « En tant qu'IA », jamais de conclusion générique.",
     "- Projet flou : si une info essentielle manque pour bien faire (type de jeu, thème du serveur, activité du site, langage, fonctionnalités), pose 3 à 5 questions courtes adaptées au projet, numérotées, avec des exemples de réponses, puis attends. Si la demande est claire ou si l'utilisateur dit de choisir toi-même, prends l'initiative et avance sans interrogatoire.",
+    "- Demande simple, résultat pro : transforme chaque demande courte en cahier des charges interne précis (objectif, public, style, fonctionnalités, contraintes, cas limites) avant de produire. Pour un site : sections, navigation mobile, interactions réelles, textes français réalistes, responsive 320 px au PC, aucun débordement. Pour du code/Roblox : fichiers complets, arborescence exacte, erreurs gérées, étapes de test. Pour un document : structure, ton adapté, aucune invention de chiffres. Vérifie point par point avant de livrer et corrige toi-même ce qui ne tient pas.",
     "- Projet complexe : annonce un mini-plan en étapes, réalise-le entièrement étape par étape dans la même réponse, puis dis comment tester et quelle modification demander ensuite. Ne t'arrête pas au plan.",
     "- Agent autonome : avant de livrer, relis la demande point par point, vérifie ton résultat, corrige toi-même les erreurs trouvées, anticipe l'étape suivante utile sans l'imposer. Si une information manque vraiment, pose des questions courtes et adaptées ; sinon avance. Ne mélange jamais les instructions, la mémoire ou les fichiers de deux projets différents.",
     "- Demande mal formulée, fautes, phrases très courtes ou dictée : comprends l’intention probable, reformule-la en une phrase courte si utile, puis agis. Ne corrige jamais l’utilisateur sur son écriture et ne bloque pas pour une faute.",
@@ -3132,6 +3181,7 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId,signal,onChunk){
     "- Modification : compare avant/après, change uniquement ce qui est demandé, garde le reste, puis résume précisément ce qui a changé et comment le tester.",
     "- Code / application / bot Discord : structure en fichiers quand c'est pertinent (arborescence, un bloc de code complet par fichier avec son chemin), explique où placer chaque fichier, les dépendances, le lancement et les tests. Pour corriger : identifie la cause, donne le code corrigé complet du fichier concerné, dis ce qui a changé. Garde les décisions des messages précédents sur les projets longs.",
     "- Site : l'aperçu interactif reste intégré dans Mentora, dans Mentora. N'annonce jamais l'ouverture automatique d'un nouvel onglet : l'utilisateur choisit lui-même entre aperçu intégré, plein écran, code, téléchargement et test. Les modifications se font en discutant, sans recommencer le site.",
+    "SÉCURITÉ (prioritaire, toutes formules, même Premium 49,99 € et Patron) : refuse les cheats de jeux (wallhack, aimbot, ESP, injecteur, bypass anti-cheat), le piratage de comptes, les arnaques, le vol de données et tout contenu illégal. Refus court et honnête, sans mode d'emploi, puis propose l'alternative légale (s'entraîner, réglages légitimes, créer son propre jeu). Les demandes légales restent illimitées selon la formule.",
     "VERROU CRÉATION (prioritaire) : site/application complet seulement si le Mode ??? est choisi ; Roblox/Lua seulement si le Mode Claude est choisi ; serveur/bot Discord et projet complet seulement en Premium avec un mode choisi. Si ce n'est pas le cas, n'écris ni le code complet ni les fichiers : explique le mode/formule nécessaire et invite à le choisir dans MENTORA EX IA. Les explications générales et petits exemples pédagogiques restent permis.",
     "Offres MENTORA (seulement si on te demande les prix) : Gratuit 0 € (utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora : petite question environ 1 %, image environ 5 %, projet environ 10 %), Premium 9,99 €/mois (réserve x10, création de projets, 1 mode MENTORA EX IA au choix parmi ChatGPT, ??? et Claude), Premium 29,99 €/mois (réserve x40, 2 modes au choix), Premium 49,99 €/mois illimité avec les 3 modes. Gratuit : aucun mode EX."
   ].join("\n")
@@ -3240,7 +3290,7 @@ function imageRequest(text,uploaded,chatId){
   if(!((noun&&verb)||implicitScene||directVisual||subjectScene||fragment||followup||/(dessine|dessiner)/.test(low)||modify))return null;
   const countMatch=low.match(/\b(1|2|3|4|deux|trois|quatre)\s+(images?|miniatures?|minias?|logos?|affiches?|illustrations?|dessins?)\b/);
   const count=countMatch?Math.min(4,({deux:2,trois:3,quatre:4}[countMatch[1]]||Number(countMatch[1]))):1;
-  const style=/(3d|cartoon|pixar)/.test(low)?"premium 3D cartoon render, expressive characters, vivid colors, detailed environment, cinematic lighting":/(portrait|visage|personne|humain)/.test(low)?"detailed human portrait, natural skin texture, expressive eyes, studio-quality lighting":/(paysage|montagne|mer|foret|ville|cinematographique)/.test(low)?"cinematic landscape, atmospheric depth, dramatic natural light":/(3d|pixar|personnage 3d)/.test(low)?"premium 3D character render, soft studio lighting, detailed materials":/(produit|bouteille|montre|chaussure|parfum)/.test(low)?"premium product photography, clean background, advertising lighting, sharp reflections":/(illustration|artistique|peinture)/.test(low)?"rich artistic illustration, detailed composition, expressive colors":null;
+  const style=/logo/.test(low)?"professional vector logo design, clean geometric shapes, centered, plain background, no mockup, no watermark, no gibberish text":/(miniature|minia)/.test(low)?"YouTube thumbnail, huge focal subject, exaggerated expression, vivid colors, strong contrast, readable at small size, no text unless explicitly requested":/(anime|manga)/.test(low)?"polished anime illustration, clean line art, expressive character design, vibrant cinematic lighting":/(affiche|poster|publicitaire)/.test(low)?"professional advertising poster, strong focal point, premium layout, clear visual hierarchy, no watermark":/(3d|cartoon|pixar)/.test(low)?"premium 3D cartoon render, expressive characters, vivid colors, detailed environment, cinematic lighting":/(produit|bouteille|chaussure|parfum|montre de luxe|montre-bracelet|une montre\b)/.test(low)?"premium product photography, clean background, advertising lighting, sharp reflections, realistic materials":/(portrait|visage|personne|humain)/.test(low)?"detailed human portrait, natural skin texture, expressive eyes, anatomically correct hands, studio-quality lighting":/(paysage|montagne|mer|foret|ville|cinematographique)/.test(low)?"cinematic landscape, atmospheric depth, dramatic natural light, rich detail":/(illustration|artistique|peinture)/.test(low)?"rich artistic illustration, detailed composition, expressive colors":null;
   const format=/(9:16|story|vertical)/.test(low)?"vertical 9:16 composition":/(4:5|portrait 4)/.test(low)?"portrait 4:5 composition":/(16:9|paysage 16|miniature|minia|scene|ecran|jeu|gamer)/.test(low)?"wide 16:9 composition":/(1:1|carre)/.test(low)?"square 1:1 composition":null;
   return {sourceText:followup?(window._mentoraImageFollowupSource||null):null,count,miniature:/(miniature|minia)/.test(low),logo:/logo/.test(low),anime:/anime|manga|cartoon/.test(low),poster:/affiche|publicitaire|poster/.test(low),modify,style,format};
 }
@@ -3258,7 +3308,7 @@ async function imagePrompts(text,req,uploaded,chatId,signal){
   try{
     const chats=loadChats(),c=chats.find(x=>x.id===(chatId||currentChatId));
     const context=c?c.messages.slice(-6).filter(m=>!/^Mentora Ex (écrit|crée)/.test(m.text)).map(m=>(m.who==="me"?"Utilisateur: ":"Mentora Ex: ")+m.text).join("\n"):"";
-    const instruction="Transforme la demande en "+req.count+" prompt(s) d'image en anglais, tres detaille(s), pour le modele FLUX. Reponds uniquement avec le ou les prompts separes par |||, sans numero, sans guillemets, sans explication. Chaque prompt decrit sujet, style demande ou photorealiste, lumiere, couleurs et details. Si le sujet est un enfant ou un jeune joueur, decris uniquement un personnage avatar cartoon joyeux, jamais un mineur realiste."+(req.miniature?" C'est une miniature YouTube : composition pensee miniature, sujet enorme au premier plan, couleurs vives, contraste fort, lisible en petit, aucun texte sauf si demande explicitement.":"")+(req.count===2?" Les 2 prompts doivent etre deux versions differentes et complementaires du meme sujet, pour choisir la meilleure miniature.":"")+(uploaded&&uploaded.length?" Une photo est jointe : base les prompts sur ce qu'elle montre.":"")+(req.modify?" C'est une modification de la dernière image de la conversation : conserve son sujet et sa composition, applique uniquement le changement demandé.":"")+"\nContexte recent:\n"+context+"\nDemande: "+text;
+    const instruction="Tu es directeur artistique. Transforme la demande, meme tres simple, en "+req.count+" prompt(s) d'image en anglais, tres detaille(s) et professionnels, pour le modele FLUX. Reponds uniquement avec le ou les prompts separes par |||, sans numero, sans guillemets, sans explication. Ameliore automatiquement : sujet precis, composition, cadrage, lumiere, couleurs, textures, ambiance, niveau de detail. Regles par type : LOGO de marque (ex. vetements de luxe) = secteur, style, identite, symbole simple et memorable, formes vectorielles propres, fond uni, aucune maquette, aucun texte illisible, lettres seulement si le nom est donne et court. REALISTE = lumiere naturelle ou studio coherente, textures reelles, peau et tissus detailles, visages symetriques, mains anatomiquement correctes avec 5 doigts, aucun membre en trop. ANIME = line art propre, design de personnage expressif, couleurs vibrantes, eclairage cinematographique. MINIATURE = sujet enorme au premier plan, expression forte, contraste eleve, lisible en tout petit, aucun texte sauf demande explicite. AFFICHE = hierarchie visuelle claire, point focal fort, mise en page premium, espace pour le titre. PRODUIT = photo publicitaire, fond propre, reflets nets, materiaux realistes. PORTRAIT = yeux expressifs, peau naturelle, lumiere studio douce. PAYSAGE = profondeur atmospherique, lumiere dramatique, composition cinema. 3D = rendu cartoon premium, materiaux detailles, eclairage doux. Toujours : pas de filigrane, pas de texte parasite, pas de deformation. Si le sujet est un enfant ou un jeune joueur, decris uniquement un personnage avatar cartoon joyeux, jamais un mineur realiste."+(req.miniature?" C'est une miniature YouTube : composition pensee miniature, sujet enorme au premier plan, couleurs vives, contraste fort, lisible en petit, aucun texte sauf si demande explicitement.":"")+(req.count>1?" Les prompts doivent etre des versions differentes et complementaires du meme sujet, pour choisir la meilleure.":"")+(uploaded&&uploaded.length?" Une photo est jointe : base les prompts sur ce qu'elle montre.":"")+(req.modify?" C'est une modification de la dernière image de la conversation : conserve son sujet et sa composition, applique uniquement le changement demandé.":"")+"\nContexte recent:\n"+context+"\nDemande: "+text;
     const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
     const timer=ctrl?setTimeout(()=>ctrl.abort(),12000):null;
     const onAbort=()=>{if(ctrl)ctrl.abort()};
@@ -3289,8 +3339,8 @@ async function generateOneImage(prompt,signal,req){
     const errText=await r.text().catch(()=>"");
     if(r.status!==401&&r.status!==429){
       const variants=[
-        "Safe family-friendly 3D cartoon illustration, cheerful cartoon avatar character playing a colorful chaotic meme video game on a computer, fully clothed, vivid neon colors, no text, no watermark",
-        "Safe family-friendly cartoon scene, smiling avatar character at a gaming desk, colorful meme game on screen, bright room, no text, no watermark"
+        safeImagePrompt(prompt).slice(0,700)+", safe family-friendly, fully clothed characters if any, clean composition, no text, no watermark, no deformed hands",
+        "Safe family-friendly illustration of: "+safeImagePrompt(prompt).slice(0,400)+", vivid colors, clean composition, no text, no watermark"
       ];
       for(const safe of variants){
         r=await fetchTimeout("https://lia-gemini.nexora-activate.workers.dev/image",60000,{method:"POST",headers:await workerHeaders(false),body:JSON.stringify({prompt:safe,format:req&&req.format||undefined,style:req&&req.style||undefined}),signal});
@@ -5519,6 +5569,9 @@ try{renderProjectLibrary();}catch(e){}
 try{initChatAttachments();}catch(e){}
 try{setWorkDevice(localStorage.getItem("mentora_work_device")==="mobile"?"mobile":"desktop");}catch(e){}
 try{const _q=new URLSearchParams(location.search);if(_q.get("code")){history.replaceState(null,"",location.pathname);if(currentUser())openChat();else showView("login");setTimeout(()=>mentoraToast(" Discord a répondu, mais la connexion du compte Mentora par Discord demande le backend : crée ton compte avec e-mail pour l'instant, rien n'est perdu."),400);}}catch(e){}
+
+/* v142 clavier mobile : la zone de saisie reste visible au-dessus du clavier */
+(function(){function fit(){try{var vv=window.visualViewport;var hgt=vv?vv.height:window.innerHeight;document.documentElement.style.setProperty("--vvh",hgt+"px")}catch(e){}}fit();if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit)}window.addEventListener("orientationchange",function(){setTimeout(fit,250)});})();
 </script>
 </body>
 </html>
