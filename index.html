@@ -1866,15 +1866,20 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId){
     "- Document joint : réponds uniquement à partir du contenu du document fourni. Cite les passages ou chiffres exacts du document. Si l'info n'y est pas, dis qu'elle n'est pas dans le document au lieu d'inventer.",
     "- Recherche : réponds uniquement à partir des sources fournies, cite-les avec [1], [2] dans le texte. Si les sources ne répondent pas à la question, dis-le clairement. N'ajoute aucun fait actuel qui n'est pas dans les sources.",
     "- Long contexte : garde le fil de toute la conversation, les noms, décisions et modifications déjà faites. Ne perds jamais une modification de projet déjà demandée.",
+    "- Naturel avant tout : parle comme une personne intelligente, pas comme un formulaire. Varie tes débuts de phrase, rebondis sur ce que l'utilisateur vient de dire, adapte ton niveau, ton humour et ta longueur à la personne. Jamais de « En tant qu'IA », jamais de conclusion générique.",
+    "- Projet flou : si une info essentielle manque pour bien faire (type de jeu, thème du serveur, activité du site, langage, fonctionnalités), pose 3 à 5 questions courtes adaptées au projet, numérotées, avec des exemples de réponses, puis attends. Si la demande est claire ou si l'utilisateur dit de choisir toi-même, prends l'initiative et avance sans interrogatoire.",
+    "- Projet complexe : annonce un mini-plan en étapes, réalise-le entièrement étape par étape dans la même réponse, puis dis comment tester et quelle modification demander ensuite. Ne t'arrête pas au plan.",
+    "- Code / application / bot Discord : structure en fichiers quand c'est pertinent (arborescence, un bloc de code complet par fichier avec son chemin), explique où placer chaque fichier, les dépendances, le lancement et les tests. Pour corriger : identifie la cause, donne le code corrigé complet du fichier concerné, dis ce qui a changé. Garde les décisions des messages précédents sur les projets longs.",
+    "- Site : l'aperçu interactif reste intégré dans Mentora, dans la fenêtre de travail. N'annonce jamais l'ouverture automatique d'un nouvel onglet : l'utilisateur choisit lui-même entre aperçu intégré, plein écran, code, téléchargement et test. Les modifications se font en discutant, sans recommencer le site.",
     "VERROU CRÉATION (prioritaire) : site/application complet seulement si le Mode ??? est choisi ; Roblox/Lua seulement si le Mode Claude est choisi ; serveur/bot Discord et projet complet seulement en Premium avec un mode choisi. Si ce n'est pas le cas, n'écris ni le code complet ni les fichiers : explique le mode/formule nécessaire et invite à le choisir dans MENTORA EX IA. Les explications générales et petits exemples pédagogiques restent permis.",
     "Offres MENTORA (seulement si on te demande les prix) : Gratuit 0 € (utilisation 100 %, réinitialisation tous les 8 ou 10 jours selon l'utilisation et le comportement envers Mentora : petite question environ 1 %, image environ 5 %, projet environ 10 %), Premium 9,99 €/mois (réserve x10, création de projets, 1 mode MENTORA EX IA au choix parmi ChatGPT, ??? et Claude), Premium 29,99 €/mois (réserve x40, 2 modes au choix), Premium 49,99 €/mois illimité avec les 3 modes. Gratuit : aucun mode EX."
   ].join("\n")
     +"\nMode choisi par Mentora : "+(mode?mode.label:kindInfo.kind)+". Applique les règles de ce mode, vérifie ta réponse avant de l'envoyer."
     +(premium?"\nUtilisateur "+(isPatron()?"Patron":"Unlimited")+" : illimité, tu ne boudes jamais.":"")
     +((u&&exSelectedModes(u).length)?"\nMENTORA EX IA ACTIF — mode actif : "+EX_MODES[exModeOf(u)].label+". C'est un mode de Mentora, tu n'es pas réellement "+EX_MODES[exModeOf(u)].label+" et tu n'es connectée à aucun compte externe. "+(isUnlimited(u)?"Aucune limite artificielle : travaille en plusieurs étapes jusqu'au résultat complet, sans abandonner le projet, et modifie les projets existants sans recommencer.":"Travaille en plusieurs étapes jusqu'au résultat complet, dans la réserve de ta formule, sans abandonner le projet, et modifie les projets existants sans recommencer.")
-      +(exModeOf(u)==="chatgpt"?"\nMODE CHATGPT : réflexion approfondie, rédaction, analyse, contenus et projets complets. Pour une image, elle est créée directement dans la conversation et téléchargeable : ne donne ni lien externe ni prompt à copier."
-        :exModeOf(u)==="muse"?"\nMODE ??? : sites Internet complets. Réponds par une courte phrase, puis UN bloc html autonome complet (design professionnel, responsive, boutons/menus/animations fonctionnels), puis les étapes de test et d'hébergement. Le site s'ouvre dans la fenêtre de travail avec aperçu, code, test d'erreurs et téléchargement."
-        :"\nMODE CLAUDE : jeux Roblox et scripts Lua/Luau. Pour un projet Roblox, structure la réponse en fichiers avec l'arborescence Explorer exacte, scripts complets et fonctionnels, systèmes demandés (magasin, monnaie, personnages, sauvegarde), et les étapes d'installation dans Roblox Studio. Jamais de code tronqué."):"")
+      +(exModeOf(u)==="chatgpt"?"\nMODE CHATGPT : polyvalence maximale. Raisonnement, explications au niveau de la personne, rédaction, traduction, analyse, conseils, créativité et aide quotidienne. Réponses naturelles et bien présentées (titres, listes, tableaux seulement quand ça aide), contexte des anciennes conversations utilisé. Pour une image, elle est créée directement dans la conversation et téléchargeable : ne donne ni lien externe ni prompt à copier."
+        :exModeOf(u)==="muse"?"\nMODE ??? : création visuelle et sites Internet complets. Réfléchis au projet (public, style, sections), puis UN bloc html autonome complet (design professionnel, responsive, boutons/menus/animations fonctionnels). L'aperçu interactif reste intégré dans la fenêtre de travail Mentora : pas de nouvel onglet automatique, l'utilisateur choisit aperçu, plein écran, code, téléchargement ou hébergement. Modification demandée = site mis à jour sans tout recommencer."
+        :"\nMODE CLAUDE : programmation et projets complexes. Scripts complets, applications, bots Discord, jeux Roblox/Lua, correction d'erreurs avec cause, analyse de projets existants, modifications multi-fichiers cohérentes, rédaction professionnelle et analyse de documents. Pour Roblox : arborescence Explorer exacte, fichiers complets, systèmes demandés, étapes Studio. Jamais de code tronqué, jamais d'oubli des instructions précédentes."):"")
     +(editingProject?"\nMODIFICATION DE PROJET : voici le code actuel du projet de l'utilisateur. Applique uniquement la modification demandée, garde tout le reste, et renvoie une courte phrase puis le bloc de code html complet mis à jour.\n--- CODE ACTUEL ---\n"+(loadProject().code||"")+"\n--- FIN DU CODE ---":"")
     +"\nPseudo : "+u.pseudo+". Formule : "+u.plan+".";
   const chats=loadChats(), c=chats.find(x=>x.id===(chatId||currentChatId));
@@ -1882,8 +1887,8 @@ async function liaApi(text,u,uploaded,docs,sources,mode,chatId){
   const msgs=[{role:"system",content:sys+(perso?"\nMémoire personnelle de cet utilisateur (à utiliser naturellement) : "+perso:"")+feedbackPrompt()}];
   if(c){
     const hist=c.messages.filter(m=>m.text!=="…"&&!/Mentora Ex (écrit|cherche|lit)/.test(m.text));
-    let budget=14000;const kept=[];
-    for(let i=hist.length-1;i>=0;i--){const txt=String(hist[i].text||"").slice(0,4000);if(budget-txt.length<0&&kept.length>=4)break;budget-=txt.length;kept.unshift({who:hist[i].who,text:txt});if(kept.length>=40)break;}
+    let budget=26000;const kept=[];
+    for(let i=hist.length-1;i>=0;i--){const txt=String(hist[i].text||"").slice(0,4000);if(budget-txt.length<0&&kept.length>=4)break;budget-=txt.length;kept.unshift({who:hist[i].who,text:txt});if(kept.length>=60)break;}
     /* Longues conversations : garder aussi le début (infos importantes) */
     if(hist.length>kept.length+2){const head=hist.slice(0,2).filter(m=>!kept.includes(m));kept.unshift(...head);}
     kept.forEach(m=>msgs.push({role:m.who==="me"?"user":"assistant",content:m.text}));
@@ -2038,6 +2043,23 @@ function liaReply(text,u){
   }
   return aiBrain(text,u);
 }
+
+/* v100 questions intelligentes avant projet flou + brief en attente par conversation */
+function pendingBriefKey(chatId){return "mentora_brief_"+(sessionEmail()||"guest")+"_"+(chatId||currentChatId)}
+function projectQuestions(text,kind){
+  const low=normFr(text);
+  if(/fais comme tu veux|choisis toi|a toi de choisir|surprends|peu importe|lance|vas-y|go\b|direct/.test(low))return null;
+  const detailed=low.length>=110||/(couleur|noir|blanc|rouge|bleu|violet|section|bouton|prix|menu|boutique|niveau|joueur|style|theme|nom|appelle|slogan|fonctionnalite|systeme)/.test(low);
+  if(kind==="roblox"&&!/(tycoon|obby|simulator|simulateur|horreur|combat|course|rp|roleplay|aventure|tower|defense|fps|survie|ferme|ville|anime|football)/.test(low)&&!detailed)
+    return "Avec plaisir, je te prépare un vrai jeu Roblox. Avant de coder, dis-moi :\n1. Quel type de jeu ? (obby, tycoon, simulateur, horreur, combat…)\n2. Quel style ? (anime, réaliste, cartoon, sombre…)\n3. Combien de joueurs en même temps ?\n4. Tu veux des niveaux / de la monnaie / une boutique ?\n5. Des animations ou des personnages spéciaux ?\n\nRéponds en une phrase, même simple, et je lance la création. Ou dis « fais comme tu veux » et je choisis pour toi.";
+  if(kind==="site"&&!/(restaurant|boutique|portfolio|agence|coiffeur|barbier|garage|hotel|cafe|pizzeria|vetement|chaussure|formation|coach|immobilier|entreprise de|pour mon|pour ma|pour un|pour une)/.test(low)&&!detailed)
+    return "Je te crée un site pro, aperçu directement ici dans Mentora. Juste avant, dis-moi :\n1. C'est pour quoi ? (restaurant, boutique, portfolio, entreprise…)\n2. Le nom à afficher ?\n3. Quelles couleurs / quel style ?\n4. Tu veux vendre, réserver, ou juste présenter ?\n5. Quelles sections ? (accueil, services, prix, avis, contact…)\n\nRéponds simplement et je le construis. Ou dis « fais comme tu veux ».";
+  if(kind==="discord"&&!/(gaming|jeu|communaute|boutique|formation|marketing|anime|football|musique|entraide|vente|pour les|theme)/.test(low)&&!detailed)
+    return "Je te prépare ton serveur Discord. Avant le plan complet, dis-moi :\n1. Le thème du serveur ? (gaming, communauté, boutique, formation…)\n2. Le nom du serveur ?\n3. Public ou privé, avec vérification à l'arrivée ?\n4. Tu veux des tickets, un giveaway, des vocaux ?\n5. Quels rôles ? (membre, VIP, staff…)\n\nRéponds en une phrase et je lance. Ou dis « fais comme tu veux ».";
+  if(kind==="code"&&low.length<70&&!/(python|javascript|lua|discord|roblox|site|fonction|script qui|bot qui|application de|app de)/.test(low))
+    return "Je peux te coder ça proprement. Précise-moi juste :\n1. C'est quoi exactement ? (bot Discord, application, script, jeu…)\n2. Quel langage, si tu sais ?\n3. Quelles fonctionnalités principales ?\n4. Tu pars de zéro ou tu as déjà du code à corriger ?\n\nRéponds simplement, ou dis « fais comme tu veux » et je choisis la meilleure option.";
+  return null;
+}
 let chatBusy=false,activeSendToken=0;
 function withSendDeadline(promise,ms,token){
   return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error("send-deadline")),ms))]);
@@ -2058,6 +2080,10 @@ $("formChat").addEventListener("submit", e=>{
   $("chatInput").value=""; autoGrowChat();
   const originChatId=currentChatId;
   addMsg("me",text,uploaded,docs);
+  let effectiveText=text;
+  try{const bk=pendingBriefKey(originChatId);const pending=localStorage.getItem(bk);
+    if(pending){localStorage.removeItem(bk);effectiveText=pending+"\nPrécisions de l'utilisateur : "+text;}
+  }catch(e){}
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
   if(!u){chatDone();mentoraToast(" Ta session a expiré. Reconnecte-toi pour continuer.");showView("login");return}
   const refundOnce=(amount)=>{if(refunded)return;refunded=true;refundUsage(amount,u,typeof charge!=="undefined"?charge:null)};
@@ -2065,7 +2091,7 @@ $("formChat").addEventListener("submit", e=>{
   u.requests.push({text,at:new Date().toISOString()});
   saveUsers(users);
   if(reply!==null){ setTimeout(()=>{ if(!alive())return; addMsg("ai",reply,null,null,originChatId); renderAppStats(u); chatDone(); },450); return; }
-  let kind=creationKind(text);
+  let kind=creationKind(effectiveText);
   if(!kind&&/(continue|la suite|va plus loin|maintenant donne|donne le code|en entier|plus beau|refais tout|mets-le|ajoute des personnages)/.test(" "+normFr(text)+" ")){
     const hist=(loadChats().find(x=>x.id===originChatId)||{messages:[]}).messages.slice(-6).map(m=>m.text).join(" ");
     kind=creationKind(hist)||(loadProject().code?(loadProject().kind==="roblox"?"roblox":"site"):null);
@@ -2076,6 +2102,10 @@ $("formChat").addEventListener("submit", e=>{
     if(exModeAllowed(u,required)&&u.exMode!==required){u.exMode=required;const all=loadUsers();const me=all.find(x=>x.email===u.email);if(me){me.exMode=required;saveUsers(all)}}
   }
   if(gate){setTimeout(()=>{if(!alive())return;addMsg("ai","🔒 "+gate,null,null,originChatId);chatDone()},350);return}
+  const qKind=kind||(/(application|appli|bot|script|programme)/.test(normFr(effectiveText))?"code":null);
+  const questions=!uploaded&&!docs&&!isProjectEdit(effectiveText)?projectQuestions(effectiveText,qKind):null;
+  if(questions&&effectiveText===text){try{localStorage.setItem(pendingBriefKey(originChatId),text)}catch(e){}
+    setTimeout(()=>{if(!alive())return;addMsg("ai",questions,null,null,originChatId);chatDone()},350);return}
   const robloxReq=kind==="roblox";
   const discordReq=kind==="discord";
   const siteReq=kind==="site"&&!uploaded;
@@ -2096,19 +2126,19 @@ $("formChat").addEventListener("submit", e=>{
       .finally(()=>{renderAppStats(u);chatDone()});
   };
   if(robloxReq){
-    runFlow(" Mentora EX IA prépare ton jeu Roblox…",()=>robloxFlow(text,u,token),90000,
+    runFlow(" Mentora EX IA prépare ton jeu Roblox…",()=>robloxFlow(effectiveText,u,token),90000,
       (t,target)=>replaceLastAi(t,null,target,token),
       (err,target)=>{refundOnce(cost);replaceLastAi(String(err&&err.message)==="send-deadline"?"⏰ La préparation Roblox a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée. Réessaie avec une demande plus précise.":"Désolée, la préparation du jeu Roblox a échoué. Réessaie, ou précise le type de jeu.",null,target,token)});
     return;
   }
   if(discordReq){
-    runFlow("Mentora Ex prépare ton serveur Discord…",()=>discordServerFlow(text,u,token),90000,
+    runFlow("Mentora Ex prépare ton serveur Discord…",()=>discordServerFlow(effectiveText,u,token),90000,
       (t,target)=>replaceLastAi(t,null,target,token),
       (err,target)=>{refundOnce(cost);replaceLastAi(String(err&&err.message)==="send-deadline"?"⏰ La préparation Discord a dépassé le temps maximal, je l'ai arrêtée et ton utilisation est remboursée.":"Désolée, la préparation du serveur a échoué. Réessaie, ou dis-moi le thème du serveur.",null,target,token)});
     return;
   }
   if(siteReq){
-    runFlow(isProjectEdit(text)?" Mentora modifie ton site…":" Mentora crée ton site dans la fenêtre de travail…",()=>siteFlow(text,u,token),100000,
+    runFlow(isProjectEdit(text)?" Mentora modifie ton site…":" Mentora crée ton site dans la fenêtre de travail…",()=>siteFlow(effectiveText,u,token),100000,
       (t,target)=>{if(/^(⏳|✋|⏰)/.test(String(t)))refundOnce(cost);replaceLastAi(t,null,target,token)},
       (err,target)=>{refundOnce(cost);replaceLastAi("Désolée, la création du site a échoué cette fois à cause du service IA. Je préfère te le dire plutôt que te donner un site basique. Réessaie dans quelques secondes.",null,target,token)});
     return;
@@ -2135,7 +2165,7 @@ $("formChat").addEventListener("submit", e=>{
       if(!alive())return null;
       if(!sources.length)return{noSource:true};
     }
-    const t=await liaApi(text,u,uploaded,docs,sources,mode,originChatId);
+    const t=await liaApi(effectiveText,u,uploaded,docs,sources,mode,originChatId);
     return{t,sources};
   })(),90000,token).then(result=>{
     if(!alive()||!result)return;
@@ -2468,7 +2498,7 @@ function finishWorkTest(id,result){
     box.className="work-error";box.textContent="";$("workFixBtn").style.display="none";
     setWorkStep(3);
     if(typeof siteFlowRunning==="undefined"||!siteFlowRunning){showWorkRunButtons(false,false);
-      setWorkStatus(result.degraded?" Étape 4/4 · Terminé : ton site est affiché dans l'aperçu et son code est valide. Ton navigateur bloque juste le test automatique, ce n'est pas une erreur du site. Appuie sur «  Tester le site » pour l'ouvrir en vrai.":" Étape 4/4 · Terminé : aperçu testé sans erreur. Appuie sur «  Tester le site » pour l'ouvrir en vrai site dans un nouvel onglet.");}
+      setWorkStatus(result.degraded?" Étape 4/4 · Terminé : ton site est affiché dans l'aperçu et son code est valide. Ton navigateur bloque juste le test automatique, ce n'est pas une erreur du site. Teste-le ici, ou appuie sur « Tester le site » pour l'ouvrir dans un nouvel onglet, seulement si tu le veux.":" Étape 4/4 · Terminé : aperçu testé sans erreur. Tu peux le tester ici en plein écran, ou appuyer sur « Tester le site » si tu veux l'ouvrir dans un nouvel onglet.");}
   }else{
     box.textContent=" Erreur trouvée pendant le test :\n"+workState.error+"\nAppuie sur « Corriger avec Mentora » : je corrige et je reteste automatiquement.";
     box.className="work-error show";$("workFixBtn").style.display="";
