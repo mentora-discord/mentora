@@ -797,6 +797,14 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 #liaCounter{display:none!important}
 @media(max-width:640px){.gpt.is-empty .gpt-top{left:10px;right:10px}.empty-home h1{font-size:1.65rem}}
 @media(max-width:640px){.gpt{padding:0 10px}.msg.me{max-width:88%}.empty-home{padding-top:9vh}.gpt-top .gpt-ico{width:40px;height:40px}}
+/* v116 vraie IA simple : aucun logiciel de gestion visible */
+.drawer-more,.exit-lia,.work-steps,.agent-timeline,#workDeviceMobile,#workDeviceDesktop,#workFullBtn{display:none!important}
+.chat-drawer h3{font-size:.85rem;opacity:.7;margin:14px 4px 6px}
+.drawer-quick{margin-top:16px;border-top:1px solid rgba(169,156,255,.16);padding-top:10px}
+.work-panel{border-radius:20px}
+.work-head b{font-size:1rem}
+.gpt-note{opacity:.5}
+@media(max-width:640px){.chat-drawer{width:min(86vw,320px)!important}.empty-home h1{font-size:1.55rem;line-height:1.25}}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -1017,8 +1025,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);openPanelById('panel-profile')">👤 Mon profil</button>
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);openPanelById('panel-plan')">🎟️ Mon abonnement</button>
        <button type="button" role="menuitem" onclick="toggleChatMenu(false);showView('offres')">Offres — 0 € à 49,99 €</button>
-       <button type="button" role="menuitem" onclick="toggleChatMenu(false);openExPage()">MENTORA EX IA — mes modes</button>
-       <button type="button" role="menuitem" onclick="toggleChatMenu(false);toggleHistory(true)">Mes projets et conversations</button><a role="menuitem" href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener" onclick="toggleChatMenu(false)">Rejoindre Discord</a><button type="button" role="menuitem" onclick="toggleChatMenu(false);logout()">Se déconnecter</button>
+       <a role="menuitem" href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener" onclick="toggleChatMenu(false)">Rejoindre Discord</a><button type="button" role="menuitem" onclick="toggleChatMenu(false);logout()">Se déconnecter</button>
       </div>
      </div>
      <div class="chat-log" id="chatLog"></div>
@@ -1050,7 +1057,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 
 
    <aside class="work-panel" id="workPanel" aria-label="Fenêtre de travail Mentora">
-    <div class="work-head"><b id="workTitle">Fenêtre de travail</b><button type="button" onclick="toggleWorkPanel(false)" aria-label="Fermer la fenêtre de travail">✕ Fermer</button></div>
+    <div class="work-head"><b id="workTitle">Résultat</b><button type="button" onclick="toggleWorkPanel(false)" aria-label="Fermer la fenêtre de travail">✕ Fermer</button></div>
     <div class="work-steps" id="workSteps"><span data-step="0">1 Idée</span><span data-step="1">2 Code</span><span data-step="2">3 Test</span><span data-step="3">4 Fini</span></div>
     <div class="work-progress" aria-hidden="true"><i id="workProgressFill"></i></div>
     <div class="agent-timeline" id="agentTimeline" aria-live="polite"><b>Agent Mentora — travail en cours</b><ol id="agentSteps"><li>Comprendre la demande</li><li>Créer ou modifier les fichiers</li><li>Tester et corriger</li><li>Livrer le résultat</li></ol></div><div class="work-inapp" id="workInApp"></div><div class="work-status" id="workStatus" aria-live="polite"></div>
@@ -3483,7 +3490,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=115";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=116";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
