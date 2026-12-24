@@ -859,6 +859,17 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 @media(max-width:640px){.settings-item{padding:15px}.panel{padding-left:14px;padding-right:14px}}
 /* v121 : fenêtre Site Mentora / Aperçu / Code / Historique du projet retirée de l'interface */
 #workPanel,#workReopen{display:none!important}
+/* v123 : fenêtre navigateur intégrée discrète */
+.mentora-browser{position:fixed;inset:0;z-index:120;background:rgba(5,4,18,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+.mentora-browser.open{display:flex}
+.mb-window{width:min(1100px,100%);height:min(88dvh,900px);background:#12102a;border:1px solid rgba(169,156,255,.35);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.mb-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1b183e;color:#fff}
+.mb-dot{width:11px;height:11px;border-radius:50%;background:#ff5f57;flex:0 0 auto}.mb-dot:nth-child(2){background:#febc2e}.mb-dot:nth-child(3){background:#28c840}
+.mb-url{flex:1;min-width:0;background:rgba(255,255,255,.09);border-radius:999px;padding:8px 14px;font-size:.85rem;color:#d9d3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-head button,.mb-head a{background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:999px;min-width:38px;height:38px;padding:0 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:1rem}
+.mb-frame{flex:1;width:100%;border:0;background:#fff;min-height:0}
+.mb-note{padding:8px 14px;background:#1b183e;color:#bdb4ff;font-size:.78rem;text-align:center}
+@media(max-width:640px){.mentora-browser{padding:0}.mb-window{height:100dvh;border-radius:0;border:0}}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -879,7 +890,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
  <div id="drawerUser" style="color:var(--mut);padding:8px 12px"></div>
  <h3 data-i18n="navigation">Navigation</h3>
  <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">📌 Fonctionnalités</a>
- <a href="https://discord.gg/4vtkAhASc" target="_blank"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord">Discord — 1 semaine gratuite</a>
+ <a href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord">Discord — 1 semaine gratuite</a>
  <a href="#offres" onclick="showView('offres');toggleDrawer(false);return false" data-i18n="offers">🎟️ Offres</a>
  <a href="#" onclick="openChat();return false" data-i18n="chat">💬 Mentora Ex</a>
  <a href="#" onclick="openExPage();return false">🔥 MENTORA EX IA</a>
@@ -1104,6 +1115,14 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
      <span id="workDiscordLinks" style="display:none"><a href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&response_type=code&scope=identify&redirect_uri=https%3A%2F%2Fmentora-discord.github.io%2Fmentora%2F" target="_blank" rel="noopener">Connexion Discord</a>· <a href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" target="_blank" rel="noopener">Inviter MENTORA</a></span>
     </div>
    </aside>
+<div class="mentora-browser" id="mentoraBrowser" role="dialog" aria-modal="true" aria-label="Fenêtre navigateur Mentora">
+ <div class="mb-window">
+  <div class="mb-head"><span class="mb-dot"></span><span class="mb-dot"></span><span class="mb-dot"></span><span class="mb-url" id="mbUrl">Mentora</span><a id="mbExternal" href="#" target="_blank" rel="noopener" title="Ouvrir dehors seulement si tu veux" aria-label="Ouvrir dehors">↗</a><button type="button" onclick="closeMentoraBrowser()" aria-label="Fermer la fenêtre">✕</button></div>
+  <iframe class="mb-frame" id="mbFrame" title="Navigateur intégré Mentora" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  <div class="mb-note" id="mbNote">Fenêtre dans Mentora — tu restes ici.</div>
+ </div>
+</div>
+
    <div class="panel" id="panel-plan">
     <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
     <h2 style="text-align:left">Mon abonnement</h2>
@@ -1135,7 +1154,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
      <button type="button" class="settings-item" onclick="showView('offres')"><span class="ico">💜</span><span><b>Les offres</b><small>0 € · 9,99 € · 29,99 € · 49,99 €</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-patron')"><span class="ico">👑</span><span><b>Le patron</b><small>Le propriétaire de Mentora</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico">👤</span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
-     <a class="settings-item" href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
+     <a class="settings-item" href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
      <button type="button" class="settings-item" onclick="logout()"><span class="ico">👋</span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
     </div>
    </div>
@@ -1916,6 +1935,11 @@ function renderApp(){
   ensureChat(u);
 }
 function setPlan(plan){
+  if(/(lance|ouvre|affiche|va sur|go sur|mets|montre).{0,24}discord|discord.{0,24}(lance|ouvre|affiche)/.test(normFr(text))){
+    openMentoraBrowser("https://discord.gg/4vtkAhASc","Discord — Mentora");
+    setTimeout(()=>{if(!alive())return;addMsg("ai","Voilà, Discord s'ouvre dans une fenêtre ici dans Mentora. Si Discord bloque l'affichage intégré et que la fenêtre reste blanche, touche ↗ en haut à droite de la fenêtre.",null,null,originChatId);chatDone()},350);
+    return;
+  }
   const users=loadUsers(), u=users.find(x=>x.email===sessionEmail());
   if(!u) return;
   if(plan!=="gratuit"&&!isPatronUser(u)){mentoraToast(" Les formules Premium s'activent après paiement confirmé ou don du Patron.");return}
@@ -2194,7 +2218,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
       }else if(hm){
         const before=m.text.slice(0,hm.index).trim(), after=m.text.slice(hm.index+hm[0].length).trim();
         if(before){const p=document.createElement("div");p.innerHTML=fmt(before);d.appendChild(p)}
-        const f=document.createElement("iframe");f.className="site-preview";f.title="Aperçu du site créé";f.setAttribute("sandbox","allow-scripts");f.srcdoc=workPreviewDoc(hm[1].trim(),"site",0);d.appendChild(f);const openBtn=document.createElement("button");openBtn.type="button";openBtn.className="gen-dl";openBtn.textContent=" Tester le site dans un nouvel onglet";openBtn.onclick=()=>openSiteCodeInNewTab(hm[1].trim());d.appendChild(openBtn);
+        const f=document.createElement("iframe");f.className="site-preview";f.title="Aperçu du site créé";f.setAttribute("sandbox","allow-scripts");f.srcdoc=workPreviewDoc(hm[1].trim(),"site",0);d.appendChild(f);const openBtn=document.createElement("button");openBtn.type="button";openBtn.className="gen-dl";openBtn.textContent=" Tester le site ici";openBtn.onclick=()=>openSiteCodeInNewTab(hm[1].trim());d.appendChild(openBtn);
         const steps=document.createElement("div");steps.className="hosting-steps";
         steps.innerHTML="<b>Mettre ton site en ligne :</b><ol><li>Enregistre ton site dans un fichier nommé <b>index.html</b>.</li><li>Crée un dépôt sur GitHub, envoie le fichier, puis Paramètres → Pages → branche main : ton site est en ligne.</li><li>Ou dépose le fichier sur Vercel (Add New → Project) pour obtenir ton lien.</li></ol>";
         d.appendChild(steps);
@@ -3775,6 +3799,17 @@ function standaloneSiteDoc(code,title,forTest){
   else h+=nav;
   return h;
 }
+function openMentoraBrowser(url,title,srcdoc){
+  const box=$("mentoraBrowser"),frame=$("mbFrame");if(!box||!frame)return false;
+  $("mbUrl").textContent=title||url||"Mentora";
+  const ext=$("mbExternal");if(url){ext.href=url;ext.style.display=""}else ext.style.display="none";
+  $("mbNote").textContent=url&&/discord/.test(url)?"Discord peut bloquer l'affichage intégré : si la fenêtre reste blanche, touche ↗ en haut à droite.":"Fenêtre dans Mentora — tu restes ici.";
+  frame.removeAttribute("srcdoc");frame.removeAttribute("src");
+  if(srcdoc)frame.srcdoc=srcdoc;else if(url)frame.src=url;
+  box.classList.add("open");return true;
+}
+function closeMentoraBrowser(){const box=$("mentoraBrowser"),frame=$("mbFrame");if(box)box.classList.remove("open");if(frame){frame.removeAttribute("src");frame.removeAttribute("srcdoc")}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMentoraBrowser()});
 function openSiteCodeInNewTab(code,title){
   code=String(code||"").trim();
   if(!code||isWorkPlaceholder(code)||!/<html[\s>]/i.test(code)){
@@ -3783,21 +3818,8 @@ function openSiteCodeInNewTab(code,title){
     return false;
   }
   const doc=standaloneSiteDoc(code,title||loadProject("site").title||"Site Mentora",true);
-  let url="";
-  try{url=URL.createObjectURL(new Blob([doc],{type:"text/html;charset=utf-8"}));}catch(e){url="";}
-  let win=null;
-  if(url){try{win=window.open(url,"_blank");}catch(e){win=null;}}
-  if(win){
-    try{win.opener=null;}catch(e){}
-    setWorkStatus(" Ton site est ouvert dans un nouvel onglet, comme un vrai site. Ton projet reste enregistré ici dans Mentora, modifiable à ton retour.");
-    setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},120000);
-    return true;
-  }
-  toggleWorkPanel(true);workTab("preview");const wp=$("workPanel");if(wp&&!wp.classList.contains("work-full"))toggleWorkFullscreen();
-  $("workFrame").srcdoc=workPreviewDoc(code,"site",0);
-  setWorkStatus(" Ton navigateur a bloqué le nouvel onglet. Je t'affiche donc le site en plein écran ici : teste ses boutons et son menu, puis appuie sur «  Fermer » en haut pour revenir à Mentora. Ton projet reste enregistré.");
-  if(url)setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},120000);
-  return false;
+  openMentoraBrowser("",title||loadProject("site").title||"Site Mentora",doc);
+  return true;
 }
 function openSiteInNewTab(){
   const gate=creationGate(currentUser(),"site");if(gate){mentoraToast("🔒 "+gate);return false}
