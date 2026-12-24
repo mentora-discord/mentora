@@ -827,6 +827,17 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 .back-btn{background:none;border:none;color:#b7a8ff;font-weight:800;cursor:pointer;padding:8px 0;font-size:1rem}
 .patron-page{text-align:center;max-width:480px;margin:28px auto}
 .patron-page img{width:128px;height:128px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,209,102,.7)}
+/* v119 historique simple + parametres separes */
+.chat-drawer{display:flex!important;flex-direction:column}
+.chat-drawer .hist-new{width:100%;margin-bottom:6px}
+.chat-drawer h3{margin:12px 4px 8px!important}
+#chatHistory{flex:1;min-height:0;overflow-y:auto}
+.drawer-settings-btn{margin-top:auto!important;margin-bottom:0!important;min-height:42px!important;padding:10px 12px!important;font-size:.95rem!important;background:transparent!important;border-color:rgba(169,156,255,.22)!important}
+.hist-row{align-items:center!important;gap:2px!important}
+.hist-row .hist{padding:10px 8px!important}
+.hist-del{min-width:30px!important;width:30px;height:30px;min-height:30px!important;padding:0!important;border:0!important;background:transparent!important;font-size:.8rem!important;opacity:.45;flex:0 0 auto}
+.hist-del:hover,.hist-del:focus-visible{opacity:1;background:rgba(255,90,90,.12)!important}
+
 #chatMenuBtn{display:none!important}
 @media(max-width:640px){.settings-item{padding:15px}.panel{padding-left:14px;padding-right:14px}}
 </style></head>
@@ -988,52 +999,22 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
    <div class="panel on" id="panel-chat">
     <div class="chat-scrim" id="chatScrim" onclick="toggleHistory(false)"></div>
     <aside class="chat-drawer" id="chatDrawer">
-     <button type="button" onclick="toggleHistory(false);openPanelById('panel-profile')">👤 Mon profil</button>
-      <a href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:cover"> Rejoindre Discord</a>
-      <button type="button" onclick="toggleHistory(false);logout()">Se déconnecter</button>
-     </div>
-     <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
-     <button type="button" class="drawer-settings-btn" onclick="toggleHistory(false);openPanelById('panel-settings')">⚙️ Paramètres <span class="chev">›</span></button>
+     <button class="btn btn-primary hist-new" onclick="newChat()" data-i18n="newChat">＋ Nouvelle conversation</button>
      <h3 data-i18n="history">Historique</h3>
-     <input id="histSearch" class="hist-search" maxlength="80" placeholder="🔎 Rechercher une conversation" oninput="renderHistory()" autocomplete="off"><div id="chatHistory"></div>
-     <details class="drawer-more">
-      <summary>Mes projets et plus</summary>
-     <h3>👑 Owner</h3>
-     <div class="owner-card" aria-label="Owner sniko">
-      <img src="owner.jpg" alt="Photo de profil de sniko">
-      <span>
-       <span class="owner-name">sniko</span><br>
-       <span class="owner-role">Owner</span>
-      </span>
-     </div>
-     <div class="drawer-quick">
-      <button type="button" onclick="toggleHistory(false);showView('offres')">Offres 0 € · 9,99 € · 29,99 € · 49,99 €</button>
-      <button type="button" onclick="toggleHistory(false);openExPage()">MENTORA EX IA — mes modes</button>
-     </div>
-     <h3>Espace de travail</h3>
-     <div class="sync-status" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">Synchronisation Supabase active</span></div>
-     <div class="workspace-tools">
-      <input id="projectSearch" class="workspace-search" maxlength="80" placeholder="Rechercher un projet" oninput="renderProjectLibrary()" autocomplete="off" aria-label="Rechercher un projet">
-      <div class="workspace-filters" id="projectFilters" role="group" aria-label="Filtrer les projets">
-       <button type="button" class="on" data-filter="all" onclick="setProjectFilter('all',this)">Tous</button>
-       <button type="button" data-filter="pinned" onclick="setProjectFilter('pinned',this)">Épinglés</button>
-       <button type="button" data-filter="site" onclick="setProjectFilter('site',this)">Sites</button>
-       <button type="button" data-filter="roblox" onclick="setProjectFilter('roblox',this)">Roblox</button>
-       <button type="button" data-filter="archived" onclick="setProjectFilter('archived',this)">Archivés</button>
-      </div>
-     </div>
-     <div class="workspace-stats" id="workspaceStats" aria-label="Statistiques de l’espace de travail"></div><select id="projectSort" class="workspace-sort" onchange="renderProjectLibrary()" aria-label="Trier les projets"><option value="recent">Tri : plus récents</option><option value="name">Tri : nom A à Z</option><option value="size">Tri : plus gros projets</option><option value="versions">Tri : plus de versions</option></select><select id="projectFolderFilter" class="workspace-folder" onchange="renderProjectLibrary()" aria-label="Filtrer par dossier"><option value="">Tous les dossiers</option></select>
-     <div class="active-project" id="activeProject">Aucun projet actif</div>
-     <div class="project-new" aria-label="Créer un projet indépendant">
-      <button type="button" onclick="createIndependentProject('site')">＋ Site</button>
-      <button type="button" onclick="createIndependentProject('roblox')">＋ Roblox</button>
-      <button type="button" onclick="createIndependentProject('discord')">＋ Discord</button>
-      <button type="button" onclick="createIndependentProject('code')">＋ Application</button>
-     </div>
-     <div class="project-lib" id="projectLibrary"><p class="empty">Aucun projet pour le moment.</p></div>
-     </details>
-     <button class="exit-lia" onclick="exitLia()">Sortir de Mentora Ex</button>
+     <input id="histSearch" class="hist-search" maxlength="80" placeholder="🔎 Rechercher une conversation" oninput="renderHistory()" autocomplete="off">
+     <div id="chatHistory"></div>
+     <button type="button" class="drawer-settings-btn" onclick="toggleHistory(false);openPanelById('panel-settings')">⚙️ Paramètres <span class="chev">›</span></button>
     </aside>
+    <div hidden aria-hidden="true">
+     <div class="sync-status" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">Synchronisation Supabase active</span></div>
+     <input id="projectSearch" maxlength="80" oninput="renderProjectLibrary()" autocomplete="off">
+     <div id="projectFilters"></div>
+     <div id="workspaceStats"></div>
+     <select id="projectSort" onchange="renderProjectLibrary()"><option value="recent">Récents</option><option value="name">Nom</option><option value="size">Taille</option><option value="versions">Versions</option></select>
+     <select id="projectFolderFilter" onchange="renderProjectLibrary()"><option value="">Tous les dossiers</option></select>
+     <div id="activeProject"></div>
+     <div id="projectLibrary"></div>
+    </div>
     <div class="gpt">
      <div class="gpt-top">
       <button class="gpt-ico" onclick="toggleHistory(true)" aria-label="Historique">☰</button>
@@ -1043,14 +1024,7 @@ html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}img,iframe,pr
 <option value="chatgpt">EX · ChatGPT</option><option value="muse">EX · ???</option><option value="claude">EX · Claude</option>
 </select>
 <button class="gpt-ico" id="workReopen" onclick="toggleWorkPanel(true)" aria-label="Fenêtre de travail" title="Fenêtre de travail" style="display:none">⚙</button>
-<button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">✎</button><button class="gpt-ico" id="chatMenuBtn" onclick="toggleChatMenu()" aria-label="Menu du compte" aria-haspopup="true" aria-expanded="false" title="Profil, abonnement, offres">⋮</button>
-      </span>
-      <div class="gpt-menu" id="chatMenu" role="menu">
-       <button type="button" role="menuitem" onclick="toggleChatMenu(false);openPanelById('panel-profile')">👤 Mon profil</button>
-       <button type="button" role="menuitem" onclick="toggleChatMenu(false);openPanelById('panel-plan')">🎟️ Mon abonnement</button>
-       <button type="button" role="menuitem" onclick="toggleChatMenu(false);showView('offres')">Offres — 0 € à 49,99 €</button>
-       <a role="menuitem" href="https://discord.gg/4vtkAhASc" target="_blank" rel="noopener" onclick="toggleChatMenu(false)">Rejoindre Discord</a><button type="button" role="menuitem" onclick="toggleChatMenu(false);logout()">Se déconnecter</button>
-      </div>
+<button class="gpt-ico" onclick="newChat()" aria-label="Nouvelle conversation" title="Nouvelle conversation">✎</button></span>
      </div>
      <div class="chat-log" id="chatLog"></div>
      <div id="docPreview" hidden></div>
@@ -2105,15 +2079,23 @@ function findChatTarget(target){
 function saveChats(c){try{scheduleCloudSync()}catch(e){}try{if(Array.isArray(c)){if(c.length>60)c.splice(60);c.forEach(x=>{if(x&&Array.isArray(x.messages)&&x.messages.length>300)x.messages=x.messages.slice(-300)})}localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e){let kept=false;for(let i=c.length-1;i>=0;i--)for(let j=c[i].messages.length-1;j>=0;j--){if(c[i].messages[j].images||c[i].messages[j].image){if(kept){delete c[i].messages[j].images;delete c[i].messages[j].image}else kept=true}}try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e2){c.forEach(x=>x.messages.forEach(m=>{delete m.images;delete m.image}));try{localStorage.setItem(chatsKey(),JSON.stringify(c))}catch(e3){}}}}
 function ensureChat(u){
   let chats=loadChats();
-  if(!chats.length){chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Salut "+u.pseudo+" 👋 Moi c'est Mentora Ex. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
+  if(!chats.length){chats=[{id:Date.now(),title:"",messages:[{who:"ai",text:"Salut "+u.pseudo+" 👋 Moi c'est Mentora Ex. Parle-moi normal, pose tes questions, provoque-moi si t'oses… mais attention, je boude pour de vrai."}]}];saveChats(chats)}
   if(!currentChatId||!chats.some(c=>c.id===currentChatId))currentChatId=chats[0].id;
   renderHistory();renderChatLog();
+}
+function chatDisplayTitle(c){
+  const t=String(c.title||"").trim();
+  if(t&&t!=="Nouvelle conversation")return t;
+  const mine=(c.messages||[]).find(m=>m.who==="me"&&String(m.text||"").trim());
+  if(mine)return String(mine.text).trim().replace(/\s+/g," ").slice(0,42);
+  const d=new Date(Number(c.id)||Date.now());
+  return "Conversation du "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
 }
 function renderHistory(){
   const el=$("chatHistory");if(!el)return;
   const q=($("histSearch")?$("histSearch").value:"").trim().toLowerCase();
-  const chats=loadChats().filter(c=>!q||c.title.toLowerCase().includes(q)||c.messages.some(m=>(m.text||"").toLowerCase().includes(q)));
-  el.innerHTML=chats.map(c=>'<div class="hist-row"><button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="openConversation('+c.id+')">'+escapeHtml(c.title)+'</button><button class="hist-del" aria-label="Supprimer cette conversation" title="Supprimer" onclick="deleteConversation('+c.id+')">🗑️</button></div>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
+  const chats=loadChats().filter(c=>!q||chatDisplayTitle(c).toLowerCase().includes(q)||c.messages.some(m=>(m.text||"").toLowerCase().includes(q)));
+  el.innerHTML=chats.map(c=>'<div class="hist-row"><button class="hist'+(c.id===currentChatId?" on":"")+'" onclick="openConversation('+c.id+')">'+escapeHtml(chatDisplayTitle(c))+'</button><button class="hist-del" aria-label="Supprimer cette conversation" title="Supprimer" onclick="deleteConversation('+c.id+')">🗑️</button></div>').join("")||'<p style="color:var(--mut)">Aucune conversation trouvée</p>';
 }
 function toggleHistory(open){
   $("chatDrawer").classList.toggle("open",open);
@@ -2262,12 +2244,11 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
 let _eraseArm=0;function eraseMemory(){if(Date.now()-_eraseArm>5000){_eraseArm=Date.now();mentoraToast(" Clique encore sur Effacer ma mémoire pour confirmer.");return}_eraseArm=0;try{localStorage.removeItem("lia_memoire_"+(sessionEmail()||"guest"));localStorage.removeItem("lia_corrections_"+(sessionEmail()||"guest"))}catch(e){}try{scheduleCloudSync()}catch(e){}renderApp();mentoraToast(" Mémoire Mentora effacée.")}
 let pendingDeleteId=null,pendingDeleteTimer=null;
 function deleteConversation(id){
-  if(pendingDeleteId!==id){pendingDeleteId=id;mentoraToast(" Clique encore sur 🗑️ pour supprimer cette conversation.");clearTimeout(pendingDeleteTimer);pendingDeleteTimer=setTimeout(()=>pendingDeleteId=null,4000);return}
-  pendingDeleteId=null;clearTimeout(pendingDeleteTimer);
+  if(!confirm("Supprimer cette conversation ?"))return;
   const _del=loadChats().find(c=>c.id===id);
   if(_del&&_del.cloudId&&sessionEmail()){try{const k=cloudDeletedKey(sessionEmail());const arr=cloudDeleted(sessionEmail());if(!arr.includes(_del.cloudId))arr.push(_del.cloudId);localStorage.setItem(k,JSON.stringify(arr))}catch(e){}}
   let chats=loadChats().filter(c=>c.id!==id);
-  if(!chats.length)chats=[{id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 🙂 On parle de quoi ?"}]}];
+  if(!chats.length)chats=[{id:Date.now(),title:"",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 🙂 On parle de quoi ?"}]}];
   saveChats(chats);
   if(currentChatId===id)currentChatId=chats[0].id;
   renderHistory();renderChatLog();mentoraToast(" Conversation supprimée.");
@@ -2339,17 +2320,17 @@ async function importMentoraBackup(input){
 function openConversation(id){currentChatId=id;renderHistory();renderChatLog();toggleHistory(false)}
 function newChat(){
   let chats=loadChats();
-  const c={id:Date.now(),title:"Nouvelle conversation",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 🙂 On parle de quoi ?"}]};
+  const c={id:Date.now(),title:"",messages:[{who:"ai",text:"Nouvelle conversation, nouveau départ 🙂 On parle de quoi ?"}]};
   chats.unshift(c);saveChats(chats);currentChatId=c.id;setModeBadge({label:"Discussion"});renderHistory();renderChatLog();toggleHistory(false);
 }
 function addMsg(who,text,images,docs,chatId,extra){
   let chats=loadChats();let c=chats.find(x=>x.id===(chatId||currentChatId));
-  if(!c){c={id:chatId||Date.now(),title:"Nouvelle conversation",messages:[]};chats.unshift(c);if(!chatId)currentChatId=c.id}
+  if(!c){c={id:chatId||Date.now(),title:"",messages:[]};chats.unshift(c);if(!chatId)currentChatId=c.id}
   const msg={mid:"m"+Date.now()+"-"+(++_msgSeq)+"-"+Math.random().toString(36).slice(2,8),who,text};if(Array.isArray(images)&&images.length)msg.images=images;else if(typeof images==="string"&&images)msg.image=images;
   if(Array.isArray(docs)&&docs.length)msg.docs=docs.map(d=>typeof d==="string"?d:d.name);
   if(extra&&extra.brief)msg.brief=extra.brief;
   c.messages.push(msg);c.updatedAt=Date.now();
-  if(who==="me"&&c.title==="Nouvelle conversation")c.title=text?text.slice(0,42):(msg.docs?"Document : "+msg.docs[0]:"Photos envoyées");
+  if(who==="me"&&(!c.title||c.title==="Nouvelle conversation"))c.title=text?text.slice(0,42):(msg.docs?"Document : "+msg.docs[0]:"Photos envoyées");
   saveChats(chats);renderHistory();renderChatLog();
   return chatTarget(c.id,msg.mid);
 }
@@ -3545,7 +3526,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=117";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=119";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
