@@ -627,6 +627,13 @@ h1 .grad{background:linear-gradient(90deg,#a99cff,#6d5df0);-webkit-background-cl
 .work-body.device-mobile iframe{width:min(390px,100%);margin-inline:auto}
 .msg.streaming::after{content:" \258D";color:var(--violet);animation:streamBlink 1s steps(1) infinite}
 @keyframes streamBlink{50%{opacity:0}}
+/* v133 : bulle d'attente trois points, comme WhatsApp */
+.msg.ai.typing-bubble{display:inline-flex;align-items:center;gap:5px;width:max-content;min-width:58px;min-height:40px;padding:12px 16px;border-radius:20px;border-bottom-left-radius:6px;background:rgba(255,255,255,.08)}
+.msg.typing-bubble .typing-dot{width:7px;height:7px;border-radius:50%;background:#cfc8ff;animation:typingBounce 1.2s ease-in-out infinite}
+.msg.typing-bubble .typing-dot:nth-child(2){animation-delay:.15s}
+.msg.typing-bubble .typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.msg.typing-bubble .typing-dot{animation:none}}
 @media(prefers-reduced-motion:reduce){.msg.streaming::after{animation:none}.work-body iframe{transition:none}}
 
 /* v105 refonte majeure : identité Mentora, espace de travail, micro-interactions */
@@ -2334,7 +2341,10 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
     const d=document.createElement("div");d.className="msg "+m.who;if(m.mid)d.dataset.mid=m.mid;
     if(m.who==="ai"){
       const fmt=mentoraFmt;
-      const hm=m.text.match(/```\s*html\s*([\s\S]*?)```/i)||(/<!DOCTYPE html|<html[\s>]/i.test(m.text)?[m.text,m.text]:null);
+      if(isMentoraWaiting(m.text)){
+        d.classList.add("typing-bubble");d.setAttribute("role","status");d.setAttribute("aria-label","Mentora est en train d'écrire");
+        d.innerHTML='<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+      }else{const hm=m.text.match(/```\s*html\s*([\s\S]*?)```/i)||(/<!DOCTYPE html|<html[\s>]/i.test(m.text)?[m.text,m.text]:null);
       if(hm&&!creationAllowed(currentUser(),"site")){
         d.innerHTML=fmt("🔒 Aperçu et code du site verrouillés : la création de sites demande une formule Premium avec le Mode ???. Choisis ce mode dans ☰ → MENTORA EX IA pour rouvrir ce projet.");
       }else if(hm){
@@ -2352,6 +2362,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
       }else{
         d.innerHTML=fmt(m.text.replace(/\[\[MENTORA_PDF\]\]/g,""));
         if(m.text.includes("[[MENTORA_PDF]]")){const b=document.createElement("button");b.type="button";b.className="gen-dl";b.textContent=" Télécharger le PDF";b.onclick=()=>downloadMessagePdf(m);d.appendChild(b)}
+      }
       }
       if(Array.isArray(m.images)&&m.images.length){
         const grid=document.createElement("div");grid.className="gen-grid";
@@ -2373,7 +2384,7 @@ function renderChatLog(){ renderLiaCounter(); codeBlocks=[];
       if(Array.isArray(m.docs)&&m.docs.length){const dn=document.createElement("span");dn.className="doc-names";dn.textContent=" "+m.docs.join(" · ");d.appendChild(dn)}
     }
     log.appendChild(d);
-    if(m.who==="ai"){
+    if(m.who==="ai"&&!isMentoraWaiting(m.text)){
       const a=document.createElement("div");a.className="gpt-actions";
       const cp=document.createElement("button");cp.textContent="⧉";cp.title="Copier";cp.setAttribute("aria-label","Copier la réponse");
       cp.onclick=()=>{const locked=(/```\s*html|<!DOCTYPE html|<html[\s>]/i.test(m.text)&&!creationAllowed(currentUser(),"site"))||(/```\s*(lua|luau)/i.test(m.text)&&!creationAllowed(currentUser(),"roblox"));if(navigator.clipboard)navigator.clipboard.writeText(locked?"🔒 Contenu verrouillé : choisis le bon mode dans MENTORA EX IA.":m.text);cp.textContent="✓";setTimeout(()=>cp.textContent="⧉",1200)};
@@ -3267,7 +3278,7 @@ $("formChat").addEventListener("submit", e=>{
   const reply=liaReply(text,u);
   if(!isRegen){u.requests.push({text:text.slice(0,500),at:new Date().toISOString()});if(u.requests.length>200)u.requests=u.requests.slice(-200)}
   saveUsers(users);
-  if(reply!==null){ setTimeout(()=>{ if(!alive())return; if(stopped()){addMsg("ai","■ Arrêté. Ton utilisation n'a pas été comptée.",null,null,originChatId);chatDone();return} addMsg("ai",reply,null,null,originChatId); renderAppStats(u); chatDone(); },450); return; }
+  if(reply!==null){ const target=addMsg("ai","Mentora Ex écrit…",null,null,originChatId); setTimeout(()=>{ if(!alive())return; replaceLastAi(stopped()?"■ Arrêté. Ton utilisation n'a pas été comptée.":reply,null,target,token); renderAppStats(u); chatDone(); },450); return; }
   /* v125 : demande serveur Discord / « donne-moi Mentora » = préparation
      immédiate + vrai bouton OAuth, sans verrou Premium ni coût. */
   if(isDiscordServerRequest(effectiveText)&&!isDiscordBotRequest(effectiveText)){
@@ -3375,20 +3386,11 @@ $("formChat").addEventListener("submit", e=>{
   }).finally(()=>{renderAppStats(u);chatDone()});
 });
 let typingTimer=null,typingToken=0;
+function isMentoraWaiting(t){return /Mentora (Ex |EX IA )?(écrit|cherche|lit|réfléchit|crée|modifie|prépare|code)/.test(String(t||""))}
 function startTyping(target,token){
-  const steps=[" Mentora réfléchit : elle comprend ta demande…"," Mentora réfléchit : elle cherche la meilleure réponse…"," Mentora réfléchit : elle vérifie avant de répondre…"," Mentora Ex écrit sa réponse…"];
-  let n=0;clearInterval(typingTimer);typingToken=token||0;
-  typingTimer=setInterval(()=>{
-    if(token&&token!==activeSendToken){clearInterval(typingTimer);return}
-    const found=findChatTarget(target);
-    if(found&&/Mentora (Ex )?(écrit|cherche|lit|réfléchit)/.test(found.msg.text)){
-      if(!/cherche sur Internet|lit ton document/.test(found.msg.text)||n>1){
-        found.msg.text=steps[Math.min(n,steps.length-1)];
-        saveChats(found.chats);if(currentChatId===target.chatId)renderChatLog();
-      }
-      n++;
-    }else clearInterval(typingTimer);
-  },1600);
+  /* v133 : plus de texte « Mentora écrit… », seulement la bulle trois points
+     affichée par renderChatLog tant que le message d'attente est là. */
+  clearInterval(typingTimer);typingTimer=null;typingToken=token||0;
 }
 /* v102 : rendu incrémental. Le texte final est enregistré une seule fois ;
    l'affichage progressif ne touche que le nœud DOM du message (avant :
@@ -3408,14 +3410,29 @@ function paintStreamNode(node,partial){
   node.classList.add("streaming");
   if(log&&nearBottom)log.scrollTop=log.scrollHeight;
 }
+const _streamTimers={},_streamShownText={},_streamWantedText={};
+function stopStreamPaint(mid){
+  if(_streamTimers[mid]){clearInterval(_streamTimers[mid]);delete _streamTimers[mid]}
+}
 function streamRenderAi(target,partial,token){
   if(!partial||(token&&token!==activeSendToken))return;
   if(!target||currentChatId!==target.chatId)return;
-  const now=Date.now(),last=_streamLastPaint[target.mid]||0;
-  if(now-last<60)return;
-  _streamLastPaint[target.mid]=now;
-  const node=streamNode(target);
-  if(node)paintStreamNode(node,partial);
+  _streamWantedText[target.mid]=String(partial);
+  if(_streamTimers[target.mid])return;
+  _streamTimers[target.mid]=setInterval(()=>{
+    if(token&&token!==activeSendToken){stopStreamPaint(target.mid);return}
+    const wanted=_streamWantedText[target.mid]||"";
+    const shown=_streamShownText[target.mid]||"";
+    if(shown.length>=wanted.length){stopStreamPaint(target.mid);return}
+    const remaining=wanted.length-shown.length;
+    const steps=Math.max(8,Math.min(70,Math.ceil(remaining/8)));
+    let next=Math.min(wanted.length,shown.length+Math.max(3,Math.ceil(remaining/steps)));
+    const sp=wanted.indexOf(" ",next);
+    if(sp>0&&sp-next<14)next=sp+1;
+    _streamShownText[target.mid]=wanted.slice(0,next);
+    const node=streamNode(target);
+    if(node)paintStreamNode(node,_streamShownText[target.mid]);
+  },30);
 }
 function replaceLastAi(t,images,target,token){
   if(token&&token!==activeSendToken)return;
@@ -3428,31 +3445,44 @@ function replaceLastAi(t,images,target,token){
     target=chatTarget(c.id,last.mid);
   }
   const found=findChatTarget(target);if(!found)return;
+  const alreadyShown=_streamShownText[target.mid]||"";
+  stopStreamPaint(target.mid);
+  delete _streamWantedText[target.mid];delete _streamShownText[target.mid];delete _streamLastPaint[target.mid];
   found.msg.text=t;
   if(Array.isArray(images)&&images.length)found.msg.images=images;
   saveChats(found.chats);
   if(currentChatId!==target.chatId){renderHistory();return}
-  renderChatLog();
+  const text=String(t||"");
+  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finish=()=>{
     if(animSeq!==_streamAnimSeq)return;
     renderChatLog();
     const w=extractWorkFromReply(t);
     if(w&&currentChatId===target.chatId)openWorkPanel(w.title,w.code,w.kind);
   };
-  const text=String(t||"");
-  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if((Array.isArray(images)&&images.length)||text.includes("```html")||text.length<80||reduced){finish();return}
-  const words=text.split(/(\s+)/);
-  const steps=Math.max(6,Math.min(46,Math.round(words.length/4)));
-  const perStep=Math.max(1,Math.ceil(words.length/steps));
-  let i=0;
+  if((Array.isArray(images)&&images.length)||text.includes("```html")||reduced||text.trim().length<2){renderChatLog();finish();return}
+  /* v133 : la réponse s'écrit petit à petit (jamais d'un seul coup, même
+     courte). On repart de ce qui était déjà affiché en streaming. */
+  renderChatLog();
+  let pos=(alreadyShown&&text.startsWith(alreadyShown))?alreadyShown.length:0;
+  const remaining=text.length-pos;
+  if(remaining<=0){finish();return}
+  const steps=Math.max(10,Math.min(90,Math.ceil(remaining/8)));
+  const chunk=Math.max(2,Math.ceil(remaining/steps));
+  const paintNext=()=>{
+    pos=Math.min(text.length,pos+chunk);
+    let end=pos;
+    if(end<text.length){const sp=text.indexOf(" ",end);if(sp>0&&sp-end<14)end=sp+1}
+    const node=streamNode(target);
+    if(!node)return false;
+    paintStreamNode(node,text.slice(0,end));
+    pos=end;
+    return pos<text.length;
+  };
+  if(!paintNext()){finish();return}
   const iv=setInterval(()=>{
     if(animSeq!==_streamAnimSeq||(token&&token!==activeSendToken)){clearInterval(iv);return}
-    i+=perStep;
-    const node=streamNode(target);
-    if(!node){clearInterval(iv);finish();return}
-    if(i>=words.length){clearInterval(iv);finish();return}
-    paintStreamNode(node,words.slice(0,i).join(""));
+    if(!paintNext()){clearInterval(iv);finish()}
   },30);
 }
 function renderAppStats(u){}
@@ -3742,7 +3772,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=132";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=133";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
