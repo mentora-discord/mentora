@@ -1,14 +1,14 @@
 // Mentora API — Cloudflare Worker (source de vérité, à coller/déployer sur lia-gemini).
 // Clés UNIQUEMENT en secrets Cloudflare, jamais dans Git ni le navigateur :
 //   GEMINI_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-//   Optionnels : OPENAI_API_KEY, ANTHROPIC_API_KEY, PATRON_EMAIL,
+//   Optionnels : OPENAI_API_KEY, ANTHROPIC_API_KEY, PATRON_EMAIL, DISCORD_CLIENT_SECRET,
 //   TEXT_MODEL_FAST, TEXT_MODEL_PRO, IMAGE_MODEL, ALLOWED_ORIGINS
 // Binding Workers AI requis pour /image : AI
-// Endpoints : GET /health · GET /v1/models · GET /v1/quota
+// Endpoints : GET /health · GET /v1/models · GET /v1/quota · POST /v1/auth/discord
 //             POST / (= /v1/chat) · POST /image (= /v1/image)
 // Compatibilité site v141 : POST / {prompt,image?,model?} -> {text}
 //                             POST /image {prompt,format?,style?} -> image binaire
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 const LIMITS = { gratuit: 100, p999: 1000, p2999: 4000, p4999: Infinity, patron: Infinity };
 const COSTS = { chat: 1, chatPro: 3, image: 5 };
 
@@ -182,6 +182,60 @@ async function callImage(env, prompt, format, style) {
   return new Response(out, { headers: { "Content-Type": "image/jpeg" } }); // stream binaire
 }
 
+/* v147 : connexion Discord -> session Supabase.
+   Le provider Discord Supabase n'est pas active : le Worker echange le code
+   OAuth (secret serveur), lit l'identite Discord, cree/retrouve le compte
+   Supabase via l'API admin (service_role) puis emet une vraie session. */
+async function discordAuth(env, body) {
+  if (!env.DISCORD_CLIENT_SECRET)
+    throw Object.assign(new Error("discord-not-configured"), { status: 503 });
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)
+    throw Object.assign(new Error("quota-server-not-configured"), { status: 503 });
+  const code = String(body.code || "");
+  const redirect = String(body.redirect_uri || "https://mentora-discord.github.io/mentora/");
+  if (!code) throw Object.assign(new Error("code-required"), { status: 400 });
+  if (!/^https:\/\/mentora-discord\.github\.io\/mentora\/?$/.test(redirect) &&
+      !/^http:\/\/(localhost|127\.0\.0\.1):8000\/?$/.test(redirect))
+    throw Object.assign(new Error("redirect-not-allowed"), { status: 400 });
+  const tok = await fetch("https://discord.com/api/oauth2/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: env.DISCORD_CLIENT_ID || "1571508442114560112",
+      client_secret: env.DISCORD_CLIENT_SECRET, grant_type: "authorization_code",
+      code, redirect_uri: redirect }) });
+  const tokJ = await tok.json().catch(() => null);
+  if (!tok.ok || !tokJ || !tokJ.access_token)
+    throw Object.assign(new Error("discord-code-invalid"), { status: 401 });
+  const meR = await fetch("https://discord.com/api/users/@me",
+    { headers: { Authorization: "Bearer " + tokJ.access_token } });
+  const me = await meR.json().catch(() => null);
+  if (!meR.ok || !me || !me.id)
+    throw Object.assign(new Error("discord-identity-failed"), { status: 502 });
+  const pseudo = me.global_name || me.username || "Membre Discord";
+  const email = (me.email && String(me.email).toLowerCase()) ||
+    ("discord-" + me.id + "@mentora-discord.github.io");
+  const admin = { apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+    Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json" };
+  // Cree le compte s'il n'existe pas (409/422 = deja la, on continue).
+  await fetch(env.SUPABASE_URL + "/auth/v1/admin/users", { method: "POST", headers: admin,
+    body: JSON.stringify({ email, email_confirm: true,
+      user_metadata: { pseudo, discord_id: me.id, provider: "discord" } }) }).catch(() => {});
+  const linkR = await fetch(env.SUPABASE_URL + "/auth/v1/admin/generate_link",
+    { method: "POST", headers: admin,
+      body: JSON.stringify({ type: "magiclink", email }) });
+  const link = await linkR.json().catch(() => null);
+  const hashed = link && (link.hashed_token || (link.properties && link.properties.hashed_token));
+  if (!linkR.ok || !hashed)
+    throw Object.assign(new Error("session-create-failed"), { status: 502 });
+  const verR = await fetch(env.SUPABASE_URL + "/auth/v1/verify", { method: "POST",
+    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "magiclink", token_hash: hashed }) });
+  const sess = await verR.json().catch(() => null);
+  if (!verR.ok || !sess || !sess.access_token)
+    throw Object.assign(new Error("session-create-failed"), { status: 502 });
+  return { ok: true, access_token: sess.access_token, refresh_token: sess.refresh_token,
+    expires_in: sess.expires_in, expires_at: sess.expires_at, user: sess.user, pseudo };
+}
+
 export default {
   async fetch(req, env) {
     const { ok: originOk, headers: ch } = cors(req, env);
@@ -191,11 +245,16 @@ export default {
     if (req.method === "GET" && (path === "/" || path === "/health" || path === "/v1/health"))
       return json({ ok: true, service: "mentora-api", version: VERSION,
         models: models(env).map(m => ({ id: m.id, available: m.available })),
-        quota: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
-        endpoints: ["POST /v1/chat", "POST /v1/image", "GET /v1/models", "GET /v1/quota", "GET /health"] }, 200, ch);
+        quota: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY), discord: !!env.DISCORD_CLIENT_SECRET,
+        endpoints: ["POST /v1/chat", "POST /v1/image", "POST /v1/auth/discord", "GET /v1/models", "GET /v1/quota", "GET /health"] }, 200, ch);
     if (req.method === "GET" && path === "/v1/models")
       return json({ ok: true, models: models(env).map(({ id, provider, available, cost }) => ({ id, provider, available, cost })) }, 200, ch);
     if (!originOk) return json({ error: "origin-not-allowed" }, 403, ch);
+    if (req.method === "POST" && path === "/v1/auth/discord") {
+      let b; try { b = await req.json(); } catch { return json({ error: "invalid-json" }, 400, ch); }
+      try { return json(await discordAuth(env, b || {}), 200, ch); }
+      catch (e) { return json({ error: e.message || "discord-auth-failed" }, e.status || 502, ch); }
+    }
 
     const isChat = req.method === "POST" && (path === "/" || path === "/v1/chat");
     const isImage = req.method === "POST" && (path === "/image" || path === "/v1/image");
