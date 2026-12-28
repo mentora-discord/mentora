@@ -1012,7 +1012,7 @@ body.lia-mode .gpt{height:var(--vvh)}
  <div id="drawerUser" style="color:var(--mut);padding:8px 12px"></div>
  <h3 data-i18n="navigation">Navigation</h3>
  <a href="#" onclick="showView('features');toggleDrawer(false);return false" data-i18n="features">Fonctionnalités</a>
- <a href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord">Discord — 1 semaine gratuite</a>
+ <a href="https://discord.gg/QEjRXcEWAT" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><img class="brand-logo logo-discord" src="logo-discord.jpg" alt="Discord">Discord — 1 semaine gratuite</a>
  <a href="#offres" onclick="showView('offres');toggleDrawer(false);return false" data-i18n="offers">Offres</a>
  <a href="#" onclick="openChat();return false" data-i18n="chat"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12Z"/></svg> Mentora Ex</a>
  <a href="#" onclick="openExPage();return false">MENTORA EX IA</a>
@@ -1277,7 +1277,7 @@ body.lia-mode .gpt{height:var(--vvh)}
      <button type="button" class="settings-item" onclick="openPanelById('panel-patron')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17-1-9 5.5 4L12 5l3.5 7L21 8l-1 9Z"/><path d="M5 20h14"/></svg></span><span><b>Le patron</b><small>Le propriétaire de Mentora</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
      <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" onclick="openMentoraBrowser(this.href,'Ajouter Mentora à mon serveur');return false"><span class="ico"><img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
-     <a class="settings-item" href="https://discord.gg/4vtkAhASc" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
+     <a class="settings-item" href="https://discord.gg/QEjRXcEWAT" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
      <button type="button" class="settings-item" onclick="openImageAiPanel()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><b>Mentora Image AI</b><small>Créer, modifier et retrouver tes images</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openExPage()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4 0 6.5-2.6 6.5-6.2 0-4.8-4.3-6.8-5.2-10.3-2.5 1.8-3.4 4-3.4 6.3-1-.7-1.7-1.8-2-3.2C6.4 9 5.5 11.3 5.5 14.8 5.5 18.4 8 21 12 21Z"/></svg></span><span><b>Mentora Ex IA</b><small>Ajouter et choisir tes modes EX</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" id="settingsPatronBtn" style="display:none" onclick="showView('admin')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17-1-9 5.5 4L12 5l3.5 7L21 8l-1 9Z"/><path d="M5 20h14"/></svg></span><span><b>Patron</b><small>Visible seulement par toi</small></span><span class="chev">›</span></button>
@@ -1524,7 +1524,7 @@ function creationGate(u,kind){
   const required=kind==="site"?"muse":kind==="roblox"?"claude":null;
   const label=kind==="site"?"La création de sites et d'applications":kind==="roblox"?"La création Roblox et les scripts Lua":kind==="discord"?"La création de serveurs et bots Discord":"La création de projets complets";
   if(!u||effPlan(u)==="gratuit"&&!isPatronUser(u)&&!exActive(u))
-    return label+" est réservée aux formules Premium dès 9,99 €/mois"+(required?" avec le Mode "+EX_MODES[required].label:"")+". Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/4vtkAhASc";
+    return label+" est réservée aux formules Premium dès 9,99 €/mois"+(required?" avec le Mode "+EX_MODES[required].label:"")+". Ton utilisation gratuite reste pour discuter, les devoirs en photo et les questions. Rejoins le Discord pour 1 semaine gratuite de la formule 49,99 € : https://discord.gg/QEjRXcEWAT";
   if(required&&!isPatronUser(u)&&!exModeAllowed(u,required)){
     const limit=exModeLimit(u),selected=exSelectedModes(u);
     return label+" demande le Mode "+EX_MODES[required].label+". Ta formule permet "+limit+" mode"+(limit>1?"s":"")+" ("+(selected.length?selected.map(m=>EX_MODES[m].label).join(", "):"aucun choisi")+") : choisis ou remplace un mode dans ☰ → MENTORA EX IA, puis renvoie ta demande. Je ne lance pas la création avec le mauvais mode.";
@@ -2150,7 +2150,7 @@ function renderApp(){
 }
 function setPlan(plan){
   if(/(lance|ouvre|affiche|va sur|go sur|mets|montre).{0,24}discord|discord.{0,24}(lance|ouvre|affiche)/.test(normFr(text))){
-    openMentoraBrowser("https://discord.gg/4vtkAhASc","Discord — Mentora");
+    openMentoraBrowser("https://discord.gg/QEjRXcEWAT","Discord — Mentora");
     setTimeout(()=>{if(!alive())return;addMsg("ai","Voilà, Discord s'ouvre dans une fenêtre ici dans Mentora. Si Discord bloque l'affichage intégré et que la fenêtre reste blanche, touche ↗ en haut à droite de la fenêtre.",null,null,originChatId);chatDone()},350);
     return;
   }
@@ -2444,6 +2444,7 @@ function toggleHistory(open){
 }
 function toggleDrawerSettings(){
   const box=$("drawerSettings"),btn=$("drawerSettingsBtn");
+  if(!box||!btn)return;
   const open=box.hidden;
   box.hidden=!open;
   btn.setAttribute("aria-expanded",open?"true":"false");
@@ -4104,7 +4105,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=147";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=148";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
@@ -5604,7 +5605,7 @@ try{const _q=new URLSearchParams(location.search);const _dc=_q.get("code");if(_d
     fetch("https://lia-gemini.nexora-activate.workers.dev/v1/auth/discord",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:_dc,redirect_uri:location.origin+location.pathname})})
     .then(async r=>{const d=await r.json().catch(()=>null);if(!r.ok||!d||!d.access_token)throw Object.assign(new Error((d&&d.error)||("HTTP "+r.status)),{status:r.status});return d})
     .then(async d=>{showErr("logErr","");await sbAfterAuth(d,(d.user&&d.user.user_metadata&&(d.user.user_metadata.pseudo||d.user.user_metadata.full_name))||null,null,true);mentoraToast("✅ Connecté avec Discord. Bienvenue !");openChat()})
-    .catch(err=>{const m=err&&err.status===503?"Connexion Discord presque prête : il manque la clé secrète Discord côté serveur Mentora. Ton compte e-mail marche toujours, rien n'est perdu.":"La connexion Discord a échoué ("+((err&&err.message)||"erreur")+") : réessaie le bouton Discord, ou connecte-toi avec ton e-mail.";showErr("logErr",m);mentoraToast(m)});
+    .catch(err=>{const m=err&&(err.status===503||err.status===404)?"Connexion Discord presque prête : il manque la clé secrète Discord côté serveur Mentora. Ton compte e-mail marche toujours, rien n'est perdu.":"La connexion Discord a échoué ("+((err&&err.message)||"erreur")+") : réessaie le bouton Discord, ou connecte-toi avec ton e-mail.";showErr("logErr",m);mentoraToast(m)});
   }}}catch(e){}
 
 /* v142 clavier mobile : la zone de saisie reste visible au-dessus du clavier */
