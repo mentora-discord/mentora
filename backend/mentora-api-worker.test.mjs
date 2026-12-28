@@ -18,8 +18,9 @@ globalThis.fetch = async (url, opts = {}) => {
     return Response.json({ candidates: [{ content: { parts: [{ text: "Bonjour de Mentora" }] } }] });
   throw new Error("unexpected fetch " + url);
 };
+let lastImage = null;
 const env = { GEMINI_API_KEY: "test-key", SUPABASE_URL: "https://sb.example", SUPABASE_SERVICE_ROLE_KEY: "svc",
-  AI: { run: async () => ({ image: btoa("fakejpeg") }) } };
+  AI: { run: async (model, input) => { lastImage = { model, input }; return { image: btoa("fakejpeg") }; } } };
 const req = (path, opts = {}) => new Request("https://api.example" + path,
   { headers: { Origin: "https://mentora-discord.github.io", "Content-Type": "application/json", ...(opts.auth ? { Authorization: "Bearer good" } : {}) },
     method: opts.method || "GET", body: opts.body ? JSON.stringify(opts.body) : undefined });
@@ -48,6 +49,26 @@ check("quota gratuit 100", r.status === 200 && j.quota.plan === "gratuit" && j.q
 r = await worker.fetch(req("/image", { method: "POST", auth: true, body: { prompt: "lamborghini", format: "16:9" } }), env);
 check("image binaire jpeg", r.status === 200 && (r.headers.get("Content-Type") || "").includes("image"));
 check("quota image +5", savedUsage && savedUsage.percent_used === 5);
+
+r = await worker.fetch(req("/image", { method: "POST", auth: true,
+  body: { prompt: "un enfant et un chat dans un jardin", format: "vertical 9:16", style: "anime", seed: 42 } }), env);
+check("image style anime -> preset, sujet d'abord, sanitation serveur",
+  r.status === 200 && lastImage.input.prompt.startsWith("un cheerful cartoon avatar character")
+  && lastImage.input.prompt.includes("polished anime illustration")
+  && lastImage.input.prompt.includes("no gibberish text"));
+check("image format 9:16 + seed transmis",
+  lastImage.input.width === 768 && lastImage.input.height === 1344 && lastImage.input.seed === 42);
+
+r = await worker.fetch(req("/image", { method: "POST", auth: true,
+  body: { prompt: "une lamborghini violette", format: "carre 1:1", style: "x".repeat(500) } }), env);
+check("image style inconnu borne, sujet jamais pousse hors du prompt",
+  r.status === 200 && lastImage.input.prompt.startsWith("une lamborghini violette")
+  && lastImage.input.prompt.length < 400 && lastImage.input.width === 1024);
+
+r = await worker.fetch(req("/image", { method: "POST", auth: true,
+  body: { prompt: "logo renard", style: "logo professionnel" } }), env);
+check("image libelle francais du panneau reconnu (logo)",
+  r.status === 200 && lastImage.input.prompt.includes("professional vector logo design"));
 
 r = await worker.fetch(req("/nope", { auth: true }), env);
 check("route inconnue 404", r.status === 404);

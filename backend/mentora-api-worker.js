@@ -166,14 +166,55 @@ async function callText(env, m, prompt, image, audio) {
   }
 }
 
-async function callImage(env, prompt, format, style) {
+/* Styles connus -> preset anglais soigne. Le site actuel envoie deja des chaines
+   anglaises (« YouTube thumbnail, ... ») ou les libelles francais du panneau :
+   les deux sont reconnus. Un style inconnu est borne a 120 caracteres et place
+   APRES le prompt : avant, un style tres long etait colle en tete puis le tout
+   tronque a 2000, ce qui pouvait pousser le sujet hors du prompt. */
+const IMAGE_STYLE_PRESETS = [
+  [/logo/, "professional vector logo design, clean geometric shapes, centered on a plain background, no mockup"],
+  [/miniature|youtube thumbnail/, "YouTube thumbnail composition, huge focal subject, exaggerated expression, vivid colors, strong contrast, readable at small size"],
+  [/affiche|poster|publicitaire|advertising/, "professional advertising poster, single strong focal point, premium layout, clear visual hierarchy"],
+  [/anime|manga/, "polished anime illustration, clean line art, expressive character design, vibrant cinematic lighting"],
+  [/3d|cartoon|pixar/, "premium 3D cartoon render, expressive characters, detailed materials, soft cinematic lighting"],
+  [/produit|product/, "premium product photography, clean background, advertising lighting, sharp reflections, realistic materials"],
+  [/portrait/, "detailed human portrait, natural skin texture, expressive eyes, anatomically correct hands, soft studio lighting"],
+  [/paysage|landscape|cinematographique|cinematic/, "cinematic landscape, atmospheric depth, dramatic natural light, rich detail"],
+  [/illustration|artistique|artistic/, "rich artistic illustration, detailed composition, expressive colors"],
+  [/realiste|realistic|photoreal/, "photorealistic, natural coherent lighting, real textures, sharp detail"],
+];
+function resolveImageStyle(style) {
+  const s = String(style || "").trim();
+  if (!s) return "";
+  const low = s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const hit = IMAGE_STYLE_PRESETS.find(([re]) => re.test(low));
+  if (hit) return hit[1];
+  return s.replace(/[\r\n"<>]/g, " ").replace(/\s+/g, " ").slice(0, 120);
+}
+/* Meme regle que le site, mais cote serveur : un appel direct a l'API ne doit
+   pas contourner la protection appliquee dans le navigateur. */
+function sanitizeImagePrompt(prompt) {
+  return String(prompt || "")
+    .replace(/\b(enfant|enfants|child|children|kid|kids|young boy|young girl|boy|girl|minor|mineur|petit garcon|petite fille)\b/gi, "cheerful cartoon avatar character")
+    .replace(/steal a brainrot/gi, "a colorful chaotic meme video game")
+    .replace(/\b(sexy|nude|naked|erotique|pornographique)\b/gi, "fully clothed")
+    .trim().slice(0, 1500);
+}
+
+async function callImage(env, prompt, format, style, seed) {
   if (!env.AI) throw Object.assign(new Error("image-not-configured"), { status: 503 });
   const dims = { "16:9": [1344, 768], "9:16": [768, 1344], "4:5": [1024, 1280], "1:1": [1024, 1024] };
-  const key = Object.keys(dims).find(k => String(format || "").includes(k)) || "1:1";
-  const [width, height] = dims[key];
-  const full = (style ? style + ", " : "") + prompt;
-  const out = await env.AI.run(env.IMAGE_MODEL || "@cf/black-forest-labs/flux-1-schnell",
-    { prompt: full.slice(0, 2000), width, height, steps: 8 });
+  const ratio = String(format || "").match(/16:9|9:16|4:5|1:1/);
+  const [width, height] = dims[ratio ? ratio[0] : "1:1"];
+  /* Sujet d'abord, style ensuite, finition en dernier : le modele donne plus de
+     poids au debut du prompt. Pas de « no text » global ici : un logo/affiche
+     peut avoir un texte exact demande ; on interdit seulement le texte illisible. */
+  const full = [sanitizeImagePrompt(prompt), resolveImageStyle(style),
+    "sharp focus, clean balanced composition, no watermark, no gibberish text"]
+    .filter(Boolean).join(", ");
+  const input = { prompt: full, width, height, steps: 8 };
+  if (Number.isInteger(seed) && seed >= 0 && seed <= 2147483647) input.seed = seed;
+  const out = await env.AI.run(env.IMAGE_MODEL || "@cf/black-forest-labs/flux-1-schnell", input);
   if (out instanceof Response) return out;
   if (out && out.image) { // base64
     const bin = Uint8Array.from(atob(out.image), c => c.charCodeAt(0));
@@ -287,7 +328,7 @@ export default {
 
     try {
       if (isImage) {
-        const img = await callImage(env, prompt, body.format, body.style);
+        const img = await callImage(env, prompt, body.format, body.style, body.seed);
         const headers = new Headers(img.headers);
         for (const [k, v] of Object.entries(ch)) headers.set(k, v);
         if (!headers.get("Content-Type")) headers.set("Content-Type", "image/jpeg");
