@@ -992,6 +992,56 @@ body.lia-mode .gpt{height:var(--vvh)}
 }
 @media(min-width:821px) and (max-width:1199px){.gpt{max-width:860px}.chat-drawer{width:min(360px,70vw)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* v150 dashboard Discord : menu secondaire Paramètres, accueil chat inchangé */
+.dash-wrap{max-width:980px}
+.dash-sub{color:var(--mut);margin:0 0 18px;max-width:720px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.dash-card{background:linear-gradient(180deg,#171232,#0b0b18);border:1px solid rgba(169,156,255,.35);border-radius:20px;padding:20px;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.dash-card h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:1.08rem;color:#fff}
+.dash-card h3 .ico-svg{width:22px;height:22px;color:#fff;flex:0 0 auto}
+.dash-card p,.dash-card li{color:#c9c7e8;font-size:.94rem}
+.dash-steps{margin:10px 0 14px;padding-left:22px;display:grid;gap:6px}
+.dash-steps code,.dash-hint code{background:rgba(124,92,255,.25);border:1px solid rgba(169,156,255,.4);border-radius:7px;padding:1px 7px;color:#fff;font-weight:700}
+.dash-card label{color:#fff}
+.dash-card input,.dash-card select,.dash-card textarea{background:#070712;border:1px solid rgba(169,156,255,.45);color:#fff;border-radius:13px}
+.dash-card input::placeholder,.dash-card textarea::placeholder{color:#8f8db8}
+.dash-card select option{background:#0b0b18;color:#fff}
+.dash-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:12px 20px;border:none;border-radius:14px;background:linear-gradient(90deg,#7c5cff,#5b4bd6);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;width:100%}
+.dash-btn:hover{filter:brightness(1.12)}
+.dash-btn:disabled{opacity:.55;cursor:wait}
+.dash-btn.ghost{background:rgba(124,92,255,.16);border:1px solid rgba(169,156,255,.45);width:auto;min-height:44px;padding:9px 16px}
+.dash-btn .ico-svg{width:20px;height:20px;color:#fff}
+.dash-status{display:none;border-radius:14px;padding:13px 16px;margin:0 0 16px;font-size:.95rem;line-height:1.5;white-space:pre-line}
+.dash-status.show{display:block}
+.dash-status.ok{background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.5);color:#a7f3d8}
+.dash-status.err{background:rgba(255,107,122,.12);border:1px solid rgba(255,107,122,.5);color:#ffc2c9}
+.dash-status.info{background:rgba(124,92,255,.16);border:1px solid rgba(169,156,255,.5);color:#e6e2ff}
+.dash-guilds{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.dash-guild{display:flex;align-items:center;gap:12px;text-align:left;background:#070712;border:1px solid rgba(169,156,255,.35);border-radius:16px;padding:14px;color:#fff;cursor:pointer;min-height:68px;width:100%}
+.dash-guild:hover{border-color:#a99cff}
+.dash-guild.on{border-color:#7c5cff;box-shadow:0 0 0 2px rgba(124,92,255,.55)}
+.dash-guild img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.dash-guild .ava{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7c5cff,#4636b8);color:#fff;font-weight:900;font-size:1.1rem;flex:0 0 auto}
+.dash-guild b{display:block;overflow-wrap:anywhere}
+.dash-guild small{color:#a7a9c9;overflow-wrap:anywhere}
+.dash-empty{color:#a7a9c9;margin-top:12px}
+.dash-modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:6px 0 4px}
+.dash-toggle{display:flex;align-items:center;gap:11px;background:#070712;border:1px solid rgba(169,156,255,.3);border-radius:14px;padding:13px 14px;cursor:pointer;margin:0;color:#fff;font-weight:700}
+.dash-toggle small{display:block;color:#a7a9c9;font-weight:500}
+.dash-toggle input{width:46px;height:26px;flex:0 0 auto;appearance:none;-webkit-appearance:none;background:#2a2a45;border:1px solid rgba(169,156,255,.5);border-radius:999px;position:relative;cursor:pointer;padding:0;transition:.2s}
+.dash-toggle input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.dash-toggle input:checked{background:#7c5cff}
+.dash-toggle input:checked::after{left:22px}
+.dash-section{border-top:1px solid rgba(169,156,255,.25);margin-top:20px;padding-top:6px}
+.dash-section h4{display:flex;align-items:center;gap:9px;color:#fff;font-size:1rem;margin:12px 0 2px}
+.dash-section h4 .ico-svg{width:20px;height:20px;color:#fff}
+.dash-hint{color:#a7a9c9;font-size:.88rem;margin:6px 0 0}
+.dash-checks{display:grid;gap:10px;margin-top:12px}
+.dash-check{display:flex;align-items:center;gap:11px;background:#070712;border:1px solid rgba(169,156,255,.3);border-radius:14px;padding:13px 14px;cursor:pointer;margin:0;color:#fff;font-weight:700;min-height:50px}
+.dash-check input{width:22px;height:22px;flex:0 0 auto;accent-color:#7c5cff;padding:0}
+.dash-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dash-save{margin-top:22px;font-size:1.02rem}
+@media(max-width:760px){.dash-grid,.dash-two{grid-template-columns:1fr}.dash-card{padding:16px}.dash-guilds{grid-template-columns:1fr}.dash-btn.ghost{width:100%}}
 </style></head>
 <body><h1 class="sr-only">Mentora IA — la nouvelle IA française</h1>
 <div class="glow"></div>
@@ -1277,12 +1327,109 @@ body.lia-mode .gpt{height:var(--vvh)}
      <button type="button" class="settings-item" onclick="openPanelById('panel-patron')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17-1-9 5.5 4L12 5l3.5 7L21 8l-1 9Z"/><path d="M5 20h14"/></svg></span><span><b>Le patron</b><small>Le propriétaire de Mentora</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openPanelById('panel-profile')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span><b>Mon profil</b><small>Photo, nom et e-mail</small></span><span class="chev">›</span></button>
      <a class="settings-item" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&scope=bot+applications.commands&permissions=1101927672912" onclick="openMentoraBrowser(this.href,'Ajouter Mentora à mon serveur');return false"><span class="ico"><img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Ajoute Mentora</b><small>Ajouter Mentora à ton serveur Discord</small></span><span class="chev">›</span></a>
+     <button type="button" class="settings-item" onclick="openDiscordServersPanel()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span><span><b>Mes serveurs Discord</b><small>Relier et régler Mentora sur tes serveurs</small></span><span class="chev">›</span></button>
      <a class="settings-item" href="https://discord.gg/QEjRXcEWAT" onclick="openMentoraBrowser(this.href,'Discord — Mentora');return false"><span class="ico"><img class="brand-logo" src="logo-discord.jpg" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover"></span><span><b>Discord</b><small>Rejoindre le serveur officiel</small></span><span class="chev">›</span></a>
      <button type="button" class="settings-item" onclick="openImageAiPanel()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><b>Mentora Image AI</b><small>Créer, modifier et retrouver tes images</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openExPage()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4 0 6.5-2.6 6.5-6.2 0-4.8-4.3-6.8-5.2-10.3-2.5 1.8-3.4 4-3.4 6.3-1-.7-1.7-1.8-2-3.2C6.4 9 5.5 11.3 5.5 14.8 5.5 18.4 8 21 12 21Z"/></svg></span><span><b>Mentora Ex IA</b><small>Ajouter et choisir tes modes EX</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" id="settingsPatronBtn" style="display:none" onclick="showView('admin')"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17-1-9 5.5 4L12 5l3.5 7L21 8l-1 9Z"/><path d="M5 20h14"/></svg></span><span><b>Patron</b><small>Visible seulement par toi</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="openArchivedPanel()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="4" rx="1"/><path d="M5.5 9v9.5h13V9M10 13h4"/></svg></span><span><b>Contenu archivé</b><small>Conversations archivées</small></span><span class="chev">›</span></button>
      <button type="button" class="settings-item" onclick="logout()"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M18 12H9"/></svg></span><span><b>Se déconnecter</b><small>Quitter ton compte</small></span><span class="chev">›</span></button>
+    </div>
+   </div>
+   <div class="panel" id="panel-discord-servers">
+    <button class="back-btn" type="button" onclick="openPanelById('panel-settings')">← Paramètres</button>
+    <div class="dash-wrap">
+    <h2 style="text-align:left">Mes serveurs Discord</h2>
+    <p class="dash-sub">Ajoute Mentora à ton serveur, relie-le à ton compte, puis règle tout ici : IA, bienvenue, départ, réponses automatiques, modération et commandes perso.</p>
+    <div class="dash-status" id="dashStatus" role="status" aria-live="polite"></div>
+    <div class="dash-grid">
+     <div class="dash-card">
+      <h3><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>1. Ajouter Mentora</h3>
+      <ol class="dash-steps">
+       <li>Touche le bouton, choisis ton serveur Discord, puis Autoriser.</li>
+       <li>Sur ton serveur, tape la commande <code>/mentora-config</code>.</li>
+       <li>Mentora te donne l'ID du serveur et un code : copie-les dans la carte à côté.</li>
+      </ol>
+      <a class="dash-btn" href="https://discord.com/oauth2/authorize?client_id=1571508442114560112&amp;scope=bot+applications.commands&amp;permissions=1101927672912" onclick="openMentoraBrowser(this.href,'Ajouter Mentora à mon serveur');return false"><img class="brand-logo" src="logo-ajoute-mentora.jpg" alt="" style="width:26px;height:26px;border-radius:7px;object-fit:cover">Ajouter Mentora à mon serveur</a>
+      <p class="dash-hint">Il te faut la permission « Gérer le serveur » sur Discord.</p>
+     </div>
+     <div class="dash-card">
+      <h3><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg>2. Relier mon serveur</h3>
+      <label for="dashGuildId">ID du serveur</label>
+      <input id="dashGuildId" inputmode="numeric" autocomplete="off" maxlength="25" placeholder="Exemple : 123456789012345678">
+      <label for="dashClaimCode">Code donné par /mentora-config</label>
+      <input id="dashClaimCode" autocomplete="off" maxlength="64" placeholder="Colle le code ici">
+      <button type="button" class="dash-btn" id="dashClaimBtn" style="margin-top:16px" onclick="claimDashGuild()">Relier ce serveur à mon compte</button>
+     </div>
+    </div>
+    <div class="dash-card" style="margin-bottom:16px">
+     <h3><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>3. Mes serveurs</h3>
+     <button type="button" class="dash-btn ghost" id="dashRefreshBtn" onclick="loadDashGuilds()">Actualiser la liste</button>
+     <div class="dash-guilds" id="dashGuildList"></div>
+     <p class="dash-empty" id="dashGuildEmpty">Chargement de tes serveurs…</p>
+    </div>
+    <div class="dash-card" id="dashConfigBox" style="display:none">
+     <h3><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Réglages de <span id="dashSelectedName">mon serveur</span></h3>
+     <p>Allume ou éteins chaque module, règle les textes, puis touche Enregistrer en bas.</p>
+     <div class="dash-modules">
+      <label class="dash-toggle"><input type="checkbox" id="dashModAi"><span>IA<small>Mentora répond sur le serveur</small></span></label>
+      <label class="dash-toggle"><input type="checkbox" id="dashModWelcome"><span>Bienvenue<small>Message quand quelqu'un arrive</small></span></label>
+      <label class="dash-toggle"><input type="checkbox" id="dashModGoodbye"><span>Départ<small>Message quand quelqu'un part</small></span></label>
+      <label class="dash-toggle"><input type="checkbox" id="dashModAuto"><span>Réponses auto<small>Mentora répond toute seule</small></span></label>
+      <label class="dash-toggle"><input type="checkbox" id="dashModModeration"><span>Modération<small>Insultes, liens, spam</small></span></label>
+      <label class="dash-toggle"><input type="checkbox" id="dashModCommands"><span>Commandes perso<small>Tes commandes !nom</small></span></label>
+     </div>
+     <div class="dash-section">
+      <h4><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg>IA de Mentora</h4>
+      <label for="dashAiTone">Ton de Mentora</label>
+      <select id="dashAiTone">
+       <option value="amical">Amical</option>
+       <option value="humour">Humour</option>
+       <option value="serieux">Sérieux</option>
+       <option value="professionnel">Professionnel</option>
+       <option value="strict">Strict</option>
+      </select>
+      <label for="dashAiIdentity">Identité de Mentora sur ce serveur</label>
+      <textarea id="dashAiIdentity" rows="3" maxlength="1000" placeholder="Exemple : Tu es Mentora, l'assistante de ce serveur gaming. Tu connais les règles et tu aides les nouveaux."></textarea>
+     </div>
+     <div class="dash-section">
+      <h4><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>Bienvenue</h4>
+      <label for="dashWelcomeMsg">Message de bienvenue</label>
+      <textarea id="dashWelcomeMsg" rows="3" maxlength="1000" placeholder="Bienvenue {pseudo} sur {serveur} !"></textarea>
+      <p class="dash-hint"><code>{pseudo}</code> = le nouveau membre · <code>{serveur}</code> = le nom du serveur</p>
+      <label for="dashWelcomeChannel">Salon de bienvenue</label>
+      <select id="dashWelcomeChannel"><option value="">Choisir un salon…</option></select>
+     </div>
+     <div class="dash-section">
+      <h4><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M4 12h11M11 7l5 5-5 5"/></svg>Départ</h4>
+      <label for="dashGoodbyeMsg">Message de départ</label>
+      <textarea id="dashGoodbyeMsg" rows="3" maxlength="1000" placeholder="{pseudo} a quitté {serveur}."></textarea>
+      <label for="dashGoodbyeChannel">Salon de départ</label>
+      <select id="dashGoodbyeChannel"><option value="">Choisir un salon…</option></select>
+     </div>
+     <div class="dash-section">
+      <h4><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13h5l-1 8 8-10h-5Z"/></svg>Réponses automatiques</h4>
+      <label for="dashAutoLines">Une réponse par ligne : déclencheur =&gt; réponse</label>
+      <textarea id="dashAutoLines" rows="5" placeholder="bonjour =&gt; Salut ! Bienvenue sur le serveur.&#10;règles =&gt; Lis le salon #règles, tout est expliqué."></textarea>
+      <p class="dash-hint">Quand un membre écrit le déclencheur, Mentora répond le texte après <code>=&gt;</code>.</p>
+     </div>
+     <div class="dash-section">
+      <h4><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8Z"/><path d="m9 11.5 2.2 2.2L15.5 9.4"/></svg>Modération</h4>
+      <div class="dash-checks">
+       <label class="dash-check"><input type="checkbox" id="dashModInsults">Bloquer les insultes</label>
+       <label class="dash-check"><input type="checkbox" id="dashModLinks">Bloquer les liens</label>
+       <label class="dash-check"><input type="checkbox" id="dashModSpam">Bloquer le spam</label>
+      </div>
+     </div>
+     <div class="dash-section">
+      <h4><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 8-4 4 4 4M17 8l4 4-4 4M13.5 5l-3 14"/></svg>Commandes perso</h4>
+      <label for="dashCmdLines">Une commande par ligne : !nom =&gt; réponse</label>
+      <textarea id="dashCmdLines" rows="5" placeholder="!site =&gt; Voici notre site : …&#10;!horaires =&gt; On joue tous les soirs à 20h."></textarea>
+      <p class="dash-hint">Le nom commence par <code>!</code>, sans espace. Exemple : <code>!site</code></p>
+     </div>
+     <button type="button" class="dash-btn dash-save" id="dashSaveBtn" onclick="saveDashConfig()">Enregistrer les réglages</button>
+     <p class="dash-hint" id="dashSaveHint">Rien n'est envoyé tant que tu ne touches pas Enregistrer.</p>
+    </div>
     </div>
    </div>
    <div class="panel" id="panel-image-ai">
@@ -4215,7 +4362,7 @@ function setWorkDevice(mode){
   if(bd){bd.classList.toggle("on",!mobile);bd.setAttribute("aria-pressed",mobile?"false":"true")}
   try{localStorage.setItem("mentora_work_device",workState.device)}catch(e){}
 }
-function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=149";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
+function copyMentoraLink(){const url="https://mentora-discord.github.io/mentora/?v=150";const done=()=>mentoraToast(" Lien copié : colle-le dans Safari. Ton compte Supabase te suit : reconnecte-toi dans Safari pour retrouver conversations et projets.");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>mentoraToast(url));else mentoraToast(url);}
 function checkInAppBrowser(){const el=$("workInApp");if(!el)return;const ua=navigator.userAgent||"";const app=/Snapchat/i.test(ua)?"Snapchat":/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV/i.test(ua)?"Facebook":/TikTok|musical_ly|BytedanceWebview/i.test(ua)?"TikTok":/WhatsApp/i.test(ua)?"WhatsApp":"";if(!app){el.className="work-inapp";el.innerHTML="";return;}el.className="work-inapp show";el.innerHTML=" Tu es dans le navigateur de <b>"+app+"</b>: l'aperçu marche ici, mais pour tester ton site en vrai, ouvre Mentora dans <b>Safari</b>.<br><button type=\"button\" onclick=\"copyMentoraLink()\">Copier le lien pour Safari</button>";}
 function renderAgentTimeline(n,state){const labels=["Comprendre la demande","Créer ou modifier les fichiers","Tester et corriger","Livrer le résultat"];const ol=$("agentSteps");if(!ol)return;ol.innerHTML=labels.map((label,i)=>'<li class="'+(i<n?"done":i===n?(state==="err"?"err":"on"):"")+'">'+(i<n?"✓ ":i===n?(state==="err"?"⚠ ":"▶ "):"")+label+"</li>").join("")}
 function setWorkStep(n,state){
@@ -5726,6 +5873,208 @@ try{const _q=new URLSearchParams(location.search);const _dc=_q.get("code");if(_d
     .then(async d=>{showErr("logErr","");await sbAfterAuth(d,(d.user&&d.user.user_metadata&&(d.user.user_metadata.pseudo||d.user.user_metadata.full_name))||null,null,true);mentoraToast("✅ Connecté avec Discord. Bienvenue !");openChat()})
     .catch(err=>{const m=err&&(err.status===503||err.status===404)?"Connexion Discord presque prête : il manque la clé secrète Discord côté serveur Mentora. Ton compte e-mail marche toujours, rien n'est perdu.":"La connexion Discord a échoué ("+((err&&err.message)||"erreur")+") : réessaie le bouton Discord, ou connecte-toi avec ton e-mail.";showErr("logErr",m);mentoraToast(m)});
   }}}catch(e){}
+
+/* ---------- v150 dashboard Discord (menu secondaire Paramètres) ----------
+   Worker : GET /v1/dashboard/guilds, POST /v1/dashboard/claim,
+   PUT /v1/dashboard/guilds/:id/config. Bearer = session Supabase existante
+   (sbSession/workerHeaders). Accueil chat inchangé : tout vit dans
+   #panel-discord-servers. Erreurs honnêtes si Worker/SQL pas déployé. */
+const DASH_WORKER="https://lia-gemini.nexora-activate.workers.dev";
+let dashGuilds=[],dashSelectedId=null,dashDirty=false,dashBusy=false;
+function dashStatus(kind,msg){const el=$("dashStatus");if(!el)return;el.className="dash-status show "+kind;el.textContent=msg}
+function dashGuildIdOf(g){return String((g&&(g.guild_id||g.id||g.guildId))||"")}
+function dashGuildNameOf(g){return String((g&&(g.name||g.guild_name||g.guildName))||"Serveur Discord")}
+function dashChannelsOf(g){
+  const raw=(g&&Array.isArray(g.channels))?g.channels:((g&&g.config&&Array.isArray(g.config.channels))?g.config.channels:[]);
+  return raw.filter(c=>c&&(c.id||c.channel_id)).map(c=>({id:String(c.id||c.channel_id),name:String(c.name||c.channel_name||c.id||c.channel_id)}));
+}
+function dashErrorText(err){
+  const st=err&&err.status,msg=String((err&&err.message)||"erreur inconnue");
+  if(st===401||st===403)return "Ta session Mentora n'est plus acceptée par le serveur ("+msg+"). Déconnecte-toi, reconnecte-toi, puis réessaie.";
+  if(st===404||st===501||st===503)return "Le tableau de bord Discord n'est pas encore actif côté serveur Mentora (Worker ou base de données pas encore déployé). Tes réglages ne sont PAS enregistrés pour l'instant. Réessaie plus tard, rien n'est perdu sur ton serveur Discord.";
+  if(st===429)return "Trop de demandes d'un coup : attends une minute, puis réessaie. Rien n'a été enregistré.";
+  if(err&&err.name==="AbortError")return "Le serveur Mentora met trop de temps à répondre. Vérifie ta connexion, puis réessaie. Rien n'a été enregistré.";
+  if(err&&err.network)return "Impossible de joindre le serveur Mentora (connexion ?). Rien n'a été enregistré, réessaie dans un moment.";
+  return "Ça n'a pas marché : "+msg+". Rien n'a été enregistré.";
+}
+async function dashFetch(path,opts){
+  opts=opts||{};
+  if(!sbSession()){const e=new Error("pas de session Supabase sur cet appareil");e.status=401;throw e}
+  const attempt=async force=>{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);
+    try{
+      return await fetch(DASH_WORKER+path,{method:opts.method||"GET",headers:await workerHeaders(force),
+        body:opts.body==null?undefined:JSON.stringify(opts.body),signal:ctrl.signal});
+    }catch(e){if(e&&e.name!=="AbortError")e.network=true;throw e}
+    finally{clearTimeout(timer)}
+  };
+  let r=await attempt(false);
+  if(r.status===401)r=await attempt(true); /* jeton expiré : renouvellement puis 1 nouvel essai */
+  const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(e){data=null}
+  if(!r.ok){const err=new Error((data&&(data.error||data.message||data.msg))||("HTTP "+r.status));err.status=r.status;throw err}
+  return data;
+}
+function openDiscordServersPanel(){openPanelById("panel-discord-servers");loadDashGuilds()}
+async function loadDashGuilds(keepId){
+  if(dashBusy)return;dashBusy=true;
+  const btn=$("dashRefreshBtn");if(btn)btn.disabled=true;
+  const empty=$("dashGuildEmpty");if(empty&&!dashGuilds.length)empty.textContent="Chargement de tes serveurs…";
+  try{
+    const data=await dashFetch("/v1/dashboard/guilds");
+    const list=Array.isArray(data)?data:(data&&(data.guilds||data.data||data.servers))||[];
+    dashGuilds=(Array.isArray(list)?list:[]).filter(g=>dashGuildIdOf(g));
+    const wanted=String(keepId||dashSelectedId||"");
+    const sel=dashGuilds.find(g=>dashGuildIdOf(g)===wanted)||dashGuilds[0]||null;
+    renderDashGuildList();
+    if(sel)selectDashGuild(dashGuildIdOf(sel),true);
+    else{dashSelectedId=null;const box=$("dashConfigBox");if(box)box.style.display="none";
+      dashStatus("info","Aucun serveur relié pour l'instant.\n1. Ajoute Mentora à ton serveur.\n2. Tape /mentora-config sur ton serveur.\n3. Colle l'ID et le code ci-dessus pour le relier.")}
+  }catch(e){
+    renderDashGuildList();
+    if(empty)empty.textContent=dashGuilds.length?"":"Tes serveurs n'ont pas pu être chargés.";
+    dashStatus("err",dashErrorText(e));
+  }finally{dashBusy=false;if(btn)btn.disabled=false}
+}
+function renderDashGuildList(){
+  const box=$("dashGuildList"),empty=$("dashGuildEmpty");if(!box)return;
+  box.innerHTML=dashGuilds.map(g=>{
+    const id=dashGuildIdOf(g),name=dashGuildNameOf(g);
+    const icon=String(g.icon_url||g.iconUrl||"");
+    const ava=/^https:\/\/cdn\.discordapp\.com\//.test(icon)
+      ?'<img src="'+escapeHtml(icon)+'" alt="">'
+      :'<span class="ava">'+escapeHtml((name.trim()[0]||"M").toUpperCase())+"</span>";
+    return '<button type="button" class="dash-guild'+(id===dashSelectedId?" on":"")+'" data-dash-guild="'+escapeHtml(id)+'">'+ava+
+      "<span><b>"+escapeHtml(name)+"</b><small>ID "+escapeHtml(id)+"</small></span></button>";
+  }).join("");
+  box.querySelectorAll("[data-dash-guild]").forEach(b=>b.onclick=()=>selectDashGuild(b.dataset.dashGuild));
+  if(empty)empty.textContent=dashGuilds.length?"Touche un serveur pour régler Mentora dessus.":"Aucun serveur relié pour l'instant.";
+}
+function dashBool(v,def){return typeof v==="boolean"?v:def}
+function dashLinesFrom(raw,isCmd){
+  let pairs=[];
+  if(Array.isArray(raw))pairs=raw.map(x=>x&&typeof x==="object"
+    ?[String(x.trigger||x.name||x.command||""),String(x.response||x.reply||x.text||"")]:null).filter(Boolean);
+  else if(raw&&typeof raw==="object")pairs=Object.entries(raw).map(([k,v])=>[String(k),String(v&&typeof v==="object"?(v.response||v.reply||""):v)]);
+  return pairs.filter(p=>p[0]&&p[1]).map(p=>{
+    let k=p[0].trim();if(isCmd&&k[0]!=="!")k="!"+k;
+    return k+" => "+p[1].trim();
+  }).join("\n");
+}
+function fillDashChannelSelect(sel,channels,current){
+  if(!sel)return;
+  sel.innerHTML='<option value="">Choisir un salon…</option>'+channels.map(c=>
+    '<option value="'+escapeHtml(c.id)+'">#'+escapeHtml(c.name)+"</option>").join("");
+  if(current&&!channels.some(c=>c.id===String(current))){
+    const o=document.createElement("option");o.value=String(current);o.textContent="Salon actuel ("+current+")";sel.appendChild(o);
+  }
+  sel.value=current?String(current):"";
+}
+function selectDashGuild(id,force){
+  const g=dashGuilds.find(x=>dashGuildIdOf(x)===String(id));if(!g)return;
+  if(!force&&dashDirty&&dashSelectedId&&dashSelectedId!==String(id)&&
+     !confirm("Tu as des réglages pas encore enregistrés. Changer de serveur sans enregistrer ?"))return;
+  dashSelectedId=String(id);dashDirty=false;
+  renderDashGuildList();
+  const cfg=(g.config&&typeof g.config==="object")?g.config:{};
+  const mod=(cfg.modules&&typeof cfg.modules==="object")?cfg.modules:{};
+  const ai=cfg.ai||{},wel=cfg.welcome||{},bye=cfg.goodbye||cfg.departure||cfg.leave||{};
+  const modo=cfg.moderation||{};
+  const set=(elId,v)=>{const el=$(elId);if(el)el.checked=!!v};
+  set("dashModAi",dashBool(mod.ai,dashBool(ai.enabled,true)));
+  set("dashModWelcome",dashBool(mod.welcome,dashBool(wel.enabled,false)));
+  set("dashModGoodbye",dashBool(mod.goodbye,dashBool(mod.departure,dashBool(bye.enabled,false))));
+  set("dashModAuto",dashBool(mod.auto_responses,dashBool(mod.autoResponses,false)));
+  set("dashModModeration",dashBool(mod.moderation,dashBool(modo.enabled,false)));
+  set("dashModCommands",dashBool(mod.custom_commands,dashBool(mod.customCommands,false)));
+  const tone=$("dashAiTone");if(tone)tone.value=["amical","humour","serieux","professionnel","strict"].includes(ai.tone)?ai.tone:"amical";
+  const idEl=$("dashAiIdentity");if(idEl)idEl.value=String(ai.identity||ai.personality||"");
+  const wm=$("dashWelcomeMsg");if(wm)wm.value=String(wel.message||"Bienvenue {pseudo} sur {serveur} !");
+  const gm=$("dashGoodbyeMsg");if(gm)gm.value=String(bye.message||"{pseudo} a quitté {serveur}.");
+  const channels=dashChannelsOf(g);
+  fillDashChannelSelect($("dashWelcomeChannel"),channels,wel.channel_id||wel.channelId||"");
+  fillDashChannelSelect($("dashGoodbyeChannel"),channels,bye.channel_id||bye.channelId||"");
+  const auto=$("dashAutoLines");if(auto)auto.value=dashLinesFrom(cfg.auto_responses||cfg.autoResponses,false);
+  const cmds=$("dashCmdLines");if(cmds)cmds.value=dashLinesFrom(cfg.custom_commands||cfg.customCommands,true);
+  set("dashModInsults",dashBool(modo.insults,dashBool(modo.anti_insults,false)));
+  set("dashModLinks",dashBool(modo.links,dashBool(modo.anti_links,false)));
+  set("dashModSpam",dashBool(modo.spam,dashBool(modo.anti_spam,false)));
+  const nameEl=$("dashSelectedName");if(nameEl)nameEl.textContent=dashGuildNameOf(g);
+  const box=$("dashConfigBox");if(box)box.style.display="";
+  const hint=$("dashSaveHint");if(hint)hint.textContent=channels.length
+    ?"Rien n'est envoyé tant que tu ne touches pas Enregistrer."
+    :"Les salons de ce serveur ne sont pas encore connus ici : tu pourras choisir les salons de bienvenue/départ quand Mentora les aura envoyés. Le reste peut déjà être enregistré.";
+}
+function parseDashLines(text,isCmd){
+  const out=[],bad=[];
+  String(text||"").split("\n").forEach((line,i)=>{
+    const t=line.trim();if(!t)return;
+    const idx=t.indexOf("=>");
+    if(idx<0){bad.push(i+1);return}
+    let k=t.slice(0,idx).trim();const v=t.slice(idx+2).trim();
+    if(!k||!v){bad.push(i+1);return}
+    if(isCmd){
+      if(k[0]!=="!")k="!"+k;
+      k=k.toLowerCase();
+      if(!/^![a-z0-9_-]{1,32}$/.test(k)){bad.push(i+1);return}
+      out.push({name:k,response:v.slice(0,500)});
+    }else out.push({trigger:k.slice(0,100),response:v.slice(0,500)});
+  });
+  return{items:out.slice(0,50),bad,tooMany:out.length>50};
+}
+function buildDashConfig(){
+  const chk=id=>{const el=$(id);return !!(el&&el.checked)};
+  const val=id=>{const el=$(id);return el?String(el.value||"").trim():""};
+  const auto=parseDashLines(val("dashAutoLines"),false);
+  const cmds=parseDashLines(val("dashCmdLines"),true);
+  if(auto.bad.length)return{error:"Réponses automatiques : la ligne "+auto.bad[0]+" n'est pas au bon format. Écris : déclencheur => réponse"};
+  if(cmds.bad.length)return{error:"Commandes perso : la ligne "+cmds.bad[0]+" n'est pas au bon format. Écris : !nom => réponse (nom sans espace, lettres/chiffres/-/_)."};
+  if(auto.tooMany||cmds.tooMany)return{error:"Maximum 50 réponses automatiques et 50 commandes perso pour l'instant. Enlève des lignes, puis réessaie."};
+  const modules={ai:chk("dashModAi"),welcome:chk("dashModWelcome"),goodbye:chk("dashModGoodbye"),
+    auto_responses:chk("dashModAuto"),moderation:chk("dashModModeration"),custom_commands:chk("dashModCommands")};
+  return{config:{
+    modules,
+    ai:{enabled:modules.ai,tone:val("dashAiTone")||"amical",identity:val("dashAiIdentity").slice(0,1000)},
+    welcome:{enabled:modules.welcome,message:val("dashWelcomeMsg").slice(0,1000),channel_id:val("dashWelcomeChannel")||null},
+    goodbye:{enabled:modules.goodbye,message:val("dashGoodbyeMsg").slice(0,1000),channel_id:val("dashGoodbyeChannel")||null},
+    auto_responses:auto.items,
+    moderation:{enabled:modules.moderation,insults:chk("dashModInsults"),links:chk("dashModLinks"),spam:chk("dashModSpam")},
+    custom_commands:cmds.items
+  }};
+}
+async function claimDashGuild(){
+  if(dashBusy)return;
+  const guildId=String(($("dashGuildId")||{}).value||"").trim();
+  const code=String(($("dashClaimCode")||{}).value||"").trim();
+  if(!/^\d{15,25}$/.test(guildId)){dashStatus("err","L'ID du serveur doit être que des chiffres (15 à 25 chiffres). Sur ton serveur Discord, tape /mentora-config : Mentora te le donne.");return}
+  if(!code){dashStatus("err","Colle le code donné par /mentora-config sur ton serveur Discord.");return}
+  dashBusy=true;const btn=$("dashClaimBtn");if(btn){btn.disabled=true;btn.textContent="Je relie ton serveur…"}
+  try{
+    const data=await dashFetch("/v1/dashboard/claim",{method:"POST",body:{guild_id:guildId,code}});
+    const claimedId=dashGuildIdOf(data&&data.guild)||dashGuildIdOf(data)||guildId;
+    const codeEl=$("dashClaimCode");if(codeEl)codeEl.value="";
+    dashStatus("ok","Serveur relié à ton compte. Choisis-le dans « Mes serveurs » et règle Mentora comme tu veux, puis Enregistrer.");
+    dashBusy=false;await loadDashGuilds(claimedId);
+  }catch(e){dashStatus("err",dashErrorText(e))}
+  finally{dashBusy=false;if(btn){btn.disabled=false;btn.textContent="Relier ce serveur à mon compte"}}
+}
+async function saveDashConfig(){
+  if(dashBusy||!dashSelectedId)return;
+  const built=buildDashConfig();
+  if(built.error){dashStatus("err",built.error);return}
+  dashBusy=true;const btn=$("dashSaveBtn");if(btn){btn.disabled=true;btn.textContent="J'enregistre…"}
+  try{
+    const data=await dashFetch("/v1/dashboard/guilds/"+encodeURIComponent(dashSelectedId)+"/config",
+      {method:"PUT",body:{config:built.config}});
+    const g=dashGuilds.find(x=>dashGuildIdOf(x)===dashSelectedId);
+    if(g)g.config=(data&&data.config&&typeof data.config==="object")?data.config:built.config;
+    dashDirty=false;
+    dashStatus("ok","Réglages enregistrés pour "+(g?dashGuildNameOf(g):"ton serveur")+". Mentora les appliquera sur ton serveur Discord.");
+    mentoraToast("Réglages du serveur enregistrés.");
+  }catch(e){dashStatus("err",dashErrorText(e))}
+  finally{dashBusy=false;if(btn){btn.disabled=false;btn.textContent="Enregistrer les réglages"}}
+}
+try{const _dashBox=$("dashConfigBox");if(_dashBox)_dashBox.addEventListener("input",()=>{dashDirty=true})}catch(e){}
+
 
 /* v142 clavier mobile : la zone de saisie reste visible au-dessus du clavier */
 (function(){function fit(){try{var vv=window.visualViewport;var hgt=vv?vv.height:window.innerHeight;document.documentElement.style.setProperty("--vvh",hgt+"px")}catch(e){}}fit();if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit)}window.addEventListener("orientationchange",function(){setTimeout(fit,250)});})();
