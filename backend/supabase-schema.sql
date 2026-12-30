@@ -221,3 +221,33 @@ grant execute on function public.patron_users(text) to authenticated;
 grant execute on function public.patron_user_conversations(text) to authenticated;
 revoke all on function public.patron_users(text) from anon;
 revoke all on function public.patron_user_conversations(text) from anon;
+
+-- =====================================================================
+-- v2.2.0 Dashboard Discord vague 1 (a appliquer dans Supabase SQL Editor :
+-- coller UNIQUEMENT ce bloc, a partir de cette ligne).
+-- Une ligne par serveur Discord ou MENTORA est present. Le bot enregistre
+-- les metadonnees via le Worker, le proprietaire relie le serveur a son
+-- compte Mentora avec un code de claim a usage unique (hash SHA-256
+-- seulement, jamais le code en clair), puis regle la config au dashboard.
+-- RLS active SANS aucune policy directe : anon/authenticated ne peuvent
+-- rien lire ni ecrire, seul le Worker (service_role) accede a la table.
+-- =====================================================================
+create table if not exists public.discord_guild_configs (
+  guild_id text primary key check (guild_id ~ '^[0-9]{5,25}$'),
+  owner_user_id uuid references public.profiles(id) on delete set null,
+  guild_name text not null default '',
+  owner_discord_id text check (owner_discord_id is null or owner_discord_id ~ '^[0-9]{5,25}$'),
+  channels jsonb not null default '[]'::jsonb,
+  roles jsonb not null default '[]'::jsonb,
+  member_count int not null default 0 check (member_count >= 0),
+  config jsonb not null default '{}'::jsonb,
+  claim_code_hash text,
+  claim_expires_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists discord_guild_configs_owner_idx
+  on public.discord_guild_configs (owner_user_id);
+alter table public.discord_guild_configs enable row level security;
+-- Aucune policy : acces direct navigateur interdit, Worker service_role seul.
+revoke all on public.discord_guild_configs from anon, authenticated;

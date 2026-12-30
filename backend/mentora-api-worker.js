@@ -6,9 +6,13 @@
 // Binding Workers AI requis pour /image : AI
 // Endpoints : GET /health · GET /v1/models · GET /v1/quota · POST /v1/auth/discord
 //             POST / (= /v1/chat) · POST /image (= /v1/image)
+// Dashboard Discord (v2.2.0) : bot MENTORA (header X-Mentora-Bot-Token, valide
+//   aupres de Discord) POST /v1/discord/guilds/register · GET /v1/discord/configs
+//   POST /v1/discord/claim-code ; utilisateur Supabase GET /v1/dashboard/guilds
+//   POST /v1/dashboard/claim · PUT /v1/dashboard/guilds/:id/config
 // Compatibilité site v141 : POST / {prompt,image?,model?} -> {text}
 //                             POST /image {prompt,format?,style?} -> image binaire
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 const LIMITS = { gratuit: 100, p999: 1000, p2999: 4000, p4999: Infinity, patron: Infinity };
 const COSTS = { chat: 1, chatPro: 3, image: 5 };
 
@@ -22,8 +26,8 @@ function cors(req, env) {
     ok,
     headers: {
       "Access-Control-Allow-Origin": ok && origin ? origin : allowed[0],
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Mentora-Bot-Token",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin",
     },
@@ -277,17 +281,264 @@ async function discordAuth(env, body) {
     expires_in: sess.expires_in, expires_at: sess.expires_at, user: sess.user, pseudo };
 }
 
+/* ================= Dashboard Discord (v2.2.0, vague 1) =================
+   Table public.discord_guild_configs : RLS active SANS policy directe,
+   seul ce Worker (service_role) y accede. Le bot MENTORA s'authentifie avec
+   son propre token Discord dans X-Mentora-Bot-Token : le Worker le valide
+   aupres de Discord (GET /users/@me, Authorization: Bot <token>) et exige
+   l'id de l'app MENTORA. Aucun secret partage a configurer, token jamais
+   journalise ; seul son hash SHA-256 est mis en cache 10 min en memoire. */
+const BOT_USER_ID = "1571508442114560112";
+const botTokenCache = new Map(); // sha256(token) -> expiration ms (succes seuls)
+const CLAIM_TTL_MS = 15 * 60 * 1000;
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function requireBot(req) {
+  const token = (req.headers.get("X-Mentora-Bot-Token") || "").trim();
+  if (!token) return { status: 401, error: "bot-token-required" };
+  if (token.length < 20 || token.length > 200 || /\s/.test(token))
+    return { status: 401, error: "bot-token-invalid" };
+  const hash = await sha256Hex(token);
+  const exp = botTokenCache.get(hash);
+  if (exp && exp > Date.now()) return { ok: true };
+  if (exp) botTokenCache.delete(hash);
+  let r;
+  try {
+    r = await fetch("https://discord.com/api/users/@me",
+      { headers: { Authorization: "Bot " + token } });
+  } catch { return { status: 502, error: "discord-unreachable" }; }
+  if (r.status === 401 || r.status === 403) return { status: 401, error: "bot-token-invalid" };
+  if (!r.ok) return { status: 502, error: "discord-unreachable" };
+  const me = await r.json().catch(() => null);
+  if (!me || String(me.id) !== BOT_USER_ID) return { status: 401, error: "bot-token-invalid" };
+  if (botTokenCache.size > 20) botTokenCache.clear(); // un seul token legitime
+  botTokenCache.set(hash, Date.now() + 10 * 60 * 1000);
+  return { ok: true };
+}
+
+const isSnowflake = v => typeof v === "string" && /^[0-9]{5,25}$/.test(v);
+const cleanStr = (v, max) => typeof v === "string" ? v.slice(0, max) : "";
+const cleanBool = v => v === true;
+const cleanSnow = v => isSnowflake(v) ? v : null;
+const cleanInt = (v, min, max, def) => {
+  const n = Math.trunc(Number(v));
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
+};
+const snowArray = (v, max) => Array.isArray(v) ? v.filter(isSnowflake).slice(0, max) : [];
+const strArray = (v, maxItems, maxLen) => Array.isArray(v)
+  ? v.filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0, maxLen)).slice(0, maxItems)
+  : [];
+
+function sanitizeChannels(v) {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, 500).filter(c => c && isSnowflake(c.id)).map(c => ({
+    id: c.id, name: cleanStr(c.name, 100), type: cleanInt(c.type, 0, 20, 0),
+    position: cleanInt(c.position, 0, 10000, 0), parent_id: cleanSnow(c.parent_id),
+  }));
+}
+function sanitizeRoles(v) {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, 250).filter(r => r && isSnowflake(r.id)).map(r => ({
+    id: r.id, name: cleanStr(r.name, 100), color: cleanInt(r.color, 0, 16777215, 0),
+    position: cleanInt(r.position, 0, 10000, 0),
+    managed: cleanBool(r.managed), mentionable: cleanBool(r.mentionable), hoist: cleanBool(r.hoist),
+  }));
+}
+
+/* Config dashboard : seuls ces 6 modules existent. Module inconnu = 400
+   (faute de frappe visible), champs inconnus dans un module = retires,
+   toutes les tailles sont bornees cote serveur. */
+const CONFIG_MODULES = {
+  bienvenue: m => ({ enabled: cleanBool(m.enabled), channel_id: cleanSnow(m.channel_id),
+    message: cleanStr(m.message, 1000), dm: cleanBool(m.dm), role_id: cleanSnow(m.role_id) }),
+  depart: m => ({ enabled: cleanBool(m.enabled), channel_id: cleanSnow(m.channel_id),
+    message: cleanStr(m.message, 1000) }),
+  reponses: m => ({ enabled: cleanBool(m.enabled),
+    items: (Array.isArray(m.items) ? m.items : []).slice(0, 50)
+      .filter(i => i && typeof i.trigger === "string" && typeof i.response === "string"
+        && i.trigger.trim() && i.response.trim())
+      .map(i => ({ trigger: i.trigger.trim().slice(0, 100), response: i.response.slice(0, 1000) })) }),
+  moderation: m => ({ enabled: cleanBool(m.enabled), anti_spam: cleanBool(m.anti_spam),
+    anti_links: cleanBool(m.anti_links), anti_insults: cleanBool(m.anti_insults),
+    log_channel_id: cleanSnow(m.log_channel_id), muted_role_id: cleanSnow(m.muted_role_id),
+    max_mentions: cleanInt(m.max_mentions, 0, 50, 5), warn_limit: cleanInt(m.warn_limit, 1, 20, 3) }),
+  ia: m => ({ enabled: cleanBool(m.enabled), channel_ids: snowArray(m.channel_ids, 20),
+    instructions: cleanStr(m.instructions, 1000), memory: cleanBool(m.memory),
+    mention_only: cleanBool(m.mention_only) }),
+  commandes: m => ({ enabled: cleanBool(m.enabled),
+    prefix: cleanStr(m.prefix, 5).trim() || "!", staff_only: cleanBool(m.staff_only),
+    disabled: strArray(m.disabled, 100, 50) }),
+};
+function sanitizeConfig(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return { error: "config-required" };
+  if (JSON.stringify(input).length > 65536) return { error: "config-too-large", status: 413 };
+  const config = {};
+  for (const [name, mod] of Object.entries(input)) {
+    if (!(name in CONFIG_MODULES)) return { error: "unknown-module", module: name };
+    if (!mod || typeof mod !== "object" || Array.isArray(mod)) return { error: "invalid-module", module: name };
+    config[name] = CONFIG_MODULES[name](mod);
+  }
+  if (!Object.keys(config).length) return { error: "config-required" };
+  return { config };
+}
+
+const GUILD_SELECT =
+  "guild_id,owner_user_id,guild_name,owner_discord_id,channels,roles,member_count,config,created_at,updated_at";
+const guildView = row => ({ // jamais claim_code_hash / claim_expires_at dehors
+  guild_id: row.guild_id, owner_user_id: row.owner_user_id ?? null,
+  guild_name: row.guild_name || "", owner_discord_id: row.owner_discord_id ?? null,
+  channels: row.channels || [], roles: row.roles || [],
+  member_count: row.member_count || 0, config: row.config || {},
+  created_at: row.created_at, updated_at: row.updated_at,
+});
+const sbRest = (env, path, opts = {}) => fetch(env.SUPABASE_URL + "/rest/v1/" + path,
+  { ...opts, headers: { ...sbHeaders(env), ...(opts.headers || {}) } });
+const sbRows = async r => { const j = await r.json().catch(() => null); return Array.isArray(j) ? j : []; };
+const normalizeClaimCode = code => String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+async function botRegisterGuild(env, body, ch) {
+  if (!isSnowflake(body.guild_id)) return json({ error: "guild-id-invalid" }, 400, ch);
+  /* Upsert metadonnees seulement : config, owner_user_id et claim_* absents
+     du payload, donc preserves en cas de conflit (defauts a l'insertion). */
+  const payload = {
+    guild_id: body.guild_id,
+    guild_name: cleanStr(body.guild_name ?? body.name, 100),
+    owner_discord_id: cleanSnow(body.owner_discord_id),
+    channels: sanitizeChannels(body.channels),
+    roles: sanitizeRoles(body.roles),
+    member_count: cleanInt(body.member_count, 0, 10000000, 0),
+    updated_at: new Date().toISOString(),
+  };
+  const r = await sbRest(env, "discord_guild_configs?on_conflict=guild_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+    body: JSON.stringify(payload),
+  });
+  if (!r.ok) return json({ error: "dashboard-unavailable" }, 502, ch);
+  const rows = await sbRows(r);
+  return json({ ok: true, guild: guildView(rows[0] || payload) }, 200, ch);
+}
+
+async function botListConfigs(env, url, ch) {
+  const gid = url.searchParams.get("guild_id");
+  if (gid && !isSnowflake(gid)) return json({ error: "guild-id-invalid" }, 400, ch);
+  const q = "discord_guild_configs?select=guild_id,guild_name,owner_user_id,config,updated_at"
+    + "&order=updated_at.desc&limit=1000" + (gid ? "&guild_id=eq." + gid : "");
+  const r = await sbRest(env, q);
+  if (!r.ok) return json({ error: "dashboard-unavailable" }, 502, ch);
+  return json({ ok: true, configs: await sbRows(r) }, 200, ch);
+}
+
+async function botClaimCode(env, body, ch) {
+  if (!isSnowflake(body.guild_id)) return json({ error: "guild-id-invalid" }, 400, ch);
+  const r = await sbRest(env,
+    `discord_guild_configs?guild_id=eq.${body.guild_id}&select=guild_id,owner_user_id`);
+  if (!r.ok) return json({ error: "dashboard-unavailable" }, 502, ch);
+  const rows = await sbRows(r);
+  if (!rows.length) return json({ error: "guild-not-registered" }, 404, ch);
+  if (rows[0].owner_user_id) return json({ error: "already-claimed" }, 409, ch);
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sans 0/O/1/I/L
+  const rnd = crypto.getRandomValues(new Uint8Array(8));
+  const raw = [...rnd].map(n => alphabet[n % alphabet.length]).join("");
+  const code = raw.slice(0, 4) + "-" + raw.slice(4);
+  const expires = new Date(Date.now() + CLAIM_TTL_MS);
+  const up = await sbRest(env,
+    `discord_guild_configs?guild_id=eq.${body.guild_id}&owner_user_id=is.null`, {
+      method: "PATCH", headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ claim_code_hash: await sha256Hex(normalizeClaimCode(code)),
+        claim_expires_at: expires.toISOString(), updated_at: new Date().toISOString() }),
+    });
+  if (!up.ok) return json({ error: "dashboard-unavailable" }, 502, ch);
+  if (!(await sbRows(up)).length) return json({ error: "already-claimed" }, 409, ch);
+  return json({ ok: true, guild_id: body.guild_id, code, expires_at: expires.toISOString() }, 200, ch);
+}
+
+async function dashboardGuilds(env, user, ch) {
+  const r = await sbRest(env,
+    `discord_guild_configs?owner_user_id=eq.${user.id}&select=${GUILD_SELECT}&order=updated_at.desc&limit=200`);
+  if (!r.ok) return json({ error: "dashboard-unavailable" }, 502, ch);
+  return json({ ok: true, guilds: (await sbRows(r)).map(guildView) }, 200, ch);
+}
+
+async function dashboardClaim(env, user, body, ch) {
+  if (!isSnowflake(body.guild_id)) return json({ error: "guild-id-invalid" }, 400, ch);
+  const code = normalizeClaimCode(body.code);
+  if (code.length < 6 || code.length > 16) return json({ error: "claim-code-invalid" }, 400, ch);
+  const r = await sbRest(env,
+    `discord_guild_configs?guild_id=eq.${body.guild_id}&select=${GUILD_SELECT},claim_code_hash,claim_expires_at`);
+  if (!r.ok) return json({ error: "dashboard-unavailable" }, 502, ch);
+  const rows = await sbRows(r);
+  if (!rows.length) return json({ error: "guild-not-registered" }, 404, ch);
+  const row = rows[0];
+  if (row.owner_user_id === user.id) return json({ ok: true, guild: guildView(row) }, 200, ch);
+  if (row.owner_user_id) return json({ error: "already-claimed" }, 409, ch);
+  if (!row.claim_code_hash || !row.claim_expires_at || new Date(row.claim_expires_at) <= new Date())
+    return json({ error: "claim-code-expired" }, 400, ch);
+  const hash = await sha256Hex(code);
+  if (!timingSafeEqual(hash, row.claim_code_hash))
+    return json({ error: "claim-code-invalid" }, 400, ch);
+  /* Usage unique atomique : le filtre sur le hash echoue si le code a deja
+     ete consomme ou regenere entre la lecture et l'ecriture. */
+  const up = await sbRest(env,
+    `discord_guild_configs?guild_id=eq.${body.guild_id}&claim_code_hash=eq.${hash}&owner_user_id=is.null`, {
+      method: "PATCH", headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ owner_user_id: user.id, claim_code_hash: null,
+        claim_expires_at: null, updated_at: new Date().toISOString() }),
+    });
+  if (!up.ok) return json({ error: "dashboard-unavailable" }, 502, ch);
+  const updated = await sbRows(up);
+  if (!updated.length) return json({ error: "claim-conflict" }, 409, ch);
+  return json({ ok: true, guild: guildView(updated[0]) }, 200, ch);
+}
+
+async function dashboardPutConfig(env, user, guildId, body, ch) {
+  const clean = sanitizeConfig(body.config ?? body);
+  if (clean.error) return json({ error: clean.error, module: clean.module }, clean.status || 400, ch);
+  const r = await sbRest(env,
+    `discord_guild_configs?guild_id=eq.${guildId}&select=${GUILD_SELECT}`);
+  if (!r.ok) return json({ error: "dashboard-unavailable" }, 502, ch);
+  const rows = await sbRows(r);
+  if (!rows.length) return json({ error: "guild-not-registered" }, 404, ch);
+  if (rows[0].owner_user_id !== user.id) return json({ error: "not-owner" }, 403, ch);
+  /* Fusion par module : les modules absents du PUT sont conserves, chaque
+     module envoye remplace l'ancien en entier (valeurs normalisees). */
+  const config = { ...(rows[0].config || {}), ...clean.config };
+  const up = await sbRest(env,
+    `discord_guild_configs?guild_id=eq.${guildId}&owner_user_id=eq.${user.id}`, {
+      method: "PATCH", headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ config, updated_at: new Date().toISOString() }),
+    });
+  if (!up.ok) return json({ error: "dashboard-unavailable" }, 502, ch);
+  const updated = await sbRows(up);
+  if (!updated.length) return json({ error: "not-owner" }, 403, ch);
+  return json({ ok: true, guild: guildView(updated[0]) }, 200, ch);
+}
+
 export default {
   async fetch(req, env) {
     const { ok: originOk, headers: ch } = cors(req, env);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: ch });
-    const path = new URL(req.url).pathname.replace(/\/$/, "") || "/";
+    const url = new URL(req.url);
+    const path = url.pathname.replace(/\/$/, "") || "/";
 
     if (req.method === "GET" && (path === "/" || path === "/health" || path === "/v1/health"))
       return json({ ok: true, service: "mentora-api", version: VERSION,
         models: models(env).map(m => ({ id: m.id, available: m.available })),
         quota: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY), discord: !!env.DISCORD_CLIENT_SECRET,
-        endpoints: ["POST /v1/chat", "POST /v1/image", "POST /v1/auth/discord", "GET /v1/models", "GET /v1/quota", "GET /health"] }, 200, ch);
+        dashboard: true,
+        endpoints: ["POST /v1/chat", "POST /v1/image", "POST /v1/auth/discord", "GET /v1/models", "GET /v1/quota",
+          "POST /v1/discord/guilds/register", "GET /v1/discord/configs", "POST /v1/discord/claim-code",
+          "GET /v1/dashboard/guilds", "POST /v1/dashboard/claim", "PUT /v1/dashboard/guilds/:id/config",
+          "GET /health"] }, 200, ch);
     if (req.method === "GET" && path === "/v1/models")
       return json({ ok: true, models: models(env).map(({ id, provider, available, cost }) => ({ id, provider, available, cost })) }, 200, ch);
     if (!originOk) return json({ error: "origin-not-allowed" }, 403, ch);
@@ -295,6 +546,39 @@ export default {
       let b; try { b = await req.json(); } catch { return json({ error: "invalid-json" }, 400, ch); }
       try { return json(await discordAuth(env, b || {}), 200, ch); }
       catch (e) { return json({ error: e.message || "discord-auth-failed" }, e.status || 502, ch); }
+    }
+
+    /* Dashboard Discord : bot (X-Mentora-Bot-Token valide par Discord) et
+       utilisateur connecte (JWT Supabase). Aucun quota consomme. */
+    if (path.startsWith("/v1/discord/") || path.startsWith("/v1/dashboard/")) {
+      if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)
+        return json({ error: "quota-server-not-configured" }, 503, ch);
+      let b = {};
+      if (req.method === "POST" || req.method === "PUT") {
+        try { b = await req.json(); } catch { return json({ error: "invalid-json" }, 400, ch); }
+        if (!b || typeof b !== "object" || Array.isArray(b)) b = {};
+      }
+      if (path.startsWith("/v1/discord/")) {
+        const bot = await requireBot(req);
+        if (!bot.ok) return json({ error: bot.error }, bot.status, ch);
+        if (req.method === "POST" && path === "/v1/discord/guilds/register")
+          return botRegisterGuild(env, b, ch);
+        if (req.method === "GET" && path === "/v1/discord/configs")
+          return botListConfigs(env, url, ch);
+        if (req.method === "POST" && path === "/v1/discord/claim-code")
+          return botClaimCode(env, b, ch);
+        return json({ error: "not-found", path }, 404, ch);
+      }
+      const user = await requireUser(req, env);
+      if (!user) return json({ error: "unauthorized" }, 401, ch);
+      if (req.method === "GET" && path === "/v1/dashboard/guilds")
+        return dashboardGuilds(env, user, ch);
+      if (req.method === "POST" && path === "/v1/dashboard/claim")
+        return dashboardClaim(env, user, b, ch);
+      const putMatch = req.method === "PUT"
+        && path.match(/^\/v1\/dashboard\/guilds\/([0-9]{5,25})\/config$/);
+      if (putMatch) return dashboardPutConfig(env, user, putMatch[1], b, ch);
+      return json({ error: "not-found", path }, 404, ch);
     }
 
     const isChat = req.method === "POST" && (path === "/" || path === "/v1/chat");
