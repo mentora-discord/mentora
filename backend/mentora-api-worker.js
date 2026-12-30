@@ -376,7 +376,12 @@ const CONFIG_MODULES = {
     mention_only: cleanBool(m.mention_only) }),
   commandes: m => ({ enabled: cleanBool(m.enabled),
     prefix: cleanStr(m.prefix, 5).trim() || "!", staff_only: cleanBool(m.staff_only),
-    disabled: strArray(m.disabled, 100, 50) }),
+    disabled: strArray(m.disabled, 100, 50),
+    items: (Array.isArray(m.items) ? m.items : []).slice(0, 50)
+      .filter(i => i && typeof i.name === "string" && typeof i.response === "string"
+        && /^![\w-]{1,50}$/.test(i.name.trim()) && i.response.trim())
+      .map(i => ({ name: i.name.trim().toLowerCase(),
+        response: i.response.slice(0, 1000) })) }),
 };
 function sanitizeConfig(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { error: "config-required" };
