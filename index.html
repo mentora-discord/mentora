@@ -1358,7 +1358,7 @@ body.lia-mode .gpt{height:var(--vvh)}
       <label for="dashGuildId">ID du serveur</label>
       <input id="dashGuildId" inputmode="numeric" autocomplete="off" maxlength="25" placeholder="Exemple : 123456789012345678">
       <label for="dashClaimCode">Code donné par /mentora-config</label>
-      <input id="dashClaimCode" autocomplete="off" maxlength="64" placeholder="Colle le code ici">
+      <input id="dashClaimCode" autocomplete="off" maxlength="64" placeholder="Exemple : ABCD-1234 (valable 15 minutes)">
       <button type="button" class="dash-btn" id="dashClaimBtn" style="margin-top:16px" onclick="claimDashGuild()">Relier ce serveur à mon compte</button>
      </div>
     </div>
@@ -5890,6 +5890,12 @@ function dashChannelsOf(g){
 }
 function dashErrorText(err){
   const st=err&&err.status,msg=String((err&&err.message)||"erreur inconnue");
+  if(msg==="already-claimed")return "Ce serveur est déjà relié à un autre compte Mentora. Si c'est ton serveur, demande au propriétaire du compte de le libérer, ou contacte le Patron sur le Discord Mentora.";
+  if(msg==="claim-code-expired")return "Ce code a expiré (il dure 15 minutes). Sur ton serveur Discord, retape /mentora-config pour en avoir un nouveau, puis recolle-le ici vite.";
+  if(msg==="claim-code-invalid")return "Ce code n'est pas le bon. Sur ton serveur Discord, retape /mentora-config et recopie le nouveau code exactement.";
+  if(msg==="guild-not-registered")return "Mentora ne connaît pas encore ce serveur. Vérifie que Mentora est bien ajoutée au serveur, puis tape /mentora-config dessus et réessaie.";
+  if(msg==="not-owner")return "Ce serveur n'est pas relié à ton compte Mentora : relie-le d'abord avec l'ID et le code /mentora-config.";
+  if(msg==="dashboard-unavailable"||st===502)return "Le tableau de bord Discord n'est pas encore actif côté serveur Mentora (base de données pas encore déployée). Tes réglages ne sont PAS enregistrés pour l'instant. Réessaie plus tard, rien n'est perdu sur ton serveur Discord.";
   if(st===401||st===403)return "Ta session Mentora n'est plus acceptée par le serveur ("+msg+"). Déconnecte-toi, reconnecte-toi, puis réessaie.";
   if(st===404||st===501||st===503)return "Le tableau de bord Discord n'est pas encore actif côté serveur Mentora (Worker ou base de données pas encore déployé). Tes réglages ne sont PAS enregistrés pour l'instant. Réessaie plus tard, rien n'est perdu sur ton serveur Discord.";
   if(st===429)return "Trop de demandes d'un coup : attends une minute, puis réessaie. Rien n'a été enregistré.";
@@ -5976,28 +5982,32 @@ function selectDashGuild(id,force){
   dashSelectedId=String(id);dashDirty=false;
   renderDashGuildList();
   const cfg=(g.config&&typeof g.config==="object")?g.config:{};
-  const mod=(cfg.modules&&typeof cfg.modules==="object")?cfg.modules:{};
-  const ai=cfg.ai||{},wel=cfg.welcome||{},bye=cfg.goodbye||cfg.departure||cfg.leave||{};
-  const modo=cfg.moderation||{};
+  /* Schéma backend vague1 : bienvenue/depart/reponses/moderation/ia/commandes */
+  const ai=cfg.ia||cfg.ai||{},wel=cfg.bienvenue||cfg.welcome||{},bye=cfg.depart||cfg.goodbye||{};
+  const modo=cfg.moderation||{},rep=cfg.reponses||{},cmd=cfg.commandes||{};
   const set=(elId,v)=>{const el=$(elId);if(el)el.checked=!!v};
-  set("dashModAi",dashBool(mod.ai,dashBool(ai.enabled,true)));
-  set("dashModWelcome",dashBool(mod.welcome,dashBool(wel.enabled,false)));
-  set("dashModGoodbye",dashBool(mod.goodbye,dashBool(mod.departure,dashBool(bye.enabled,false))));
-  set("dashModAuto",dashBool(mod.auto_responses,dashBool(mod.autoResponses,false)));
-  set("dashModModeration",dashBool(mod.moderation,dashBool(modo.enabled,false)));
-  set("dashModCommands",dashBool(mod.custom_commands,dashBool(mod.customCommands,false)));
-  const tone=$("dashAiTone");if(tone)tone.value=["amical","humour","serieux","professionnel","strict"].includes(ai.tone)?ai.tone:"amical";
-  const idEl=$("dashAiIdentity");if(idEl)idEl.value=String(ai.identity||ai.personality||"");
+  set("dashModAi",dashBool(ai.enabled,true));
+  set("dashModWelcome",dashBool(wel.enabled,false));
+  set("dashModGoodbye",dashBool(bye.enabled,false));
+  set("dashModAuto",dashBool(rep.enabled,false));
+  set("dashModModeration",dashBool(modo.enabled,false));
+  set("dashModCommands",dashBool(cmd.enabled,false));
+  /* Ton IA : pas de champ tone cote backend, encode en 1re ligne des instructions */
+  let instr=String(ai.instructions||ai.identity||"");let tone="amical";
+  const tm=instr.match(/^Ton\s*:\s*(amical|humour|serieux|professionnel|strict)\.?\n?/);
+  if(tm){tone=tm[1];instr=instr.slice(tm[0].length)}
+  const toneEl=$("dashAiTone");if(toneEl)toneEl.value=tone;
+  const idEl=$("dashAiIdentity");if(idEl)idEl.value=instr;
   const wm=$("dashWelcomeMsg");if(wm)wm.value=String(wel.message||"Bienvenue {pseudo} sur {serveur} !");
   const gm=$("dashGoodbyeMsg");if(gm)gm.value=String(bye.message||"{pseudo} a quitté {serveur}.");
   const channels=dashChannelsOf(g);
-  fillDashChannelSelect($("dashWelcomeChannel"),channels,wel.channel_id||wel.channelId||"");
-  fillDashChannelSelect($("dashGoodbyeChannel"),channels,bye.channel_id||bye.channelId||"");
-  const auto=$("dashAutoLines");if(auto)auto.value=dashLinesFrom(cfg.auto_responses||cfg.autoResponses,false);
-  const cmds=$("dashCmdLines");if(cmds)cmds.value=dashLinesFrom(cfg.custom_commands||cfg.customCommands,true);
-  set("dashModInsults",dashBool(modo.insults,dashBool(modo.anti_insults,false)));
-  set("dashModLinks",dashBool(modo.links,dashBool(modo.anti_links,false)));
-  set("dashModSpam",dashBool(modo.spam,dashBool(modo.anti_spam,false)));
+  fillDashChannelSelect($("dashWelcomeChannel"),channels,wel.channel_id||"");
+  fillDashChannelSelect($("dashGoodbyeChannel"),channels,bye.channel_id||"");
+  const auto=$("dashAutoLines");if(auto)auto.value=dashLinesFrom(rep.items||cfg.auto_responses,false);
+  const cmds=$("dashCmdLines");if(cmds)cmds.value=dashLinesFrom(cmd.items||cfg.custom_commands,true);
+  set("dashModInsults",dashBool(modo.anti_insults,dashBool(modo.insults,false)));
+  set("dashModLinks",dashBool(modo.anti_links,dashBool(modo.links,false)));
+  set("dashModSpam",dashBool(modo.anti_spam,dashBool(modo.spam,false)));
   const nameEl=$("dashSelectedName");if(nameEl)nameEl.textContent=dashGuildNameOf(g);
   const box=$("dashConfigBox");if(box)box.style.display="";
   const hint=$("dashSaveHint");if(hint)hint.textContent=channels.length
@@ -6029,16 +6039,33 @@ function buildDashConfig(){
   if(auto.bad.length)return{error:"Réponses automatiques : la ligne "+auto.bad[0]+" n'est pas au bon format. Écris : déclencheur => réponse"};
   if(cmds.bad.length)return{error:"Commandes perso : la ligne "+cmds.bad[0]+" n'est pas au bon format. Écris : !nom => réponse (nom sans espace, lettres/chiffres/-/_)."};
   if(auto.tooMany||cmds.tooMany)return{error:"Maximum 50 réponses automatiques et 50 commandes perso pour l'instant. Enlève des lignes, puis réessaie."};
-  const modules={ai:chk("dashModAi"),welcome:chk("dashModWelcome"),goodbye:chk("dashModGoodbye"),
-    auto_responses:chk("dashModAuto"),moderation:chk("dashModModeration"),custom_commands:chk("dashModCommands")};
+  /* Schéma backend vague1. Les champs des modules que cette page ne règle
+     pas (dm, role_id, log, channel_ids IA...) sont conservés tels quels :
+     le PUT remplace chaque module en entier. */
+  const g=dashGuilds.find(x=>dashGuildIdOf(x)===dashSelectedId);
+  const prev=(g&&g.config&&typeof g.config==="object")?g.config:{};
+  const pIa=prev.ia||{},pWel=prev.bienvenue||{},pModo=prev.moderation||{},pCmd=prev.commandes||{};
+  const tone=val("dashAiTone")||"amical",identity=val("dashAiIdentity").slice(0,950);
   return{config:{
-    modules,
-    ai:{enabled:modules.ai,tone:val("dashAiTone")||"amical",identity:val("dashAiIdentity").slice(0,1000)},
-    welcome:{enabled:modules.welcome,message:val("dashWelcomeMsg").slice(0,1000),channel_id:val("dashWelcomeChannel")||null},
-    goodbye:{enabled:modules.goodbye,message:val("dashGoodbyeMsg").slice(0,1000),channel_id:val("dashGoodbyeChannel")||null},
-    auto_responses:auto.items,
-    moderation:{enabled:modules.moderation,insults:chk("dashModInsults"),links:chk("dashModLinks"),spam:chk("dashModSpam")},
-    custom_commands:cmds.items
+    ia:{enabled:chk("dashModAi"),channel_ids:Array.isArray(pIa.channel_ids)?pIa.channel_ids:[],
+      instructions:("Ton : "+tone+"."+(identity?"\n"+identity:"")).slice(0,1000),
+      memory:!!pIa.memory,mention_only:!!pIa.mention_only},
+    bienvenue:{enabled:chk("dashModWelcome"),channel_id:val("dashWelcomeChannel")||null,
+      message:val("dashWelcomeMsg").slice(0,1000),dm:!!pWel.dm,role_id:pWel.role_id||null},
+    depart:{enabled:chk("dashModGoodbye"),channel_id:val("dashGoodbyeChannel")||null,
+      message:val("dashGoodbyeMsg").slice(0,1000)},
+    reponses:{enabled:chk("dashModAuto"),items:auto.items},
+    moderation:{enabled:chk("dashModModeration"),anti_insults:chk("dashModInsults"),
+      anti_links:chk("dashModLinks"),anti_spam:chk("dashModSpam"),
+      log_channel_id:pModo.log_channel_id||null,muted_role_id:pModo.muted_role_id||null,
+      max_mentions:typeof pModo.max_mentions==="number"?pModo.max_mentions:5,
+      warn_limit:typeof pModo.warn_limit==="number"?pModo.warn_limit:3},
+    /* items : definitions !nom=>reponse demandees par le cahier ; le
+       sanitizer backend vague1 ne les garde pas encore (prefix/staff_only/
+       disabled seulement) -> a ajouter cote backend, sinon perdues au PUT. */
+    commandes:{enabled:chk("dashModCommands"),prefix:pCmd.prefix||"!",
+      staff_only:!!pCmd.staff_only,disabled:Array.isArray(pCmd.disabled)?pCmd.disabled:[],
+      items:cmds.items}
   }};
 }
 async function claimDashGuild(){
